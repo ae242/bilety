@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 type Level = { id: string; name: string; stage: [number, number, number, number]; stageLabel?: string };
 type Cat = { code: string; name: string; description: string | null; price_grosze: number; color: string };
@@ -28,6 +28,16 @@ export default function SeatPicker(p: Props) {
   const [zoom, setZoom] = useState(1);
   const [now, setNow] = useState(() => Date.now());
   const [hover, setHover] = useState("");
+  const [touch, setTouch] = useState(false);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const asideRef = useRef<HTMLElement>(null);
+  // Punkt, który ma zostać pod palcem/kursorem po zmianie przybliżenia.
+  const anchor = useRef<{ fx: number; fy: number; ox: number; oy: number } | null>(null);
+  const pinch = useRef<{ d: number; z: number } | null>(null);
+  const zoomRef = useRef(1);
+  zoomRef.current = zoom;
+  const MAX_ZOOM = 6;
   const holdKey = `hold:${p.slug}`;
   const cats = useMemo(() => Object.fromEntries(p.categories.map((c) => [c.code, c])), [p.categories]);
   const byId = useMemo(() => new Map(seats.map((s) => [s.id, s])), [seats]);
@@ -117,6 +127,73 @@ export default function SeatPicker(p: Props) {
   const left = hold ? Math.max(0, Math.round((hold.exp - now) / 1000)) : 0;
   const desc = (s: Seat) => `${s.section} · rząd ${s.row} · miejsce ${s.num} · ${cats[s.cat]?.name} · ${zl(cats[s.cat]?.price_grosze ?? 0)}`;
 
+  useEffect(() => { setTouch(matchMedia("(pointer: coarse)").matches); }, []);
+  // Po zmianie poziomu sali wracamy do widoku całości.
+  useEffect(() => { setZoom(1); mapRef.current?.scrollTo(0, 0); }, [lvl]);
+
+  /** Zmienia przybliżenie tak, żeby punkt (clientX, clientY) został w tym samym miejscu ekranu. */
+  const zoomAt = useCallback((z: number, cx?: number, cy?: number) => {
+    const m = mapRef.current;
+    const nz = Math.min(MAX_ZOOM, Math.max(1, z));
+    if (!m || nz === zoomRef.current) return;
+    const r = m.getBoundingClientRect();
+    const ox = (cx ?? r.left + r.width / 2) - r.left, oy = (cy ?? r.top + r.height / 2) - r.top;
+    anchor.current = { fx: (m.scrollLeft + ox) / m.scrollWidth, fy: (m.scrollTop + oy) / m.scrollHeight, ox, oy };
+    setZoom(nz);
+  }, []);
+
+  useLayoutEffect(() => {
+    const m = mapRef.current, a = anchor.current;
+    if (!m || !a) return;
+    m.scrollLeft = a.fx * m.scrollWidth - a.ox;
+    m.scrollTop = a.fy * m.scrollHeight - a.oy;
+    anchor.current = null;
+  }, [zoom]);
+
+  // Szczypanie dwoma palcami przybliża tylko plan, nie całą stronę.
+  useEffect(() => {
+    const m = mapRef.current;
+    if (!m) return;
+    const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const start = (e: TouchEvent) => { if (e.touches.length === 2) pinch.current = { d: dist(e.touches), z: zoomRef.current }; };
+    const move = (e: TouchEvent) => {
+      if (e.touches.length !== 2 || !pinch.current) return;
+      e.preventDefault();
+      const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2, cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      zoomAt(pinch.current.z * (dist(e.touches) / pinch.current.d), cx, cy);
+    };
+    const end = (e: TouchEvent) => { if (e.touches.length < 2) pinch.current = null; };
+    m.addEventListener("touchstart", start, { passive: true });
+    m.addEventListener("touchmove", move, { passive: false });
+    m.addEventListener("touchend", end);
+    m.addEventListener("touchcancel", end);
+    return () => { m.removeEventListener("touchstart", start); m.removeEventListener("touchmove", move); m.removeEventListener("touchend", end); m.removeEventListener("touchcancel", end); };
+  }, [zoomAt]);
+
+  /** Kliknięcie w plan: na telefonie najpierw przybliża, potem wybiera najbliższe miejsce w promieniu palca. */
+  function onMapClick(e: React.MouseEvent<SVGSVGElement>) {
+    const svg = svgRef.current, ctm = svg?.getScreenCTM();
+    if (!svg || !ctm) return;
+    const pxPerUnit = ctm.a;
+    if (touch && p.seatRadius * 2 * pxPerUnit < 9 && zoom < MAX_ZOOM) {
+      zoomAt(Math.max(zoom * 2.5, 3), e.clientX, e.clientY);
+      return;
+    }
+    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+    const reach = (touch ? 22 : 8) / pxPerUnit;
+    let best: Seat | null = null, bd = Infinity;
+    for (const s of list) {
+      const d = Math.hypot(s.x - pt.x, s.y - pt.y);
+      if (d < bd && d <= Math.max(reach, p.seatRadius * 1.2)) { bd = d; best = s; }
+    }
+    if (best) { toggle(best.id); setHover(desc(best) + (isFree(best) ? "" : " · zajęte")); }
+  }
+
+  function next() {
+    reserve().then(() => asideRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
+  const nTickets = (n: number) => `${n} ${n === 1 ? "bilet" : [2, 3, 4].includes(n % 10) && (n < 10 || n > 20) ? "bilety" : "biletów"}`;
+
   return (
     <div className="buy">
       <section aria-label="Plan sali">
@@ -128,9 +205,14 @@ export default function SeatPicker(p: Props) {
             })}
           </div>
         )}
-        <div className="map">
-          <div className="zoom"><button aria-label="Pomniejsz" onClick={() => setZoom((z) => Math.max(1, z - 0.5))}>−</button><button aria-label="Powiększ" onClick={() => setZoom((z) => Math.min(4, z + 0.5))}>+</button></div>
-          <svg viewBox={view} style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }} role="img" aria-label={`Plan sali: ${level.name}`}>
+        <div className="mapwrap">
+          <div className="zoom">
+            <button aria-label="Pomniejsz" onClick={() => zoomAt(zoom / 1.6)} disabled={zoom <= 1}>−</button>
+            <button aria-label="Powiększ" onClick={() => zoomAt(zoom * 1.6)} disabled={zoom >= MAX_ZOOM}>+</button>
+            {zoom > 1 && <button aria-label="Pokaż całą salę" className="fit" onClick={() => { setZoom(1); mapRef.current?.scrollTo(0, 0); }}>Cała sala</button>}
+          </div>
+        <div className="map" ref={mapRef}>
+          <svg ref={svgRef} viewBox={view} style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }} role="img" aria-label={`Plan sali: ${level.name}`} onClick={onMapClick}>
             <rect x={level.stage[0]} y={level.stage[1]} width={level.stage[2]} height={level.stage[3]} rx={18} fill="none" style={{ stroke: "var(--stage)" }} strokeWidth={2} />
             <text x={level.stage[0] + level.stage[2] / 2} y={level.stage[1] + level.stage[3] / 2 + 6} textAnchor="middle" style={{ fill: "var(--stage-ink)" }} fontSize={18}>{level.stageLabel ?? "Scena"}</text>
             {list.map((s) => {
@@ -139,21 +221,22 @@ export default function SeatPicker(p: Props) {
               return (
                 <circle key={s.id} cx={s.x} cy={s.y} r={p.seatRadius} fill={cats[s.cat]?.color}
                   className={`seat${taken ? " taken" : ""}${on ? " sel" : ""}`}
-                  onClick={() => toggle(s.id)} onMouseEnter={() => setHover(desc(s))}>
+                  onMouseEnter={() => setHover(desc(s))}>
                   <title>{desc(s) + (taken ? " · zajęte" : "")}</title>
                 </circle>
               );
             })}
           </svg>
         </div>
-        <p className="note" style={{ minHeight: 22, marginTop: 8 }}>{hover || "Najedź na miejsce, aby zobaczyć rząd, numer i cenę."}</p>
+        </div>
+        <p className="note hint">{hover || (touch ? "Dotknij plan, żeby przybliżyć, potem dotknij wolne miejsce. Możesz też rozsunąć dwa palce." : "Najedź na miejsce, aby zobaczyć rząd, numer i cenę.")}</p>
         <div className="legend">
           {p.categories.map((c) => <span key={c.code}><i className="dot" style={{ background: c.color }} />{c.name} · {zl(c.price_grosze)}</span>)}
           <span><i className="dot" style={{ background: "var(--taken)" }} />zajęte</span>
         </div>
       </section>
 
-      <aside className="card side" aria-live="polite">
+      <aside className="card side" aria-live="polite" ref={asideRef}>
         <h2>{step === "select" ? "Twoje miejsca" : "Dane do biletów"}</h2>
         {hold && step !== "select" && <p className="note">Miejsca czekają na Ciebie jeszcze <span className="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span></p>}
         {msg && <div className="msg">{msg}</div>}
@@ -165,8 +248,8 @@ export default function SeatPicker(p: Props) {
                 {step === "select" && <button aria-label="Usuń miejsce" onClick={() => toggle(s.id)}>×</button>}</li>
             ))}
           </ul>
-        ) : <p className="muted" style={{ fontSize: 14 }}>Kliknij wolne miejsca na planie. Możesz wybrać do {p.maxPerOrder}.</p>}
-        <div className="total"><span>{chosen.length} {chosen.length === 1 ? "bilet" : [2, 3, 4].includes(chosen.length % 10) && (chosen.length < 10 || chosen.length > 20) ? "bilety" : "biletów"}</span><span className="big">{zl(total)}</span></div>
+        ) : <p className="muted" style={{ fontSize: 14 }}>{touch ? "Dotknij" : "Kliknij"} wolne miejsca na planie. Możesz wybrać do {p.maxPerOrder}.</p>}
+        <div className="total"><span>{nTickets(chosen.length)}</span><span className="big">{zl(total)}</span></div>
 
         {step === "select" && <button className="btn block" disabled={!chosen.length || busy || !p.salesOpen} onClick={reserve}>{busy ? "Rezerwuję…" : "Rezerwuję i przechodzę dalej"}</button>}
 
@@ -183,6 +266,13 @@ export default function SeatPicker(p: Props) {
           </form>
         )}
       </aside>
+
+      {step === "select" && chosen.length > 0 && (
+        <div className="mbar" role="region" aria-label="Podsumowanie wyboru">
+          <div><b>{nTickets(chosen.length)}</b><span>{zl(total)}</span></div>
+          <button className="btn" disabled={busy || !p.salesOpen} onClick={next}>{busy ? "Rezerwuję…" : "Dalej"}</button>
+        </div>
+      )}
     </div>
   );
 }

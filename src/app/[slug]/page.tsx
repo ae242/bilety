@@ -35,8 +35,9 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
     <main className="wrap">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <h1>Jesse Cook · {e.venue.city}</h1>
-      <p className="muted" style={{ margin: "6px 0 0" }}>
-        {dateLong(e.starts_at)}, godz. {time(e.starts_at)}{e.doors_at ? ` · drzwi od ${time(e.doors_at)}` : ""} · {e.venue.name}, {e.venue.hall} · {[e.venue.street, e.venue.city].filter(Boolean).join(", ")}
+      <p className="meta">
+        <b style={{ color: "var(--ink)" }}>{dateLong(e.starts_at)}, godz. {time(e.starts_at)}</b>{e.doors_at ? ` · drzwi od ${time(e.doors_at)}` : ""}<br />
+        {e.venue.name}, {e.venue.hall} · {[e.venue.street, e.venue.city].filter(Boolean).join(", ")}
       </p>
       <SeatPicker slug={e.slug} title={e.title} maxPerOrder={e.max_per_order} levels={e.venue.layout.levels} seatRadius={e.venue.layout.seatRadius} categories={e.categories} salesOpen={e.sales_open} />
     </main>
