@@ -1,7 +1,8 @@
 import "server-only";
 
 function req(name: string): string {
-  const v = process.env[name];
+  // Usuwa spacje, nowe linie i cudzysłowy, które łatwo wkleić razem z kluczem.
+  const v = process.env[name]?.trim().replace(/^["']|["']$/g, "").trim();
   if (!v) throw new Error(`Brak zmiennej środowiskowej ${name} (zob. .env.example)`);
   return v;
 }
