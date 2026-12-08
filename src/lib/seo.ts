@@ -85,10 +85,12 @@ export function musicEvent(e: EventFull, a: Avail) {
     "@type": "MusicEvent",
     "@id": `${url}#event`,
     name: `Jesse Cook – koncert ${e.venue.city === "Wrocław" ? "we Wrocławiu" : "w Warszawie"} 2027`,
-    description: `${ARTIST.short} Koncert w ${e.venue.name} (${e.venue.hall}), ${e.venue.city}.${birthday ? " Koncert w dniu urodzin artysty." : ""} Oficjalna sprzedaż biletów z wyborem miejsca na planie sali.`,
+    description: `${ARTIST.short} Miejsce: ${e.venue.name} (${e.venue.hall}), ${e.venue.city}.${birthday ? " Koncert w dniu urodzin artysty." : ""} Oficjalna sprzedaż biletów z wyborem miejsca na planie sali.`,
     url,
     image: IMAGES.map((i) => `${site()}${i}`),
     startDate: warsawIso(e.starts_at),
+    // Szacowany koniec (ok. 2 godziny) – zaktualizować, gdy znany będzie dokładny czas trwania koncertu.
+    endDate: warsawIso(new Date(new Date(e.starts_at).getTime() + 2 * 3600000).toISOString()),
     ...(e.doors_at ? { doorTime: warsawIso(e.doors_at) } : {}),
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
