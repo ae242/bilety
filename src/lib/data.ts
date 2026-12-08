@@ -1,0 +1,60 @@
+import "server-only";
+import { db } from "./db";
+
+export type Venue = {
+  id: string; slug: string; name: string; hall: string; street: string | null; postal_code: string | null; city: string;
+  layout: { levels: { id: string; name: string; stage: [number, number, number, number]; stageLabel?: string }[]; seatRadius: number };
+};
+export type Category = { code: string; name: string; description: string | null; price_grosze: number; color: string };
+export type EventFull = {
+  id: string; slug: string; title: string; description: string | null; starts_at: string; doors_at: string | null;
+  sales_open: boolean; max_per_order: number; hold_minutes: number; venue: Venue; categories: Category[];
+};
+
+export async function getEvents(): Promise<EventFull[]> {
+  const { data, error } = await db()
+    .from("events")
+    .select("id,slug,title,description,starts_at,doors_at,sales_open,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,color,sort)")
+    .order("starts_at");
+  if (error) throw error;
+  return (data as unknown as EventFull[]).map(sortCats);
+}
+
+export async function getEvent(slug: string): Promise<EventFull | null> {
+  const { data, error } = await db()
+    .from("events")
+    .select("id,slug,title,description,starts_at,doors_at,sales_open,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,color,sort)")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? sortCats(data as unknown as EventFull) : null;
+}
+
+function sortCats(e: EventFull): EventFull {
+  return { ...e, categories: [...e.categories].sort((a, b) => ((a as { sort?: number }).sort ?? 0) - ((b as { sort?: number }).sort ?? 0)) };
+}
+
+export type OrderView = {
+  id: string; public_token: string; status: string; email: string; full_name: string; total_grosze: number;
+  provider: string | null; provider_payment_id: string | null; created_at: string; paid_at: string | null; emailed_at: string | null;
+  event: { slug: string; title: string; starts_at: string; doors_at: string | null; venue: Pick<Venue, "name" | "hall" | "street" | "postal_code" | "city"> };
+  items: { seat_id: number; category_name: string; price_grosze: number; seat: { section: string; row_label: string; number: number } }[];
+  tickets: { id: string; code: string; seat_id: number; status: string }[];
+};
+
+export async function getOrderByToken(token: string): Promise<OrderView | null> {
+  if (!/^[0-9a-f]{64}$/.test(token)) return null;
+  const { data, error } = await db()
+    .from("orders")
+    .select("id,public_token,status,email,full_name,total_grosze,provider,provider_payment_id,created_at,paid_at,emailed_at,event:events(slug,title,starts_at,doors_at,venue:venues(name,hall,street,postal_code,city)),items:order_items(seat_id,category_name,price_grosze,seat:seats(section,row_label,number)),tickets(id,code,seat_id,status)")
+    .eq("public_token", token)
+    .maybeSingle();
+  if (error) throw error;
+  return data as unknown as OrderView | null;
+}
+
+export async function getOrderById(id: string): Promise<OrderView | null> {
+  const { data, error } = await db().from("orders").select("public_token").eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data ? getOrderByToken(data.public_token) : null;
+}

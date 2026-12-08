@@ -1,0 +1,40 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+
+type Item = { section: string; row_label: string; number: number; category: string; price: number };
+const zl = (g: number) => (g / 100).toLocaleString("pl-PL") + " zł";
+
+export default function OrderStatus({ token, initial, email }: { token: string; initial: string; email: string }) {
+  const [st, setSt] = useState(initial);
+  const [items, setItems] = useState<Item[]>([]);
+  const [total, setTotal] = useState(0);
+
+  useEffect(() => {
+    let stop = false, n = 0;
+    async function tick() {
+      const r = await fetch(`/api/orders/${token}`, { cache: "no-store" });
+      if (r.ok) { const j = await r.json(); setSt(j.status); setItems(j.items); setTotal(j.total); if (j.status !== "pending") return; }
+      if (!stop && ++n < 120) setTimeout(tick, n < 10 ? 2000 : 5000);
+    }
+    tick();
+    return () => { stop = true; };
+  }, [token]);
+
+  return (
+    <section className="card" style={{ marginTop: 18 }} aria-live="polite">
+      {st === "pending" && <><h2>Czekamy na potwierdzenie płatności…</h2><p className="muted">Zwykle trwa to kilka sekund. Nie zamykaj tej strony. Jeśli przerwałeś płatność, miejsca wrócą do sprzedaży po kilkudziesięciu minutach.</p></>}
+      {st === "paid" && <><h2>Płatność przyjęta. Bilety są gotowe!</h2><p className="muted">Wysłaliśmy je też na adres <b>{email}</b>. Sprawdź folder spam, jeśli nie widzisz wiadomości.</p>
+        <a className="btn" href={`/api/orders/${token}/tickets`}>Pobierz bilety (PDF)</a></>}
+      {(st === "cancelled" || st === "expired") && <><h2>Płatność nie została zakończona</h2><p className="muted">Zamówienie wygasło, a miejsca wróciły do sprzedaży. Możesz wybrać je ponownie.</p><Link className="btn" href="/">Wróć do koncertów</Link></>}
+      {st === "conflict" && <><h2>Płatność dotarła po czasie</h2><p className="muted">Wybrane miejsca zostały w międzyczasie sprzedane. Skontaktujemy się z Tobą w sprawie zwrotu pieniędzy lub innych miejsc.</p></>}
+      {st === "refunded" && <><h2>Zamówienie zwrócone</h2><p className="muted">Pieniądze zostały zwrócone, a bilety unieważnione.</p></>}
+      {items.length > 0 && (
+        <table style={{ marginTop: 16 }}><tbody>
+          {items.map((i) => <tr key={`${i.section}${i.row_label}${i.number}`}><td>{i.section}, rząd {i.row_label}, miejsce {i.number}<br /><span className="note">{i.category}</span></td><td className="r">{zl(i.price)}</td></tr>)}
+          <tr><td><b>Razem</b></td><td className="r"><b>{zl(total)}</b></td></tr>
+        </tbody></table>
+      )}
+    </section>
+  );
+}

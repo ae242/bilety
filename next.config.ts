@@ -1,7 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Czcionki do PDF z biletami muszą trafić do funkcji serwerowych na Vercelu.
+  outputFileTracingIncludes: { "/api/**/*": ["./src/assets/fonts/**/*"] },
+  async headers() {
+    return [{ source: "/(.*)", headers: [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "X-Frame-Options", value: "DENY" },
+    ] }];
+  },
 };
 
 export default nextConfig;

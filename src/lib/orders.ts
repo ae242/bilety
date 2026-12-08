@@ -1,0 +1,42 @@
+import "server-only";
+import { db } from "./db";
+import { provider, type PaymentOutcome } from "./payments";
+import { getOrderById } from "./data";
+import { sendTicketsEmail } from "./email";
+
+/**
+ * Jedno miejsce, w którym stan płatności zmienia zamówienie. Wołane z webhooków
+ * i ze strony zamówienia (gdy webhook jeszcze nie dotarł). Bezpieczne do wielokrotnego wywołania.
+ */
+export async function applyOutcome(orderId: string, outcome: PaymentOutcome): Promise<string> {
+  if (outcome === "pending") return "pending";
+  if (outcome === "paid") {
+    const { data, error } = await db().rpc("mark_order_paid", { p_order_id: orderId });
+    if (error) throw error;
+    if (data === "paid") {
+      const order = await getOrderById(orderId);
+      if (order) {
+        try {
+          await sendTicketsEmail(order);
+          await db().from("orders").update({ emailed_at: new Date().toISOString() }).eq("id", orderId);
+        } catch (e) {
+          console.error("Wysyłka biletów nie powiodła się", orderId, e);
+        }
+      }
+    }
+    if (data === "conflict") console.error("KONFLIKT: płatność za miejsca sprzedane innym – zwrot ręczny", orderId);
+    return data as string;
+  }
+  const { data, error } = await db().rpc("mark_order_failed", { p_order_id: orderId, p_status: outcome === "expired" ? "expired" : "cancelled" });
+  if (error) throw error;
+  return data as string;
+}
+
+/** Sprawdza płatność w bramce i aktualizuje zamówienie. */
+export async function syncPayment(providerName: string, paymentId: string, rawPayload?: unknown): Promise<string> {
+  const p = provider(providerName);
+  const { orderId, outcome } = await p.getOutcome(paymentId);
+  await db().from("payment_events").insert({ provider: p.name, external_id: paymentId, order_id: orderId, payload: rawPayload ?? { outcome } });
+  if (!orderId) return "no_order";
+  return applyOutcome(orderId, outcome);
+}

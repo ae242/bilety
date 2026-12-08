@@ -1,0 +1,50 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { db, dbErrorCode } from "@/lib/db";
+import { provider } from "@/lib/payments";
+
+const Body = z.object({
+  holdId: z.string().uuid(),
+  email: z.string().trim().email().max(200),
+  fullName: z.string().trim().min(3).max(120),
+  phone: z.string().trim().max(30).optional(),
+  terms: z.literal(true),
+  marketing: z.boolean().optional(),
+});
+
+export async function POST(req: Request) {
+  const parsed = Body.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "INVALID_INPUT" }, { status: 400 });
+  const b = parsed.data;
+
+  const { data: order, error } = await db().rpc("create_order", {
+    p_hold_id: b.holdId, p_email: b.email, p_full_name: b.fullName, p_phone: b.phone ?? null, p_marketing: !!b.marketing,
+  });
+  if (error) return NextResponse.json({ error: dbErrorCode(error) }, { status: 409 });
+  const o = order as { id: string; public_token: string; email: string; total_grosze: number; expires_at: string; event_id: string };
+
+  const [{ data: items }, { data: ev }] = await Promise.all([
+    db().from("order_items").select("category_name,price_grosze").eq("order_id", o.id),
+    db().from("events").select("title").eq("id", o.event_id).single(),
+  ]);
+  const lines = new Map<string, { name: string; priceGrosze: number; quantity: number }>();
+  for (const it of items ?? []) {
+    const k = `${it.category_name}|${it.price_grosze}`;
+    const l = lines.get(k) ?? { name: `${ev?.title} – ${it.category_name}`, priceGrosze: it.price_grosze, quantity: 0 };
+    l.quantity++; lines.set(k, l);
+  }
+
+  const p = provider();
+  try {
+    const { paymentId, checkoutUrl } = await p.createCheckout({
+      orderId: o.id, publicToken: o.public_token, email: o.email, totalGrosze: o.total_grosze, expiresAt: o.expires_at,
+      description: `${ev?.title} – zamówienie ${o.id.slice(0, 8).toUpperCase()}`, lines: [...lines.values()],
+    });
+    await db().from("orders").update({ provider: p.name, provider_payment_id: paymentId }).eq("id", o.id);
+    return NextResponse.json({ checkoutUrl, orderToken: o.public_token });
+  } catch (e) {
+    console.error("Błąd tworzenia płatności", e);
+    await db().rpc("mark_order_failed", { p_order_id: o.id, p_status: "cancelled" });
+    return NextResponse.json({ error: "PAYMENT_ERROR" }, { status: 502 });
+  }
+}

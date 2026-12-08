@@ -1,0 +1,42 @@
+import "server-only";
+import { Resend } from "resend";
+import type { OrderView } from "./data";
+import { env } from "./env";
+import { dateLong, seatLabel, time, zl } from "./format";
+import { ticketsPdf } from "./pdf";
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+export async function sendTicketsEmail(order: OrderView): Promise<void> {
+  const key = env.resendKey();
+  if (!key) { console.warn("RESEND_API_KEY nie ustawiony – e-mail z biletami pominięty", order.id); return; }
+  const ev = order.event;
+  const link = `${env.siteUrl()}/zamowienie/${order.public_token}`;
+  const org = env.organizer();
+  const rows = order.items.map((i) => `<tr><td style="padding:8px 0;border-bottom:1px solid #ecebe6">${esc(seatLabel(i.seat))}<br><span style="color:#55555c;font-size:13px">${esc(i.category_name)}</span></td><td style="padding:8px 0;border-bottom:1px solid #ecebe6;text-align:right;white-space:nowrap">${zl(i.price_grosze)}</td></tr>`).join("");
+  const html = `<!doctype html><html lang="pl"><body style="margin:0;background:#efeee9;font-family:Arial,Helvetica,sans-serif;color:#141416">
+<div style="max-width:600px;margin:0 auto;padding:24px">
+<div style="background:#fff;border-radius:14px;overflow:hidden">
+<div style="background:#141416;color:#fff;padding:22px 28px;font-size:13px">${esc(org.name)} · zamówienie ${order.id.slice(0, 8).toUpperCase()}</div>
+<div style="padding:28px">
+<h1 style="margin:0 0 10px;font-size:28px;line-height:1.1">Dziękujemy, ${esc(order.full_name.split(" ")[0])}! Twoje bilety są gotowe.</h1>
+<p style="margin:0 0 18px;color:#3a3a40">Płatność została przyjęta. Bilety PDF są w załączniku. Możesz je też pobrać w każdej chwili ze strony zamówienia.</p>
+<p style="margin:0 0 18px;font-size:16px"><b>${esc(ev.title)}</b><br>${esc(dateLong(ev.starts_at))}, ${time(ev.starts_at)}<br>${esc(ev.venue.name)}, ${esc(ev.venue.hall)} · ${esc([ev.venue.street, ev.venue.city].filter(Boolean).join(", "))}</p>
+<table style="width:100%;border-collapse:collapse;font-size:15px">${rows}
+<tr><td style="padding:12px 0;font-weight:bold">Razem</td><td style="padding:12px 0;text-align:right;font-weight:bold">${zl(order.total_grosze)}</td></tr></table>
+<p style="margin:22px 0"><a href="${link}" style="display:inline-block;background:#ff5d52;color:#fff;text-decoration:none;font-weight:bold;padding:14px 22px;border-radius:10px">Pobierz bilety (PDF)</a></p>
+<p style="margin:0;color:#3a3a40;font-size:14px">Każdy bilet ma własny kod QR i wpuszcza jedną osobę. Jeśli idziesz z kimś, prześlij mu jego bilet. Kod działa jeden raz.</p>
+</div></div>
+<p style="font-size:12px;color:#55555c;padding:14px 4px">Pytania: ${esc(org.supportEmail)} · ${esc(org.name)} · ${esc(org.details)}<br>Regulamin sprzedaży: ${env.siteUrl()}/regulamin</p>
+</div></body></html>`;
+  const pdf = await ticketsPdf(order);
+  const resend = new Resend(key);
+  const { error } = await resend.emails.send({
+    from: env.emailFrom(),
+    to: order.email,
+    subject: `Twoje bilety: ${ev.title}, ${new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "numeric", year: "numeric" }).format(new Date(ev.starts_at))}`,
+    html,
+    attachments: [{ filename: `bilety-${order.id.slice(0, 8)}.pdf`, content: Buffer.from(pdf) }],
+  });
+  if (error) throw new Error(error.message);
+}
