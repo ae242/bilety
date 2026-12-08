@@ -223,3 +223,35 @@ describe("kolejność wdrożenia produkcyjnego (seed przed migracją panelu)", (
     await p.close();
   }, 60000);
 });
+
+describe("plan sprzedaży", () => {
+  const eventId = async (slug: string) => (await db.query<{ id: string }>(`select id from events where slug=$1`, [slug])).rows[0].id;
+
+  it("zapis planu zastępuje poprzedni i ustawia start sprzedaży", async () => {
+    const id = await eventId(W);
+    const rows = [{ date: "2027-01-31", tickets: 200, revenue_grosze: 3600000, note: "start" }, { date: "2027-11-30", tickets: 950, revenue_grosze: 17000000 }];
+    expect((await db.query<{ n: number }>(`select admin_save_plan($1,'2026-12-08',$2::jsonb) n`, [id, JSON.stringify(rows)])).rows[0].n).toBe(2);
+    expect((await db.query<{ n: number }>(`select admin_save_plan($1,'2026-12-10',$2::jsonb) n`, [id, JSON.stringify(rows.slice(1))])).rows[0].n).toBe(1);
+    const p = await db.query<{ target_date: string; tickets: number }>(`select target_date::text, tickets from sales_plan where event_id=$1`, [id]);
+    expect(p.rows).toEqual([{ target_date: "2027-11-30", tickets: 950 }]);
+    expect((await db.query<{ s: string }>(`select sales_start::text s from events where id=$1`, [id])).rows[0].s).toBe("2026-12-10");
+  });
+
+  it("sprzedaż dzienna liczy online, grupy i bileterie (z datą sprzedaży partnera)", async () => {
+    const id = await eventId(N);
+    const ids = await seatIds(N, 1, "category='2'");
+    const o = (await db.query<{ id: string }>(`select * from create_order($1,'p@p.pl','P P')`, [await hold(N, ids)])).rows[0];
+    await db.query(`select mark_order_paid($1)`, [o.id]);
+    const pool = (await db.query<{ id: string }>(`insert into allocations (event_id,kind,name) values ($1,'partner','eBilet') returning id`, [id])).rows[0].id;
+    const ps = await seatIds(N, 3, "category='3'");
+    await db.query(`select admin_allocate_seats($1,$2::bigint[])`, [pool, ps]);
+    expect((await db.query<{ n: number }>(`select admin_mark_ext_sold($1,$2::bigint[],true) n`, [pool, ps.slice(0, 2)])).rows[0].n).toBe(2);
+    expect((await db.query<{ n: number }>(`select admin_mark_ext_sold($1,$2::bigint[],true) n`, [pool, ps.slice(0, 2)])).rows[0].n).toBe(0);
+    const days = (await db.query<{ j: { ch: string; t: number; r: number }[] }>(`select admin_sales_daily($1) j`, [id])).rows[0].j;
+    const by = (ch: string) => days.filter((d) => d.ch === ch).reduce((a, d) => ({ t: a.t + d.t, r: a.r + d.r }), { t: 0, r: 0 });
+    expect(by("partner")).toEqual({ t: 2, r: 2 * 15900 });
+    expect(by("online").t).toBeGreaterThanOrEqual(1);
+    await db.query(`select admin_mark_ext_sold($1,$2::bigint[],false)`, [pool, ps.slice(0, 1)]);
+    expect((await db.query<{ n: number }>(`select count(*)::int n from event_seats where allocation_id=$1 and ext_sold_at is not null`, [pool])).rows[0].n).toBe(1);
+  });
+});

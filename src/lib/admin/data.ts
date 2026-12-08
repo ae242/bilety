@@ -147,3 +147,18 @@ export async function auditLog(limit = 200) {
   return data as { id: number; user_email: string | null; action: string; entity: string | null; entity_id: string | null; details: unknown; at: string }[];
 }
 
+
+export async function getPlan(eventId: string) {
+  const [rows, daily, ev] = await Promise.all([
+    db().from("sales_plan").select("target_date,tickets,revenue_grosze,note").eq("event_id", eventId).order("target_date"),
+    db().rpc("admin_sales_daily", { p_event_id: eventId }),
+    db().from("events").select("sales_start").eq("id", eventId).single(),
+  ]);
+  if (rows.error) throw rows.error;
+  if (daily.error) throw daily.error;
+  return {
+    rows: (rows.data ?? []).map((r) => ({ date: r.target_date as string, tickets: r.tickets as number, revenue_grosze: Number(r.revenue_grosze), note: r.note as string | null })),
+    daily: (daily.data as { day: string; ch: "online" | "group" | "partner"; t: number; r: number }[]).map((d) => ({ ...d, t: Number(d.t), r: Number(d.r) })),
+    salesStart: (ev.data?.sales_start as string | null) ?? null,
+  };
+}

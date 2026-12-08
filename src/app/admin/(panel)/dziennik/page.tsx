@@ -10,7 +10,7 @@ const ACTIONS: Record<string, string> = {
   allocation_close: "Zamknięcie przydziału", allocation_seats_add: "Dodanie miejsc", allocation_seats_release: "Zwrot miejsc do sprzedaży",
   allocation_seats_sold: "Sprzedane przez bileterię", allocation_seats_unsold: "Cofnięcie sprzedaży bileterii", group_confirm: "Potwierdzenie grupy – bilety",
   order_update: "Poprawa danych zamówienia", order_resend: "Ponowna wysyłka biletów", order_cancelled: "Anulowanie zamówienia", order_refunded: "Zwrot zamówienia",
-  orders_export: "Eksport CSV",
+  orders_export: "Eksport CSV", plan_save: "Zapis planu sprzedaży",
 };
 
 function link(entity: string | null, id: string | null) {
