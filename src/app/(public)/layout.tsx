@@ -1,11 +1,13 @@
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
+import AbTracker from "@/components/AbTracker";
 import { env } from "@/lib/env";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   const org = env.organizer();
   return (
     <>
+      <AbTracker />
       <a className="skip" href="#tresc">Przejdź do treści</a>
       <header className="site-top">
         <div className="site-top-in">

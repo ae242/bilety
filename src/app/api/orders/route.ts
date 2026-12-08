@@ -10,6 +10,8 @@ const Body = z.object({
   phone: z.string().trim().max(30).optional(),
   terms: z.literal(true),
   marketing: z.boolean().optional(),
+  abVariant: z.enum(["light", "pantone", "dark"]).nullish(),
+  theme: z.enum(["light", "pantone", "dark"]).nullish(),
 });
 
 export async function POST(req: Request) {
@@ -22,6 +24,7 @@ export async function POST(req: Request) {
   });
   if (error) return NextResponse.json({ error: dbErrorCode(error) }, { status: 409 });
   const o = order as { id: string; public_token: string; email: string; total_grosze: number; expires_at: string; event_id: string };
+  if (b.abVariant || b.theme) await db().from("orders").update({ ab_variant: b.abVariant ?? null, theme: b.theme ?? null }).eq("id", o.id);
 
   const [{ data: items }, { data: ev }] = await Promise.all([
     db().from("order_items").select("category_name,price_grosze").eq("order_id", o.id),

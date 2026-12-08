@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { abVariant, activeTheme, track } from "./track";
 
 type Level = { id: string; name: string; stage: [number, number, number, number]; stageLabel?: string };
 type Cat = { code: string; name: string; description: string | null; price_grosze: number; color: string };
@@ -94,6 +95,7 @@ export default function SeatPicker(p: Props) {
     }
     const h = { id: j.holdId as string, exp: new Date(j.expiresAt).getTime() };
     setHold(h); setStep("form");
+    track("hold");
     try { sessionStorage.setItem(holdKey, JSON.stringify({ ...h, seats: sel })); } catch {}
   }
 
@@ -104,7 +106,7 @@ export default function SeatPicker(p: Props) {
     setBusy(true); setMsg("");
     const r = await fetch("/api/orders", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ holdId: hold.id, fullName: f.get("name"), email: f.get("email"), phone: f.get("phone") || undefined, terms: f.get("terms") === "on", marketing: f.get("marketing") === "on" }),
+      body: JSON.stringify({ holdId: hold.id, fullName: f.get("name"), email: f.get("email"), phone: f.get("phone") || undefined, terms: f.get("terms") === "on", marketing: f.get("marketing") === "on", abVariant: abVariant(), theme: activeTheme() }),
     });
     const j = await r.json();
     if (!r.ok) { setBusy(false); setMsg(ERR[j.error] ?? "Coś poszło nie tak."); if (j.error === "HOLD_EXPIRED") { setHold(null); setStep("select"); load(); } return; }

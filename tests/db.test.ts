@@ -255,3 +255,24 @@ describe("plan sprzedaży", () => {
     expect((await db.query<{ n: number }>(`select count(*)::int n from event_seats where allocation_id=$1 and ext_sold_at is not null`, [pool])).rows[0].n).toBe(1);
   });
 });
+
+describe("test A/B wyglądu", () => {
+  it("liczy odwiedziny i rezerwacje oraz przypisuje zamówienia do wariantu", async () => {
+    for (let i = 0; i < 3; i++) await db.query(`select track_theme('pantone','visitor')`);
+    await db.query(`select track_theme('light','visitor')`);
+    await db.query(`select track_theme('pantone','hold')`);
+    expect(await err(db.query(`select track_theme('neon','visitor')`))).not.toBe("none");
+
+    const ids = await seatIds(W, 2, "category='1'");
+    const o = (await db.query<{ id: string }>(`select * from create_order($1,'ab@x.pl','A B')`, [await hold(W, ids)])).rows[0];
+    await db.query(`update orders set ab_variant='pantone', theme='dark' where id=$1`, [o.id]);
+    await db.query(`select mark_order_paid($1)`, [o.id]);
+
+    const r = (await db.query<{ j: { variant: string; visitors: number; holds: number; orders: number; tickets: number; revenue: number; theme_orders: number }[] }>(`select admin_theme_report() j`)).rows[0].j;
+    expect(r.map((x) => x.variant)).toEqual(["light", "pantone", "dark"]);
+    const p = r.find((x) => x.variant === "pantone")!;
+    expect(p).toMatchObject({ visitors: 3, holds: 1, orders: 1, tickets: 2, revenue: 2 * 23900, theme_orders: 0 });
+    expect(r.find((x) => x.variant === "dark")!.theme_orders).toBe(1);
+    expect(r.find((x) => x.variant === "light")!.visitors).toBe(1);
+  });
+});
