@@ -1,12 +1,14 @@
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 import AbTracker from "@/components/AbTracker";
+import Analytics, { ConsentLink } from "@/components/Analytics";
 import { env } from "@/lib/env";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   const org = env.organizer();
   return (
     <>
+      <Analytics />
       <AbTracker />
       <a className="skip" href="#tresc">Przejdź do treści</a>
       <header className="site-top">
@@ -40,7 +42,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           </div>
           <div>
             <b>Informacje</b>
-            <p><Link href="/regulamin">Regulamin sprzedaży</Link><br /><Link href="/polityka-prywatnosci">Polityka prywatności</Link><br /><Link href="/#faq">Najczęstsze pytania</Link><br /><Link href="/aktualnosci">Aktualności</Link><br /><Link href="/dla-mediow">Dla mediów</Link><br /><a href="/rss.xml">RSS</a></p>
+            <p><Link href="/regulamin">Regulamin sprzedaży</Link><br /><Link href="/polityka-prywatnosci">Polityka prywatności</Link><br /><Link href="/#faq">Najczęstsze pytania</Link><br /><Link href="/aktualnosci">Aktualności</Link><br /><Link href="/dla-mediow">Dla mediów</Link><br /><a href="/rss.xml">RSS</a><br /><ConsentLink /></p>
           </div>
         </div>
         <p className="site-foot-note">Zdjęcie: materiały prasowe artysty.</p>

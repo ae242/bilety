@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { dl } from "./Analytics";
 
 type Item = { section: string; row_label: string; number: number; category: string; price: number };
 const zl = (g: number) => (g / 100).toLocaleString("pl-PL") + " zł";
 
-export default function OrderStatus({ token, initial, email }: { token: string; initial: string; email: string }) {
+export default function OrderStatus({ token, initial, email, orderRef, eventTitle }: { token: string; initial: string; email: string; orderRef: string; eventTitle: string }) {
   const [st, setSt] = useState(initial);
   const [items, setItems] = useState<Item[]>([]);
   const [total, setTotal] = useState(0);
@@ -20,6 +21,17 @@ export default function OrderStatus({ token, initial, email }: { token: string; 
     tick();
     return () => { stop = true; };
   }, [token]);
+
+  // Zakup do GA4 – raz na zamówienie (zapamiętane w przeglądarce, żeby odświeżenie nie dublowało przychodu)
+  useEffect(() => {
+    if (st !== "paid" || !items.length) return;
+    try {
+      const k = `purchase-${orderRef}`;
+      if (localStorage.getItem(k)) return;
+      localStorage.setItem(k, "1");
+    } catch {}
+    dl("purchase", { ecommerce: { transaction_id: orderRef, currency: "PLN", value: total / 100, items: items.map((i) => ({ item_id: `${i.section}-${i.row_label}-${i.number}`, item_name: eventTitle, item_category: i.category, item_variant: `${i.section} ${i.row_label}/${i.number}`, price: i.price / 100, quantity: 1 })) } });
+  }, [st, items, total, orderRef, eventTitle]);
 
   return (
     <section className="card" style={{ marginTop: 18 }} aria-live="polite">

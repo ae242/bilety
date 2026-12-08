@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { abVariant, activeTheme, track } from "./track";
+import { dl } from "./Analytics";
 
 type Level = { id: string; name: string; stage: [number, number, number, number]; stageLabel?: string };
 type Cat = { code: string; name: string; description: string | null; price_grosze: number; color: string };
@@ -96,6 +97,7 @@ export default function SeatPicker(p: Props) {
     const h = { id: j.holdId as string, exp: new Date(j.expiresAt).getTime() };
     setHold(h); setStep("form");
     track("hold");
+    dl("add_to_cart", { ecommerce: { currency: "PLN", value: total / 100, items: chosen.map((s) => ({ item_id: `${p.slug}-${s.id}`, item_name: p.title, item_category: cats[s.cat]?.name, item_variant: `${s.section} ${s.row}/${s.num}`, price: (cats[s.cat]?.price_grosze ?? 0) / 100, quantity: 1 })) } });
     try { sessionStorage.setItem(holdKey, JSON.stringify({ ...h, seats: sel })); } catch {}
   }
 
@@ -104,6 +106,7 @@ export default function SeatPicker(p: Props) {
     if (!hold) return;
     const f = new FormData(e.currentTarget);
     setBusy(true); setMsg("");
+    dl("begin_checkout", { ecommerce: { currency: "PLN", value: total / 100, items: chosen.map((s) => ({ item_id: `${p.slug}-${s.id}`, item_name: p.title, item_category: cats[s.cat]?.name, price: (cats[s.cat]?.price_grosze ?? 0) / 100, quantity: 1 })) } });
     const r = await fetch("/api/orders", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ holdId: hold.id, fullName: f.get("name"), email: f.get("email"), phone: f.get("phone") || undefined, terms: f.get("terms") === "on", marketing: f.get("marketing") === "on", abVariant: abVariant(), theme: activeTheme() }),
@@ -130,6 +133,9 @@ export default function SeatPicker(p: Props) {
   const desc = (s: Seat) => `${s.section} · rząd ${s.row} · miejsce ${s.num} · ${cats[s.cat]?.name} · ${zl(cats[s.cat]?.price_grosze ?? 0)}`;
 
   useEffect(() => { setTouch(matchMedia("(pointer: coarse)").matches); }, []);
+  useEffect(() => {
+    dl("view_item", { ecommerce: { currency: "PLN", value: Math.min(...p.categories.map((c) => c.price_grosze)) / 100, items: p.categories.map((c) => ({ item_id: `${p.slug}-${c.code}`, item_name: p.title, item_category: c.name, price: c.price_grosze / 100 })) } });
+  }, [p.slug, p.title, p.categories]);
   // Po zmianie poziomu sali wracamy do widoku całości.
   useEffect(() => { setZoom(1); mapRef.current?.scrollTo(0, 0); }, [lvl]);
 

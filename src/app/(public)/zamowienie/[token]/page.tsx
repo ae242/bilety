@@ -15,7 +15,7 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
     <main className="wrap" style={{ maxWidth: 760 }}>
       <h1>Zamówienie {o.id.slice(0, 8).toUpperCase()}</h1>
       <p className="muted">{o.event.title} · {dateLong(o.event.starts_at)}, {time(o.event.starts_at)} · {o.event.venue.name}</p>
-      <OrderStatus token={token} initial={o.status} email={o.email} />
+      <OrderStatus token={token} initial={o.status} email={o.email} orderRef={o.id.slice(0, 8).toUpperCase()} eventTitle={o.event.title} />
     </main>
   );
 }

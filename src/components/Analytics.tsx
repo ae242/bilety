@@ -1,0 +1,78 @@
+"use client";
+import Script from "next/script";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+
+export const GTM_ID = "GTM-PCP98LZS";
+const KEY = "consent-analytics";
+
+/** Jak oficjalny gtag(): wkłada do dataLayer obiekt arguments (tego wymaga Consent Mode). */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function gtag(..._args: unknown[]) {
+  const w = window as unknown as { dataLayer: unknown[] };
+  w.dataLayer = w.dataLayer || [];
+  // eslint-disable-next-line prefer-rest-params
+  w.dataLayer.push(arguments);
+}
+
+/** Zdarzenie do GTM / GA4 (dataLayer). */
+export function dl(event: string, params: Record<string, unknown> = {}) {
+  try {
+    const w = window as unknown as { dataLayer: unknown[] };
+    w.dataLayer = w.dataLayer || [];
+    if ("ecommerce" in params) w.dataLayer.push({ ecommerce: null });
+    w.dataLayer.push({ event, ...params });
+  } catch {}
+}
+
+/**
+ * Google Tag Manager z Google Consent Mode v2: domyślnie analityka i reklamy są wyłączone,
+ * po zgodzie użytkownika – włączane. Wybór zapamiętywany w przeglądarce.
+ */
+export default function Analytics() {
+  const [ask, setAsk] = useState(false);
+
+  useEffect(() => {
+    try { if (!localStorage.getItem(KEY)) setAsk(true); } catch {}
+    const open = () => setAsk(true);
+    window.addEventListener("open-consent", open);
+    return () => window.removeEventListener("open-consent", open);
+  }, []);
+
+  function decide(granted: boolean) {
+    const v = granted ? "granted" : "denied";
+    gtag("consent", "update", { analytics_storage: v, ad_storage: v, ad_user_data: v, ad_personalization: v });
+    try { localStorage.setItem(KEY, v); } catch {}
+    dl(granted ? "consent_granted" : "consent_denied");
+    setAsk(false);
+  }
+
+  const init = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+var c=null;try{c=localStorage.getItem("${KEY}")}catch(e){}
+gtag("consent","default",{analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",wait_for_update:500});
+if(c==="granted")gtag("consent","update",{analytics_storage:"granted",ad_storage:"granted",ad_user_data:"granted",ad_personalization:"granted"});
+try{var ab=document.documentElement.dataset.ab,th=document.documentElement.dataset.theme;dataLayer.push({site_theme:th||null,ab_variant:ab||null});}catch(e){}
+dataLayer.push({"gtm.start":new Date().getTime(),event:"gtm.js"});`;
+
+  return (
+    <>
+      <Script id="gtm-consent" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: init }} />
+      <Script id="gtm" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
+      <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style={{ display: "none", visibility: "hidden" }} title="GTM" /></noscript>
+      {ask && (
+        <div className="consent" role="dialog" aria-live="polite" aria-label="Zgoda na pliki cookie">
+          <p>Używamy plików cookie Google Analytics, żeby mierzyć ruch i ulepszać sprzedaż biletów. Możesz się zgodzić albo odmówić – strona działa tak samo. <Link href="/polityka-prywatnosci">Polityka prywatności</Link></p>
+          <div className="row">
+            <button className="btn sm ghost" onClick={() => decide(false)}>Odrzucam</button>
+            <button className="btn sm" onClick={() => decide(true)}>Akceptuję</button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Link „Ustawienia cookies” w stopce – ponownie otwiera baner. */
+export function ConsentLink() {
+  return <button type="button" className="linkbtn" onClick={() => window.dispatchEvent(new Event("open-consent"))}>Ustawienia cookies</button>;
+}
