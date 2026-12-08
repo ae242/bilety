@@ -41,7 +41,7 @@ Resend: dodaj i zweryfikuj domenę (rekordy DNS), wpisz klucz i adres nadawcy.
 3. Podłącz domenę, ustaw `NEXT_PUBLIC_SITE_URL` na `https://twoja-domena.pl`.
 
 ### 5. Przed startem sprzedaży
-- [ ] Godziny koncertów i otwarcia drzwi (w seedzie są robocze 19:00 / 18:00): `update events set starts_at = '2027-11-29 20:00+01', doors_at = … where slug = …;`
+- [ ] Godziny koncertów i otwarcia drzwi (w seedzie są robocze 19:00 / 18:00): `update events set starts_at = '2027-11-28 20:00+01', doors_at = … where slug = …;`
 - [ ] Ceny (robocze: 239 / 199 / 159 / 119 zł): `update price_categories set price_grosze = 24900 where …;`
 - [ ] Regulamin i polityka prywatności – szablony w `src/app/regulamin` i `src/app/polityka-prywatnosci`, do uzupełnienia i weryfikacji przez prawnika.
 - [ ] Dane organizatora w zmiennych środowiskowych.

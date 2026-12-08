@@ -2913,7 +2913,7 @@ insert into _seed values
 insert into seats (venue_id, level, section, row_label, number, x, y)
 select v.id, s.level, s.section, s.row_label, s.number, s.x, s.y from _seed s join venues v on v.slug = s.venue_slug;
 insert into events (slug, venue_id, title, description, starts_at, doors_at, sales_open)
-select 'jesse-cook-wroclaw-2027', id, 'Jesse Cook – Wrocław', 'Koncert Jesse Cooka w Narodowym Forum Muzyki we Wrocławiu.', '2027-11-29T19:00:00+01:00', '2027-11-29T18:00:00+01:00', true from venues where slug = 'nfm-wroclaw';
+select 'jesse-cook-wroclaw-2027', id, 'Jesse Cook – Wrocław', 'Koncert Jesse Cooka w Narodowym Forum Muzyki we Wrocławiu.', '2027-11-28T19:00:00+01:00', '2027-11-28T18:00:00+01:00', true from venues where slug = 'nfm-wroclaw';
 insert into price_categories (event_id, code, name, description, price_grosze, color, sort)
 select id, '1', 'Kategoria 1', 'Parter, środek rzędów I–XIV', 23900, '#ff5d52', 0 from events where slug = 'jesse-cook-wroclaw-2027';
 insert into price_categories (event_id, code, name, description, price_grosze, color, sort)
@@ -2931,7 +2931,7 @@ select e.id, st.id, pc.id, case when st.section = any (array['Chór']::text[]) t
   join price_categories pc on pc.event_id = e.id and pc.code = s.cat
  where e.slug = 'jesse-cook-wroclaw-2027';
 insert into events (slug, venue_id, title, description, starts_at, doors_at, sales_open)
-select 'jesse-cook-warszawa-2027', id, 'Jesse Cook – Warszawa', 'Koncert Jesse Cooka w Filharmonii Narodowej w Warszawie.', '2027-12-03T19:00:00+01:00', '2027-12-03T18:00:00+01:00', true from venues where slug = 'filharmonia-narodowa';
+select 'jesse-cook-warszawa-2027', id, 'Jesse Cook – Warszawa', 'Koncert Jesse Cooka w Filharmonii Narodowej w Warszawie.', '2027-12-01T19:00:00+01:00', '2027-12-01T18:00:00+01:00', true from venues where slug = 'filharmonia-narodowa';
 insert into price_categories (event_id, code, name, description, price_grosze, color, sort)
 select id, '1', 'Kategoria 1', 'Parter, rzędy I–XIV', 23900, '#ff5d52', 0 from events where slug = 'jesse-cook-warszawa-2027';
 insert into price_categories (event_id, code, name, description, price_grosze, color, sort)
