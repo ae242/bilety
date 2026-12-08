@@ -1,16 +1,46 @@
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
+import { env } from "@/lib/env";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
-  const org = process.env.ORGANIZER_NAME ?? "[NAZWA ORGANIZATORA]";
+  const org = env.organizer();
   return (
     <>
-      <header className="top"><Link href="/">Jesse Cook · bilety</Link><ThemeToggle /></header>
-      {children}
-      <footer>
-        <span>Organizator: {org}</span>
-        <Link href="/regulamin">Regulamin sprzedaży</Link>
-        <Link href="/polityka-prywatnosci">Polityka prywatności</Link>
+      <a className="skip" href="#tresc">Przejdź do treści</a>
+      <header className="site-top">
+        <div className="site-top-in">
+          <Link href="/" className="brand" aria-label="Jesse Cook w Polsce 2027 – strona główna">
+            <span>Jesse Cook</span><small>Polska 2027</small>
+          </Link>
+          <nav className="site-nav" aria-label="Sekcje">
+            <Link href="/#koncerty">Koncerty</Link>
+            <Link href="/#o-artyscie">O artyście</Link>
+            <Link href="/#muzyka">Muzyka</Link>
+            <Link href="/#faq">Pytania</Link>
+          </nav>
+          <div className="site-actions">
+            <ThemeToggle />
+            <Link href="/#koncerty" className="btn sm">Bilety</Link>
+          </div>
+        </div>
+      </header>
+      <div id="tresc">{children}</div>
+      <footer className="site-foot">
+        <div className="site-foot-in">
+          <div>
+            <div className="brand"><span>Jesse Cook</span><small>Polska 2027</small></div>
+            <p>Oficjalna sprzedaż biletów na koncerty Jessego Cooka w Polsce: Wrocław (NFM) i Warszawa (Filharmonia Narodowa).</p>
+          </div>
+          <div>
+            <b>Organizator</b>
+            <p>{org.name}<br />{org.details}{process.env.SUPPORT_EMAIL ? <><br /><a href={`mailto:${process.env.SUPPORT_EMAIL}`}>{process.env.SUPPORT_EMAIL}</a></> : null}</p>
+          </div>
+          <div>
+            <b>Informacje</b>
+            <p><Link href="/regulamin">Regulamin sprzedaży</Link><br /><Link href="/polityka-prywatnosci">Polityka prywatności</Link><br /><Link href="/#faq">Najczęstsze pytania</Link></p>
+          </div>
+        </div>
+        <p className="site-foot-note">Zdjęcie: materiały prasowe artysty.</p>
       </footer>
     </>
   );

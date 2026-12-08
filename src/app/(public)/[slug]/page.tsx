@@ -1,45 +1,88 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import SeatPicker from "@/components/SeatPicker";
-import { getEvent } from "@/lib/data";
-import { dateLong, time } from "@/lib/format";
+import { availability, getEvent, getEvents } from "@/lib/data";
+import { ARTIST, VENUES } from "@/lib/content";
+import { artist, breadcrumbs, faq, faqPage, jsonLdScript, musicEvent, organization, priceRange, site, website } from "@/lib/seo";
+import { dateLong, TZ, time } from "@/lib/format";
 
 export const revalidate = 60;
+
+const city = (c: string) => (c === "Wrocław" ? "we Wrocławiu" : c === "Warszawa" ? "w Warszawie" : `– ${c}`);
+const short = (iso: string) => new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, day: "numeric", month: "numeric", year: "numeric" }).format(new Date(iso));
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const e = await getEvent((await params).slug);
   if (!e) return {};
-  const title = `Jesse Cook – ${e.venue.city}, ${dateLong(e.starts_at)}`;
-  return { title, description: `Bilety na koncert Jesse Cooka: ${e.venue.name}, ${e.venue.hall}. Wybierz miejsce na planie sali.`, alternates: { canonical: `/${e.slug}` }, openGraph: { title, type: "website" } };
+  const title = `Jesse Cook ${city(e.venue.city)} ${short(e.starts_at)} – bilety | ${e.venue.name}`;
+  const description = `Koncert Jessego Cooka ${city(e.venue.city)}: ${short(e.starts_at)}, godz. ${time(e.starts_at)}, ${e.venue.name}. Bilety ${priceRange(e)}, wybór miejsca na planie sali, e-bilet QR.`;
+  return {
+    title: { absolute: title }, description, alternates: { canonical: `/${e.slug}` },
+    openGraph: { type: "website", locale: "pl_PL", title, description, url: `/${e.slug}`, images: [{ url: "/img/jesse-cook-16x9.jpg", width: 1920, height: 1080, alt: "Jesse Cook z gitarą flamenco" }] },
+    twitter: { card: "summary_large_image", title, description, images: ["/img/jesse-cook-16x9.jpg"] },
+  };
+}
+
+export async function generateStaticParams() {
+  try { return (await getEvents()).map((e) => ({ slug: e.slug })); } catch { return []; }
 }
 
 export default async function EventPage({ params }: { params: Promise<{ slug: string }> }) {
   const e = await getEvent((await params).slug);
   if (!e) notFound();
-  const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
-  const minPrice = Math.min(...e.categories.map((c) => c.price_grosze));
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "MusicEvent",
-    name: `Jesse Cook – koncert, ${e.venue.city}`,
-    description: e.description ?? undefined,
-    startDate: new Date(e.starts_at).toISOString(),
-    eventStatus: "https://schema.org/EventScheduled",
-    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    location: { "@type": "Place", name: e.venue.name, address: { "@type": "PostalAddress", streetAddress: e.venue.street, postalCode: e.venue.postal_code, addressLocality: e.venue.city, addressCountry: "PL" } },
-    performer: { "@type": "Person", name: "Jesse Cook" },
-    organizer: { "@type": "Organization", name: process.env.ORGANIZER_NAME ?? "", url: site },
-    offers: { "@type": "Offer", url: `${site}/${e.slug}`, price: (minPrice / 100).toFixed(2), priceCurrency: "PLN", availability: e.sales_open ? "https://schema.org/InStock" : "https://schema.org/PreOrder" },
-  };
+  const [all, avail] = await Promise.all([getEvents(), availability(e.slug)]);
+  const v = VENUES[e.venue.slug];
+  const birthday = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, month: "2-digit", day: "2-digit" }).format(new Date(e.starts_at)) === ARTIST.birthDate.slice(5);
+  const qa = faq(all).filter((f) => !f.q.startsWith("Jaką muzykę"));
+  const graph = [
+    organization(), website(), ...artist(), musicEvent(e, avail),
+    breadcrumbs([{ name: "Jesse Cook w Polsce 2027", url: `${site()}/` }, { name: `Koncert ${city(e.venue.city)}`, url: `${site()}/${e.slug}` }]),
+    faqPage(qa),
+  ];
+
   return (
-    <main className="wrap">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <h1>Jesse Cook · {e.venue.city}</h1>
-      <p className="meta">
-        <b style={{ color: "var(--ink)" }}>{dateLong(e.starts_at)}, godz. {time(e.starts_at)}</b>{e.doors_at ? ` · drzwi od ${time(e.doors_at)}` : ""}<br />
-        {e.venue.name}, {e.venue.hall} · {[e.venue.street, e.venue.city].filter(Boolean).join(", ")}
-      </p>
-      <SeatPicker slug={e.slug} title={e.title} maxPerOrder={e.max_per_order} levels={e.venue.layout.levels} seatRadius={e.venue.layout.seatRadius} categories={e.categories} salesOpen={e.sales_open} />
+    <main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(graph) }} />
+      <section className="ehero">
+        <div className="ehero-in">
+          <div className="ehero-txt">
+            <nav className="crumbs" aria-label="Ścieżka"><Link href="/">Jesse Cook w Polsce</Link> <span aria-hidden="true">/</span> <span>{e.venue.city}</span></nav>
+            <h1>Jesse Cook <span>{city(e.venue.city)}</span></h1>
+            <p className="ehero-date">{dateLong(e.starts_at)} · godz. {time(e.starts_at)}{e.doors_at ? ` · wejście od ${time(e.doors_at)}` : ""}</p>
+            <p className="ehero-venue">{e.venue.name}, {e.venue.hall} · {e.venue.street}, {e.venue.city}</p>
+            <div className="chips">
+              <span>Bilety {priceRange(e)}</span>
+              <span>{avail.free} wolnych miejsc</span>
+              {birthday && <span className="gold">W dniu urodzin artysty</span>}
+            </div>
+          </div>
+          <div className="ehero-img"><Image src="/img/jesse-cook-1x1.jpg" alt="Jesse Cook z gitarą" width={1080} height={1080} priority sizes="(max-width: 900px) 60vw, 380px" /></div>
+        </div>
+      </section>
+
+      <div className="wrap" id="wybor-miejsc">
+        <h2 className="pick-h">Wybierz miejsca na planie sali</h2>
+        <SeatPicker slug={e.slug} title={e.title} maxPerOrder={e.max_per_order} levels={e.venue.layout.levels} seatRadius={e.venue.layout.seatRadius} categories={e.categories} salesOpen={e.sales_open} />
+      </div>
+
+      <section className="sec">
+        <div className="wrap about">
+          <div className="about-txt">
+            <p className="eyebrow">Miejsce koncertu</p>
+            <h2 className="sec-h">{e.venue.name}</h2>
+            {v && <p className="lead">{v.about}</p>}
+            {v && <p>{v.access} <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.mapsQuery)}`} target="_blank" rel="noreferrer">Zobacz na mapie ↗</a></p>}
+            <h3 style={{ marginTop: 28 }}>O artyście</h3>
+            <p>{ARTIST.short} <Link href="/#o-artyscie">Więcej o Jessem Cooku →</Link></p>
+          </div>
+          <div className="faq about-card" style={{ padding: 20 }}>
+            <h3>Pytania o bilety</h3>
+            {qa.slice(1, 6).map((f, i) => <details key={i}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

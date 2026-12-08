@@ -8,13 +8,13 @@ export type Venue = {
 export type Category = { code: string; name: string; description: string | null; price_grosze: number; color: string };
 export type EventFull = {
   id: string; slug: string; title: string; description: string | null; starts_at: string; doors_at: string | null;
-  sales_open: boolean; max_per_order: number; hold_minutes: number; venue: Venue; categories: Category[];
+  sales_open: boolean; sales_start?: string | null; max_per_order: number; hold_minutes: number; venue: Venue; categories: Category[];
 };
 
 export async function getEvents(): Promise<EventFull[]> {
   const { data, error } = await db()
     .from("events")
-    .select("id,slug,title,description,starts_at,doors_at,sales_open,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,color,sort)")
+    .select("id,slug,title,description,starts_at,doors_at,sales_open,sales_start,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,color,sort)")
     .order("starts_at");
   if (error) throw error;
   return (data as unknown as EventFull[]).map(sortCats);
@@ -23,7 +23,7 @@ export async function getEvents(): Promise<EventFull[]> {
 export async function getEvent(slug: string): Promise<EventFull | null> {
   const { data, error } = await db()
     .from("events")
-    .select("id,slug,title,description,starts_at,doors_at,sales_open,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,color,sort)")
+    .select("id,slug,title,description,starts_at,doors_at,sales_open,sales_start,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,color,sort)")
     .eq("slug", slug)
     .maybeSingle();
   if (error) throw error;
@@ -57,4 +57,19 @@ export async function getOrderById(id: string): Promise<OrderView | null> {
   const { data, error } = await db().from("orders").select("public_token").eq("id", id).maybeSingle();
   if (error) throw error;
   return data ? getOrderByToken(data.public_token) : null;
+}
+
+/** Wolne miejsca wg kategorii (do statusu dostępności na stronie i w schema.org). */
+export async function availability(slug: string): Promise<{ total: number; free: number; byCat: Record<string, { total: number; free: number }> }> {
+  const { data, error } = await db().rpc("event_seat_state", { p_event_slug: slug });
+  if (error) throw error;
+  const rows = data as [number, string, string, string, number, number, number, string, number][];
+  const byCat: Record<string, { total: number; free: number }> = {};
+  let free = 0;
+  for (const r of rows) {
+    const c = (byCat[r[7]] ??= { total: 0, free: 0 });
+    c.total++;
+    if (r[8]) { c.free++; free++; }
+  }
+  return { total: rows.length, free, byCat };
 }
