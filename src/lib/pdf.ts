@@ -79,7 +79,7 @@ export async function ticketsPdf(order: OrderView): Promise<Uint8Array> {
     });
     page.drawLine({ start: { x: M, y: y - 170 }, end: { x: M + W - qrW, y: y - 170 }, thickness: 1, color: LINE });
     page.drawText("Kategoria i cena", { x: M + 18, y: y - 190, size: 8.5, font: reg, color: MUTED });
-    page.drawText(`${item.category_name} · ${zl(item.price_grosze)}`, { x: M + 18, y: y - 208, size: 12, font: bold, color: INK });
+    page.drawText(`${item.category_name} · ${item.price_grosze === 0 ? "Zaproszenie" : zl(item.price_grosze)}`, { x: M + 18, y: y - 208, size: 12, font: bold, color: INK });
     page.drawText("Kupujący", { x: M + 18 + cw * 1.6, y: y - 190, size: 8.5, font: reg, color: MUTED });
     page.drawText(order.full_name.slice(0, 32), { x: M + 18 + cw * 1.6, y: y - 208, size: 11, font: bold, color: INK });
 

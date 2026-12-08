@@ -1,0 +1,19 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const LINKS: ([string, string] | null)[] = [
+  ["/admin", "Pulpit"], ["/admin/zamowienia", "Zamówienia"], null,
+  ["/admin/grupy", "Rezerwacje grupowe"], ["/admin/pule", "Pule bileterii"], ["/admin/blokady", "Blokady"], null,
+];
+
+export default function Nav({ isAdmin }: { isAdmin: boolean }) {
+  const path = usePathname();
+  const links = [...LINKS, ...(isAdmin ? [["/admin/uzytkownicy", "Użytkownicy"], ["/admin/dziennik", "Dziennik zmian"]] as [string, string][] : []), ["/admin/konto", "Moje konto"] as [string, string]];
+  const active = (href: string) => (href === "/admin" ? path === "/admin" : path.startsWith(href));
+  return (
+    <nav className="adm-nav" aria-label="Panel">
+      {links.map((l, i) => l ? <Link key={l[0]} href={l[0]} aria-current={active(l[0]) ? "page" : undefined}>{l[1]}</Link> : <div key={i} className="sep" />)}
+    </nav>
+  );
+}

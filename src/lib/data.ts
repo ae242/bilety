@@ -35,7 +35,7 @@ function sortCats(e: EventFull): EventFull {
 }
 
 export type OrderView = {
-  id: string; public_token: string; status: string; email: string; full_name: string; total_grosze: number;
+  id: string; public_token: string; status: string; source?: string; email: string; full_name: string; total_grosze: number;
   provider: string | null; provider_payment_id: string | null; created_at: string; paid_at: string | null; emailed_at: string | null;
   event: { slug: string; title: string; starts_at: string; doors_at: string | null; venue: Pick<Venue, "name" | "hall" | "street" | "postal_code" | "city"> };
   items: { seat_id: number; category_name: string; price_grosze: number; seat: { section: string; row_label: string; number: number } }[];
@@ -46,7 +46,7 @@ export async function getOrderByToken(token: string): Promise<OrderView | null> 
   if (!/^[0-9a-f]{64}$/.test(token)) return null;
   const { data, error } = await db()
     .from("orders")
-    .select("id,public_token,status,email,full_name,total_grosze,provider,provider_payment_id,created_at,paid_at,emailed_at,event:events(slug,title,starts_at,doors_at,venue:venues(name,hall,street,postal_code,city)),items:order_items(seat_id,category_name,price_grosze,seat:seats(section,row_label,number)),tickets(id,code,seat_id,status)")
+    .select("id,public_token,status,source,email,full_name,total_grosze,provider,provider_payment_id,created_at,paid_at,emailed_at,event:events(slug,title,starts_at,doors_at,venue:venues(name,hall,street,postal_code,city)),items:order_items(seat_id,category_name,price_grosze,seat:seats(section,row_label,number)),tickets(id,code,seat_id,status)")
     .eq("public_token", token)
     .maybeSingle();
   if (error) throw error;

@@ -114,3 +114,112 @@ describe("rezerwacje i zamówienia", () => {
     expect((await db.query<{ n: number }>(`select count(*)::int n from event_seat_map($1) where seat_id = any($2::bigint[]) and state='available'`, [W, ids])).rows[0].n).toBe(2);
   });
 });
+
+describe("panel: przydziały, grupy, pule, anulowanie", () => {
+  const eventId = async (slug: string) => (await db.query<{ id: string }>(`select id from events where slug=$1`, [slug])).rows[0].id;
+  async function alloc(slug: string, kind: string, extra: Record<string, unknown> = {}) {
+    const cols = ["event_id", "kind", "name", ...Object.keys(extra)];
+    const vals = [await eventId(slug), kind, `test ${kind}`, ...Object.values(extra)];
+    const r = await db.query<{ id: string }>(`insert into allocations (${cols.join(",")}) values (${cols.map((_, i) => `$${i + 1}`).join(",")}) returning id`, vals);
+    return r.rows[0].id;
+  }
+  const n = async (sql: string, p: unknown[] = []) => (await db.query<{ n: number }>(sql, p)).rows[0].n;
+
+  it("migracja przeniosła zablokowany chór do przydziału „Blokada”", async () => {
+    expect(await n(`select count(*)::int n from event_seats es join allocations a on a.id=es.allocation_id where a.kind='blocked' and es.event_id=(select id from events where slug=$1)`, [N])).toBe(269);
+  });
+
+  it("numer zamówienia (ref) to pierwsze 8 znaków id wielkimi literami", async () => {
+    const r = await db.query<{ ok: boolean }>(`select bool_and(ref = upper(substr(id::text,1,8))) ok from orders`);
+    expect(r.rows[0].ok).toBe(true);
+  });
+
+  it("pula bileterii: wszystko albo nic, znika ze sprzedaży, sprzedane zostają przy zwrocie", async () => {
+    const p = await alloc(W, "partner");
+    const ids = await seatIds(W, 4);
+    const taken = await seatIds(W, 1);
+    await hold(W, taken);
+    expect(await err(db.query(`select admin_allocate_seats($1,$2::bigint[])`, [p, [...ids, taken[0]]]))).toContain("SEATS_UNAVAILABLE");
+    expect(await n(`select count(*)::int n from event_seats where allocation_id=$1`, [p])).toBe(0);
+
+    const free = await seatIds(W, 4);
+    expect(await n(`select admin_allocate_seats($1,$2::bigint[]) n`, [p, free])).toBe(4);
+    expect(await err(hold(W, [free[0]]))).toContain("SEATS_UNAVAILABLE");
+    expect(await n(`select admin_mark_ext_sold($1,$2::bigint[],true) n`, [p, free.slice(0, 2)])).toBe(2);
+
+    expect(await n(`select admin_release_seats($1, null) n`, [p])).toBe(2);
+    expect(await n(`select count(*)::int n from event_seats where allocation_id=$1 and ext_sold`, [p])).toBe(2);
+    expect((await db.query<{ status: string }>(`select status from allocations where id=$1`, [p])).rows[0].status).toBe("active");
+
+    const st = (await db.query<{ j: { partner: number; partner_sold: number } }>(`select admin_event_stats($1) j`, [await eventId(W)])).rows[0].j;
+    expect(st.partner).toBeGreaterThanOrEqual(2);
+    expect(st.partner_sold).toBeGreaterThanOrEqual(2);
+  });
+
+  it("grupa: potwierdzenie wystawia bilety z rabatem, anulowanie zwalnia miejsca", async () => {
+    const g = await alloc(N, "group", { discount_pct: 10 });
+    const ids = await seatIds(N, 3, "category='1'");
+    await db.query(`select admin_allocate_seats($1,$2::bigint[])`, [g, ids]);
+    expect(await err(db.query(`select admin_confirm_group($1)`, [g]))).toContain("CONTACT_REQUIRED");
+    await db.query(`update allocations set contact_name='Szkoła 5', contact_email='Szkola@Example.pl' where id=$1`, [g]);
+    const orderId = (await db.query<{ id: string }>(`select admin_confirm_group($1) id`, [g])).rows[0].id;
+    const o = (await db.query<{ total_grosze: number; status: string; source: string; email: string }>(`select * from orders where id=$1`, [orderId])).rows[0];
+    expect(o).toMatchObject({ status: "paid", source: "group", email: "szkola@example.pl", total_grosze: 3 * 21510 });
+    expect(await n(`select count(*)::int n from tickets where order_id=$1 and status='valid'`, [orderId])).toBe(3);
+    expect(await err(db.query(`select admin_allocate_seats($1,$2::bigint[])`, [g, await seatIds(N, 1)]))).toContain("ALLOCATION_LOCKED");
+
+    expect((await db.query<{ r: string }>(`select admin_cancel_order($1,'cancelled') r`, [orderId])).rows[0].r).toBe("cancelled");
+    expect(await n(`select count(*)::int n from tickets where order_id=$1 and status='void'`, [orderId])).toBe(3);
+    expect(await n(`select count(*)::int n from event_seat_map($1) where seat_id = any($2::bigint[]) and state='available'`, [N, ids])).toBe(3);
+    expect((await db.query<{ status: string }>(`select status from allocations where id=$1`, [g])).rows[0].status).toBe("released");
+    expect((await db.query<{ r: string }>(`select admin_cancel_order($1,'refunded') r`, [orderId])).rows[0].r).toBe("refunded");
+  });
+
+  it("zaproszenia (rabat 100%) dają bilety za 0 zł", async () => {
+    const g = await alloc(W, "group", { discount_pct: 100, contact_name: "Gość", contact_email: "g@x.pl" });
+    await db.query(`select admin_allocate_seats($1,$2::bigint[])`, [g, await seatIds(W, 2)]);
+    const id = (await db.query<{ id: string }>(`select admin_confirm_group($1) id`, [g])).rows[0].id;
+    expect(await n(`select total_grosze n from orders where id=$1`, [id])).toBe(0);
+  });
+
+  it("wstępna rezerwacja grupowa po terminie wraca do sprzedaży", async () => {
+    const g = await alloc(N, "group", { option_until: new Date(Date.now() - 60000).toISOString() });
+    const ids = await seatIds(N, 2);
+    await db.query(`update event_seats set status='blocked', allocation_id=$1 where seat_id = any($2::bigint[])`, [g, ids]);
+    await db.query(`select expire_stale_orders()`);
+    expect(await n(`select count(*)::int n from event_seat_map($1) where seat_id = any($2::bigint[]) and state='available'`, [N, ids])).toBe(2);
+    expect((await db.query<{ status: string }>(`select status from allocations where id=$1`, [g])).rows[0].status).toBe("released");
+  });
+
+  it("anulowanie zamówienia online unieważnia bilety; oczekującego nie można anulować", async () => {
+    const ids = await seatIds(W, 1);
+    const o = (await db.query<{ id: string }>(`select * from create_order($1,'c@c.pl','C C')`, [await hold(W, ids)])).rows[0];
+    expect(await err(db.query(`select admin_cancel_order($1,'cancelled')`, [o.id]))).toContain("ORDER_NOT_CANCELLABLE");
+    await db.query(`select mark_order_paid($1)`, [o.id]);
+    await db.query(`select admin_cancel_order($1,'refunded')`, [o.id]);
+    expect(await n(`select count(*)::int n from tickets where order_id=$1 and status='void'`, [o.id])).toBe(1);
+    expect(await n(`select count(*)::int n from event_seat_map($1) where seat_id=$2 and state='available'`, [W, ids[0]])).toBe(1);
+  });
+
+  it("plan sali panelu i lista przydziałów", async () => {
+    const st = (await db.query<{ j: unknown[][] }>(`select admin_seat_state($1) j`, [await eventId(N)])).rows[0].j;
+    expect(st).toHaveLength(1824);
+    const states = new Set(st.map((r) => r[8]));
+    expect(states.has("a") && states.has("b")).toBe(true);
+    const list = (await db.query<{ j: { seats: number; event_slug: string }[] }>(`select admin_allocations('partner') j`)).rows[0].j;
+    expect(list[0].event_slug).toBe(W);
+  });
+});
+
+describe("kolejność wdrożenia produkcyjnego (seed przed migracją panelu)", () => {
+  it("migracja panelu przenosi istniejące blokady do przydziału", async () => {
+    const p = new PGlite();
+    const files = readdirSync(join(root, "supabase/migrations")).sort();
+    await p.exec(readFileSync(join(root, "supabase/migrations", files[0]), "utf8"));
+    await p.exec(readFileSync(join(root, "supabase/seed.sql"), "utf8"));
+    for (const f of files.slice(1)) await p.exec(readFileSync(join(root, "supabase/migrations", f), "utf8"));
+    const r = await p.query<{ n: number }>(`select count(*)::int n from event_seats es join allocations a on a.id = es.allocation_id where a.kind = 'blocked'`);
+    expect(r.rows[0].n).toBe(269);
+    await p.close();
+  }, 60000);
+});

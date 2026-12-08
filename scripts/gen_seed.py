@@ -32,6 +32,18 @@ select e.id, st.id, pc.id, case when st.section = any (array[{','.join(q(b) for 
   join _seed s on s.venue_slug = v.slug and s.section = st.section and s.row_label = st.row_label and s.number = st.number
   join price_categories pc on pc.event_id = e.id and pc.code = s.cat
  where e.slug = {q(e['slug'])};""")
+# Świeża instalacja (migracje przed seedem): zablokowane sekcje trafiają do przydziału „Blokada” w panelu.
+out.append("""do $$
+declare e record; v_id uuid;
+begin
+  if to_regclass('public.allocations') is null then return; end if;
+  for e in select distinct event_id from event_seats where status = 'blocked' and allocation_id is null loop
+    insert into allocations (event_id, kind, name, notes)
+    values (e.event_id, 'blocked', 'Zablokowane na starcie', 'Miejsca wyłączone ze sprzedaży w danych początkowych (np. Chór).')
+    returning id into v_id;
+    update event_seats set allocation_id = v_id where event_id = e.event_id and status = 'blocked' and allocation_id is null;
+  end loop;
+end $$;""")
 out.append("commit;")
 (root / 'supabase' / 'seed.sql').write_text("\n".join(out) + "\n")
 print('seats', len(rows))
