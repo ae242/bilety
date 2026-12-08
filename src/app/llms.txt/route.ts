@@ -1,6 +1,7 @@
 import { getEvents } from "@/lib/data";
 import { ALBUMS, ARTIST, BIO, EN_SUMMARY, MUSIC, POLAND, VENUES } from "@/lib/content";
 import { faq, priceRange, site } from "@/lib/seo";
+import { articlesSorted } from "@/lib/news";
 import { dateLong, time } from "@/lib/format";
 
 export const revalidate = 3600;
@@ -39,9 +40,15 @@ export async function GET() {
     "## FAQ",
     ...faq(events).map((f) => `- ${f.q} ${f.a}`),
     "",
+    "## Aktualności",
+    ...articlesSorted().map((a) => `- [${a.title}](${s}/aktualnosci/${a.slug}): ${a.lead}`),
+    "",
     "## Strony",
     `- [Strona główna](${s}/)`,
     ...events.map((e) => `- [Bilety ${e.venue.city}](${s}/${e.slug})`),
+    `- [Aktualności](${s}/aktualnosci)`,
+    `- [Dla mediów – komunikat, zdjęcia, fakty](${s}/dla-mediow)`,
+    `- [RSS](${s}/rss.xml)`,
     `- [Regulamin sprzedaży](${s}/regulamin)`,
   ];
   return new Response(lines.join("\n") + "\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });

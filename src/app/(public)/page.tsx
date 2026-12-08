@@ -5,6 +5,7 @@ import { availability, getEvents, type EventFull } from "@/lib/data";
 import { ALBUMS, ARTIST, BIO, EN_SUMMARY, FACTS, MUSIC, POLAND, VENUES } from "@/lib/content";
 import { artist, breadcrumbs, faq, faqPage, jsonLdScript, musicEvent, organization, site, website } from "@/lib/seo";
 import { TZ, time, zl } from "@/lib/format";
+import { articlesSorted } from "@/lib/news";
 
 export const revalidate = 300;
 
@@ -169,6 +170,23 @@ export default async function Home() {
             {POLAND.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
           </div>
           <div className="sto-lat" aria-hidden="true"><b>28.11</b><span>Sto lat,<br />Jesse!</span></div>
+        </div>
+      </section>
+
+      <section id="aktualnosci" className="sec sec-alt">
+        <div className="wrap">
+          <p className="eyebrow">Aktualności</p>
+          <h2 className="sec-h">Przed koncertem warto przeczytać</h2>
+          <div className="news-grid">
+            {articlesSorted().slice(0, 3).map((a) => (
+              <article key={a.slug} className="news-card">
+                <p className="news-meta">{a.section}{a.city ? ` · ${a.city}` : ""}</p>
+                <h3><Link href={`/aktualnosci/${a.slug}`}>{a.title}</Link></h3>
+                <p>{a.lead}</p>
+              </article>
+            ))}
+          </div>
+          <p style={{ marginTop: 18 }}><Link href="/aktualnosci">Wszystkie aktualności →</Link> · <Link href="/dla-mediow">Dla mediów</Link></p>
         </div>
       </section>
 

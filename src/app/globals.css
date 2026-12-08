@@ -388,3 +388,33 @@ dl.kv dd{margin:0;overflow-wrap:anywhere}
 .tswitch .swatch{width:18px;height:18px;border-radius:50%;background:conic-gradient(from 210deg,#86cfcb,#2d7f8f,#173f43,#d9a070,#86cfcb);box-shadow:0 0 0 1.5px rgb(255 255 255 / .35)}
 .tswitch .ts-pantone[aria-checked=true]{background:linear-gradient(135deg,#86cfcb,#2d7f8f)}
 .tswitch .ts-pantone[aria-checked=true] .swatch{box-shadow:0 0 0 2px #fff}
+
+/* ===== Aktualności i biuro prasowe ===== */
+.crumbs2{font-size:13px;color:var(--mut);margin-bottom:14px}
+.crumbs2 a{color:inherit}
+.news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px}
+.news-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column}
+.sec-alt .news-card{background:var(--bg)}
+.news-card h2,.news-card h3{font-size:24px;margin:6px 0 10px;line-height:1.15}
+.news-card h2 a,.news-card h3 a{text-decoration:none}
+.news-card h2 a:hover,.news-card h3 a:hover{text-decoration:underline}
+.news-card p{margin:0 0 12px;color:var(--mut);font-size:15px}
+.news-more{margin-top:auto;font-weight:600;color:var(--acc-ink);text-decoration:none}
+.news-meta{font-size:13px;color:var(--acc-ink);font-weight:600;letter-spacing:.02em;margin:0}
+.article{max-width:860px}
+.article-h{font-size:clamp(34px,4.6vw,56px);margin:4px 0 10px}
+.article h2{font-size:clamp(24px,2.6vw,30px);margin:34px 0 10px}
+.article p,.article li{font-size:17px;line-height:1.7}
+.article ul{padding-left:22px}
+.article-fig{margin:22px 0 10px}
+.article-fig img{width:100%;height:auto;border-radius:14px;display:block}
+.article-fig figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+.article-cta{display:flex;flex-wrap:wrap;gap:10px;margin:30px 0 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.more-list{padding-left:20px}
+.more-list li{margin:6px 0}
+.copybox{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:12px;padding:16px 18px;margin:8px 0 6px}
+.copybox p{margin:0 0 10px;font-size:16px!important}
+.copybox p:last-child{margin:0}
+.photos{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.photos a{display:flex;flex-direction:column;gap:6px;text-decoration:none;font-size:13.5px;color:var(--mut)}
+.photos img{width:100%;height:120px;object-fit:cover;border-radius:10px;background:#000}

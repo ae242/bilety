@@ -18,6 +18,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             <Link href="/#koncerty">Koncerty</Link>
             <Link href="/#o-artyscie">O artyście</Link>
             <Link href="/#muzyka">Muzyka</Link>
+            <Link href="/aktualnosci">Aktualności</Link>
             <Link href="/#faq">Pytania</Link>
           </nav>
           <div className="site-actions">
@@ -39,7 +40,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           </div>
           <div>
             <b>Informacje</b>
-            <p><Link href="/regulamin">Regulamin sprzedaży</Link><br /><Link href="/polityka-prywatnosci">Polityka prywatności</Link><br /><Link href="/#faq">Najczęstsze pytania</Link></p>
+            <p><Link href="/regulamin">Regulamin sprzedaży</Link><br /><Link href="/polityka-prywatnosci">Polityka prywatności</Link><br /><Link href="/#faq">Najczęstsze pytania</Link><br /><Link href="/aktualnosci">Aktualności</Link><br /><Link href="/dla-mediow">Dla mediów</Link><br /><a href="/rss.xml">RSS</a></p>
           </div>
         </div>
         <p className="site-foot-note">Zdjęcie: materiały prasowe artysty.</p>

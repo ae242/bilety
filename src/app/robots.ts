@@ -9,7 +9,6 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: "*", allow: ["/", "/llms.txt"], disallow },
       { userAgent: ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Applebot-Extended"], allow: ["/", "/llms.txt"], disallow },
     ],
-    sitemap: `${site}/sitemap.xml`,
-    host: site,
+    sitemap: [`${site}/sitemap.xml`, `${site}/news-sitemap.xml`],
   };
 }

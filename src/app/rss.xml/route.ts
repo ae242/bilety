@@ -1,0 +1,31 @@
+import { articlesSorted } from "@/lib/news";
+import { site } from "@/lib/seo";
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]!);
+
+/** RSS 2.0 – dla redakcji, portali miejskich i czytników. */
+export function GET() {
+  const s = site();
+  const items = articlesSorted().map((a) => `<item>
+<title>${esc(a.title)}</title>
+<link>${s}/aktualnosci/${a.slug}</link>
+<guid isPermaLink="true">${s}/aktualnosci/${a.slug}</guid>
+<pubDate>${new Date(a.published).toUTCString()}</pubDate>
+<category>${esc(a.section)}</category>
+<description>${esc(a.lead)}</description>
+<enclosure url="${s}/img/jesse-cook-16x9.jpg" type="image/jpeg" length="0"/>
+</item>`).join("\n");
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>Jesse Cook w Polsce 2027 – aktualności</title>
+<link>${s}/aktualnosci</link>
+<atom:link href="${s}/rss.xml" rel="self" type="application/rss+xml"/>
+<description>Zapowiedzi i poradniki przed koncertami Jessego Cooka we Wrocławiu i Warszawie.</description>
+<language>pl</language>
+<lastBuildDate>${new Date(articlesSorted()[0]?.published ?? Date.now()).toUTCString()}</lastBuildDate>
+${items}
+</channel>
+</rss>`;
+  return new Response(xml, { headers: { "Content-Type": "application/rss+xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+}

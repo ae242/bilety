@@ -1,0 +1,121 @@
+/**
+ * Aktualności i komunikaty – treści dla czytelników, lokalnych mediów, Google News i asystentów AI.
+ * Blok: { h: nagłówek } albo { p: akapit } albo { list: punkty }. Daty w strefie polskiej.
+ */
+export type Block = { h: string } | { p: string } | { list: string[] };
+export type Article = {
+  slug: string; title: string; lead: string; published: string; updated?: string;
+  city?: "Wrocław" | "Warszawa"; event?: "jesse-cook-wroclaw-2027" | "jesse-cook-warszawa-2027";
+  section: "Zapowiedzi" | "Poradnik widza" | "Muzyka"; keywords: string[]; body: Block[];
+};
+
+export const ARTICLES: Article[] = [
+  {
+    slug: "jesse-cook-koncerty-w-polsce-2027-wroclaw-warszawa",
+    title: "Jesse Cook wraca do Polski: koncerty we Wrocławiu 28 listopada i w Warszawie 1 grudnia 2027",
+    lead: "Kanadyjski mistrz nuevo flamenco, laureat nagrody Juno, zagra w Narodowym Forum Muzyki we Wrocławiu i w Filharmonii Narodowej w Warszawie. Sprzedaż biletów z wyborem miejsca ruszyła online.",
+    published: "2026-12-08T22:30:00+01:00",
+    section: "Zapowiedzi",
+    keywords: ["Jesse Cook", "koncert", "Wrocław", "Warszawa", "NFM", "Filharmonia Narodowa", "2027"],
+    body: [
+      { p: "Jesse Cook, jeden z najbardziej rozpoznawalnych gitarzystów nuevo flamenco na świecie, przyjedzie do Polski na dwa koncerty pod koniec 2027 roku. W niedzielę 28 listopada zagra w Sali Głównej Narodowego Forum Muzyki we Wrocławiu, a w środę 1 grudnia – w Sali Koncertowej Filharmonii Narodowej w Warszawie." },
+      { p: "Organizatorem koncertów jest Stowarzyszenie FANDANGO POLSKA. Bilety kosztują od 119 do 239 zł, w zależności od strefy na sali. Kupuje się je online na bilety.elfandango.pl – z wyborem konkretnego miejsca na interaktywnym planie sali, także na telefonie. Bilet w formie PDF z kodem QR przychodzi e-mailem." },
+      { h: "Kim jest Jesse Cook" },
+      { p: "Urodzony w Paryżu w kanadyjskiej rodzinie i wychowany w Toronto gitarzysta łączy hiszpańską gitarę i rumbę flamenca z jazzem oraz rytmami Bliskiego Wschodu, Ameryki Łacińskiej i Afryki Północnej. Ma na koncie nagrodę Juno za album „Free Fall”, dziesięć złotych i platynowych płyt oraz ponad dwa miliony sprzedanych egzemplarzy. W 2023 roku wystąpił na festiwalu gitarowym Erica Claptona Crossroads, a jesienią 2026 roku wydał album „Past the Breakwater”." },
+      { h: "Koncert we Wrocławiu w dniu urodzin artysty" },
+      { p: "Wrocławski koncert ma wyjątkowy charakter: 28 listopada to dzień urodzin Jessego Cooka. Artysta wielokrotnie podkreślał, że lubi grać w Polsce, a podczas wcześniejszych wizyt świętował tu urodziny razem z publicznością." },
+      { h: "Najważniejsze informacje" },
+      { list: [
+        "Wrocław – niedziela, 28 listopada 2027, Narodowe Forum Muzyki, Sala Główna, plac Wolności 1",
+        "Warszawa – środa, 1 grudnia 2027, Filharmonia Narodowa, Sala Koncertowa, ul. Jasna 5",
+        "Bilety: od 119 do 239 zł, cztery kategorie cenowe, wybór miejsca na planie sali",
+        "Sprzedaż: bilety.elfandango.pl; oferty dla grup i firm – kontakt z organizatorem",
+      ] },
+    ],
+  },
+  {
+    slug: "jesse-cook-urodziny-koncert-nfm-wroclaw",
+    title: "Sto lat, Jesse! Jesse Cook zagra we Wrocławiu w swoje 63. urodziny",
+    lead: "28 listopada 2027 Jesse Cook skończy 63 lata – i spędzi ten wieczór na scenie Narodowego Forum Muzyki. To kolejny rozdział jego długiej, ciepłej relacji z polską publicznością.",
+    published: "2026-12-08T22:25:00+01:00",
+    city: "Wrocław", event: "jesse-cook-wroclaw-2027",
+    section: "Zapowiedzi",
+    keywords: ["Jesse Cook", "urodziny", "Wrocław", "NFM", "koncert 28 listopada"],
+    body: [
+      { p: "Jesse Cook urodził się 28 listopada 1964 roku w Paryżu. Dokładnie 63 lata później wyjdzie na scenę Sali Głównej Narodowego Forum Muzyki we Wrocławiu. Dla fanów to rzadka okazja, by świętować razem z artystą." },
+      { p: "Gitarzysta zna Wrocław dobrze. Podczas jednej z wcześniejszych wizyt zainteresowanie jego koncertem było tak duże, że organizatorzy dołożyli drugi występ tego samego dnia. W 2018 roku zagrał w NFM program „Beyond Borders”. W wywiadach opowiadał, że kilka razy obchodził w Polsce urodziny, a publiczność śpiewała mu ze sceny." },
+      { h: "Jak będzie wyglądał koncert" },
+      { p: "Koncerty Jessego Cooka to muzyka instrumentalna o ogromnej energii: wirtuozerska gitara flamenco, rytmy rumby, często skrzypce i instrumenty perkusyjne, a do tego sporo humoru i kontaktu z widownią. W programie spodziewamy się zarówno utworów z najnowszej płyty „Past the Breakwater”, jak i klasyków z jego trzydziestoletniej kariery." },
+      { h: "Bilety" },
+      { p: "Bilety na wrocławski koncert kosztują od 119 do 239 zł. Kupisz je na bilety.elfandango.pl, wybierając miejsce na planie Sali Głównej – parter, amfiteatr albo jeden z trzech balkonów." },
+    ],
+  },
+  {
+    slug: "koncert-nfm-wroclaw-dojazd-parking-wejscie",
+    title: "Koncert w NFM we Wrocławiu: dojazd, parking, wejście – praktyczny przewodnik",
+    lead: "Wszystko, co warto wiedzieć przed koncertem Jessego Cooka w Narodowym Forum Muzyki: gdzie jest NFM, jak dojechać, gdzie zaparkować i o której przyjść.",
+    published: "2026-12-08T22:20:00+01:00",
+    city: "Wrocław", event: "jesse-cook-wroclaw-2027",
+    section: "Poradnik widza",
+    keywords: ["NFM", "Narodowe Forum Muzyki", "dojazd", "parking", "Wrocław", "Sala Główna"],
+    body: [
+      { p: "Narodowe Forum Muzyki im. Witolda Lutosławskiego stoi przy placu Wolności 1, w ścisłym centrum Wrocławia – obok Opery i kilka minut spacerem od Rynku. Budynek otwarto w 2015 roku; jego Sala Główna mieści około 1800 osób na parterze, amfiteatrze, chórze i trzech balkonach." },
+      { h: "Dojazd i parking" },
+      { list: [
+        "Pieszo: z Rynku i okolic Starego Miasta dojdziesz w kilka minut.",
+        "Komunikacją miejską: w pobliżu placu Wolności zatrzymują się tramwaje i autobusy jadące przez centrum – sprawdź aktualny rozkład w serwisie przewoźnika.",
+        "Samochodem: pod budynkiem NFM jest podziemny parking. W dniu koncertu warto przyjechać wcześniej.",
+      ] },
+      { h: "O której przyjść" },
+      { p: "Koncert zaplanowany jest na godz. 19:00, a wejście na salę rusza godzinę wcześniej. Przyjdź z wyprzedzeniem, by spokojnie zostawić okrycie w szatni i odnaleźć miejsce – sala jest duża, a numerację miejsc znajdziesz na bilecie." },
+      { h: "Bilet przy wejściu" },
+      { p: "Każdy bilet ma własny kod QR i wpuszcza jedną osobę. Możesz go wydrukować albo pokazać na telefonie. Jeśli kupiłeś kilka biletów, prześlij osobom towarzyszącym ich bilety – każdy kod działa tylko raz." },
+    ],
+  },
+  {
+    slug: "koncert-filharmonia-narodowa-warszawa-dojazd-wejscie",
+    title: "Jesse Cook w Filharmonii Narodowej: dojazd, wejście i co warto wiedzieć",
+    lead: "1 grudnia 2027 Jesse Cook zagra w Sali Koncertowej Filharmonii Narodowej przy ul. Jasnej 5. Podpowiadamy, jak dotrzeć i jak przygotować się do wieczoru.",
+    published: "2026-12-08T22:15:00+01:00",
+    city: "Warszawa", event: "jesse-cook-warszawa-2027",
+    section: "Poradnik widza",
+    keywords: ["Filharmonia Narodowa", "Warszawa", "dojazd", "ul. Jasna 5", "koncert"],
+    body: [
+      { p: "Filharmonia Narodowa działa od 1901 roku – jej pierwszy koncert poprowadził Emil Młynarski, a solistą był Ignacy Jan Paderewski. Dziś to jedna z najważniejszych sal koncertowych w Polsce i miejsce Konkursu Chopinowskiego. Kameralna Sala Koncertowa daje wyjątkowo bliski kontakt z artystą." },
+      { h: "Dojazd" },
+      { list: [
+        "Adres: ul. Jasna 5, Warszawa (Śródmieście).",
+        "Metro: najbliżej są stacje Świętokrzyska i Centrum – stamtąd kilka minut pieszo.",
+        "Samochodem: w centrum miasta miejsca parkingowe są ograniczone; najwygodniej dojechać komunikacją miejską.",
+      ] },
+      { h: "Wejście i bilety" },
+      { p: "Koncert zaplanowany jest na godz. 19:00, wejście od 18:00. Bilety (od 119 do 239 zł) kupisz na bilety.elfandango.pl z wyborem miejsca na planie sali. Bilet PDF z kodem QR pokażesz przy wejściu na telefonie albo wydrukowany." },
+    ],
+  },
+  {
+    slug: "czym-jest-nuevo-flamenco-muzyka-jesse-cooka",
+    title: "Czym jest nuevo flamenco? Przewodnik po muzyce Jessego Cooka",
+    lead: "Gitara flamenco, rumba, jazz i muzyka świata – wyjaśniamy, co gra Jesse Cook i od których płyt zacząć przed koncertem.",
+    published: "2026-12-08T22:10:00+01:00",
+    section: "Muzyka",
+    keywords: ["nuevo flamenco", "rumba flamenca", "Jesse Cook", "płyty", "gitara"],
+    body: [
+      { p: "Nuevo flamenco to współczesny nurt, który z tradycyjnego flamenco bierze gitarową technikę, rytm i temperament, a łączy je z harmonią jazzu, popu i muzyki świata. Jesse Cook jest jednym z jego najbardziej rozpoznawalnych twórców." },
+      { h: "Rumba flamenca – serce jego stylu" },
+      { p: "W dzieciństwie Cook mieszkał we Francji i Hiszpanii. W okolicach Arles i Camargue usłyszał taneczną rumbę gitarzystów romskich – rytm, który stał się fundamentem jego muzyki. Później uczył się gitary klasycznej, flamenco i jazzu, m.in. w Royal Conservatory of Music, na York University i w Berklee College of Music." },
+      { h: "Od czego zacząć słuchanie" },
+      { list: [
+        "„Tempest” (1995) – debiut, od którego wszystko się zaczęło.",
+        "„Free Fall” (2000) – album nagrodzony Juno.",
+        "„Nomad” (2003) – podróż przez Kair i Bliski Wschód.",
+        "„The Blue Guitar Sessions” (2012) – nastrojowa, kameralna płyta.",
+        "„Libre” (2021) – gitara hiszpańska spotyka algierskiego multiinstrumentalistę Fethi Nadjema i bity 808.",
+        "„Past the Breakwater” (2026) – najnowszy album studyjny.",
+      ] },
+      { p: "Na żywo te utwory brzmią jeszcze mocniej – koncert to najlepszy sposób, by poczuć, dlaczego jego muzyka porywa publiczność na całym świecie." },
+    ],
+  },
+];
+
+export const articleBySlug = (slug: string) => ARTICLES.find((a) => a.slug === slug);
+export const articlesSorted = () => [...ARTICLES].sort((a, b) => b.published.localeCompare(a.published));

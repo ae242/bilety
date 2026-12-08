@@ -26,6 +26,7 @@ export function organization() {
     "@id": id("organizer"),
     name: org.name,
     url: site(),
+    logo: { "@type": "ImageObject", url: `${site()}/icon.png`, width: 512, height: 512 },
     ...(process.env.SUPPORT_EMAIL ? { email: process.env.SUPPORT_EMAIL } : {}),
     ...(/NIP\s*(\d{10})/.test(org.details) ? { taxID: org.details.match(/NIP\s*(\d{10})/)![1] } : {}),
     identifier: [...org.details.matchAll(/(KRS|REGON)\s*(\d+)/g)].map((m) => ({ "@type": "PropertyValue", propertyID: m[1], value: m[2] })),
@@ -164,3 +165,26 @@ export function jsonLdScript(graph: unknown[]) {
 }
 
 export { EN_SUMMARY };
+
+export const LOGO = "/icon.png";
+
+export function newsArticle(a: import("./news").Article) {
+  const url = `${site()}/aktualnosci/${a.slug}`;
+  return {
+    "@type": "NewsArticle",
+    "@id": `${url}#article`,
+    mainEntityOfPage: url,
+    headline: a.title.slice(0, 110),
+    description: a.lead,
+    datePublished: a.published,
+    dateModified: a.updated ?? a.published,
+    inLanguage: "pl-PL",
+    articleSection: a.section,
+    keywords: a.keywords.join(", "),
+    image: IMAGES.map((i) => `${site()}${i}`),
+    author: { "@type": "Organization", "@id": id("organizer"), name: env.organizer().name, url: site() },
+    publisher: { "@type": "Organization", "@id": id("organizer"), name: env.organizer().name, logo: { "@type": "ImageObject", url: `${site()}${LOGO}`, width: 512, height: 512 } },
+    about: [{ "@id": id("jesse-cook") }, ...(a.event ? [{ "@id": `${site()}/${a.event}#event` }] : [])],
+    ...(a.city ? { contentLocation: { "@type": "Place", name: a.city, address: { "@type": "PostalAddress", addressLocality: a.city, addressCountry: "PL" } } } : {}),
+  };
+}
