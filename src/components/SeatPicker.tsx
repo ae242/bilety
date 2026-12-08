@@ -131,8 +131,8 @@ export default function SeatPicker(p: Props) {
         <div className="map">
           <div className="zoom"><button aria-label="Pomniejsz" onClick={() => setZoom((z) => Math.max(1, z - 0.5))}>−</button><button aria-label="Powiększ" onClick={() => setZoom((z) => Math.min(4, z + 0.5))}>+</button></div>
           <svg viewBox={view} style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }} role="img" aria-label={`Plan sali: ${level.name}`}>
-            <rect x={level.stage[0]} y={level.stage[1]} width={level.stage[2]} height={level.stage[3]} rx={18} fill="none" stroke="#5a5a62" strokeWidth={2} />
-            <text x={level.stage[0] + level.stage[2] / 2} y={level.stage[1] + level.stage[3] / 2 + 6} textAnchor="middle" fill="#9a9aa2" fontSize={18}>{level.stageLabel ?? "Scena"}</text>
+            <rect x={level.stage[0]} y={level.stage[1]} width={level.stage[2]} height={level.stage[3]} rx={18} fill="none" style={{ stroke: "var(--stage)" }} strokeWidth={2} />
+            <text x={level.stage[0] + level.stage[2] / 2} y={level.stage[1] + level.stage[3] / 2 + 6} textAnchor="middle" style={{ fill: "var(--stage-ink)" }} fontSize={18}>{level.stageLabel ?? "Scena"}</text>
             {list.map((s) => {
               const taken = !isFree(s);
               const on = sel.includes(s.id);
@@ -149,7 +149,7 @@ export default function SeatPicker(p: Props) {
         <p className="note" style={{ minHeight: 22, marginTop: 8 }}>{hover || "Najedź na miejsce, aby zobaczyć rząd, numer i cenę."}</p>
         <div className="legend">
           {p.categories.map((c) => <span key={c.code}><i className="dot" style={{ background: c.color }} />{c.name} · {zl(c.price_grosze)}</span>)}
-          <span><i className="dot" style={{ background: "#34343a" }} />zajęte</span>
+          <span><i className="dot" style={{ background: "var(--taken)" }} />zajęte</span>
         </div>
       </section>
 

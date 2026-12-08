@@ -1,4 +1,4 @@
-:root{--font-inter:'Inter Variable';--font-barlow:'Barlow Condensed';color-scheme:light dark;--bg:light-dark(#f4f3f0,#0c0c0e);--ink:light-dark(#16161a,#ecebe7);--mut:light-dark(#5c5c64,#a0a0a8);--card:light-dark(#fff,#17171b);--line:light-dark(#dcdad4,#2a2a30);--hall:#0f0f11;--acc:#ff5d52;--acc-ink:#c8372d}
+:root{--font-inter:'Inter Variable';--font-barlow:'Barlow Condensed';color-scheme:light dark;--bg:light-dark(#f4f3f0,#0c0c0e);--ink:light-dark(#16161a,#ecebe7);--mut:light-dark(#5c5c64,#a0a0a8);--card:light-dark(#fff,#17171b);--line:light-dark(#dcdad4,#2a2a30);--hall:light-dark(#e8e6e1,#0f0f11);--taken:light-dark(#c4c2bc,#34343a);--stage:light-dark(#8a8a92,#5a5a62);--stage-ink:light-dark(#6a6a72,#9a9aa2);--zbtn:light-dark(#fff,#1d1d22);--zline:light-dark(#cfcdc7,#3a3a40);--poster:#0f0f11;--acc:#ff5d52;--acc-ink:#c8372d}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font-inter),system-ui,sans-serif;overflow-x:clip}
@@ -28,7 +28,7 @@ td{padding:8px 0;border-bottom:1px solid var(--line)}
 td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 footer{max-width:1360px;margin:40px auto 0;padding:24px max(4vw,16px) 40px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:8px 24px}
 .events{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin:28px 0}
-.ev{display:block;text-decoration:none;background:var(--hall);color:#ecebe7;border-radius:18px;padding:26px;min-height:240px;position:relative;overflow:hidden}
+.ev{display:block;text-decoration:none;background:var(--poster);color:#ecebe7;border-radius:18px;padding:26px;min-height:240px;position:relative;overflow:hidden}
 .ev .city{font-family:var(--font-barlow);font-size:44px;font-weight:700;line-height:1}
 .ev .when{font-size:18px;margin-top:8px}
 .ev .where{color:#b5b5bb;font-size:14px}
@@ -44,18 +44,17 @@ footer{max-width:1360px;margin:40px auto 0;padding:24px max(4vw,16px) 40px;borde
 @media(max-width:600px){.map{height:440px}}
 .map svg{display:block;width:100%;height:100%}
 .zoom{position:sticky;top:10px;float:right;margin:10px 10px -60px 0;display:flex;gap:6px;z-index:2}
-.zoom button{width:44px;height:44px;border-radius:10px;border:1px solid #3a3a40;background:#1d1d22;color:#fff;font-size:20px;cursor:pointer}
-.seat{cursor:pointer;stroke:#0f0f11;stroke-width:1}
-.seat.taken{fill:#34343a;cursor:not-allowed}
-.seat.sel{fill:#fff;stroke:var(--acc);stroke-width:3}
-.seat:not(.taken):hover{stroke:#fff;stroke-width:2.2}
+.zoom button{width:44px;height:44px;border-radius:10px;border:1px solid var(--zline);background:var(--zbtn);color:var(--ink);font-size:20px;cursor:pointer}
+.seat{cursor:pointer;stroke:var(--hall);stroke-width:1}
+.seat.taken{fill:var(--taken);cursor:not-allowed}
+.seat.sel{fill:var(--ink);stroke:var(--acc);stroke-width:3}
+.seat:not(.taken):hover{stroke:var(--ink);stroke-width:2.2}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px;font-size:14px}
 .legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
 .side{align-self:start;position:sticky;top:12px}
 @media(max-width:920px){.side{position:static}}
-.timer{color:var(--acc-ink);font-weight:600;font-variant-numeric:tabular-nums}
-@media(prefers-color-scheme:dark){.timer{color:#ff8a80}}
+.timer{color:light-dark(var(--acc-ink),#ff8a80);font-weight:600;font-variant-numeric:tabular-nums}
 ul.cart{list-style:none;margin:10px 0;padding:0;max-height:300px;overflow:auto}
 ul.cart li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 ul.cart .p{margin-left:auto;white-space:nowrap}
@@ -65,3 +64,7 @@ ul.cart button{border:0;background:none;color:var(--mut);font-size:20px;width:36
 .prose{max-width:760px}
 .prose h2{margin-top:28px}
 @media(prefers-reduced-motion:no-preference){.seat{transition:fill .15s}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+.theme{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 14px var(--font-inter),sans-serif;cursor:pointer}
+.theme svg{width:18px;height:18px}

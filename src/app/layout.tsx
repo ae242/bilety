@@ -5,6 +5,10 @@ import "@fontsource/barlow-condensed/600.css";
 import "@fontsource/barlow-condensed/700.css";
 import "./globals.css";
 import Link from "next/link";
+import ThemeToggle from "@/components/ThemeToggle";
+
+// Ustawia motyw przed pierwszym renderem, żeby strona nie mignęła złym kolorem.
+const themeInit = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
@@ -15,9 +19,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const org = process.env.ORGANIZER_NAME ?? "[NAZWA ORGANIZATORA]";
   return (
-    <html lang="pl">
+    <html lang="pl" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: themeInit }} /></head>
       <body>
-        <header className="top"><Link href="/">Jesse Cook · bilety</Link></header>
+        <header className="top"><Link href="/">Jesse Cook · bilety</Link><ThemeToggle /></header>
         {children}
         <footer>
           <span>Organizator: {org}</span>
