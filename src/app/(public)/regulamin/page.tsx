@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { env } from "@/lib/env";
 export const metadata: Metadata = { title: { absolute: "Regulamin sprzedaży biletów – Jesse Cook w Polsce 2027" }, description: "Zasady zakupu biletów online na koncerty Jessego Cooka we Wrocławiu (NFM) i w Warszawie (Filharmonia Narodowa) w 2027 roku oraz na inne koncerty organizatora.", alternates: { canonical: "/regulamin" } };
 
 export default function Regulamin() {
+  const org = env.organizer();
   return (
     <main className="wrap prose">
       <h1>Regulamin sprzedaży biletów</h1>
       <div className="msg">Szablon do uzupełnienia przez organizatora i zweryfikowania przez prawnika przed uruchomieniem sprzedaży.</div>
       <h2>1. Organizator i sprzedawca</h2>
-      <p>[NAZWA ORGANIZATORA], [ADRES], NIP [NIP], e-mail [E-MAIL OBSŁUGI KLIENTA].</p>
+      <p>{org.name}, {org.details.replace(/\n/g, ", ")}, e-mail <a href={`mailto:${org.supportEmail}`}>{org.supportEmail}</a>.</p>
       <h2>2. Zakup biletu</h2>
       <p>Bilety kupuje się online z wyborem miejsca na planie sali, a na koncerty z biletami nienumerowanymi – przez wybór liczby biletów (miejsca na sali zajmuje się wtedy według kolejności przybycia). Wybrane bilety są rezerwowane na 10 minut na wypełnienie danych, a następnie do 30 minut na płatność. Umowa zostaje zawarta z chwilą potwierdzenia płatności; bilety PDF z kodem QR są wysyłane e-mailem i dostępne do pobrania na stronie zamówienia.</p>
       <h2>3. Płatności</h2>
