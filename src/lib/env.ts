@@ -22,6 +22,6 @@ export const env = {
   organizer: () => ({
     name: process.env.ORGANIZER_NAME ?? "[NAZWA ORGANIZATORA]",
     details: process.env.ORGANIZER_DETAILS ?? "[ADRES ORGANIZATORA] · NIP [NIP]",
-    supportEmail: process.env.SUPPORT_EMAIL ?? "[E-MAIL OBSŁUGI KLIENTA]",
+    supportEmail: process.env.SUPPORT_EMAIL ?? "bilety@elfandango.pl",
   }),
 };
