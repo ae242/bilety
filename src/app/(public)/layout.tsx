@@ -13,8 +13,8 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <a className="skip" href="#tresc">Przejdź do treści</a>
       <header className="site-top">
         <div className="site-top-in">
-          <Link href="/" className="brand" aria-label="Jesse Cook w Polsce 2027 – strona główna">
-            <span>Jesse Cook</span><small>Polska 2027</small>
+          <Link href="/" className="brand" aria-label="Bilety El Fandango – strona główna">
+            <span>Bilety</span><small>El Fandango</small>
           </Link>
           <nav className="site-nav" aria-label="Sekcje">
             <Link href="/#koncerty">Koncerty</Link>
@@ -34,7 +34,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <footer className="site-foot">
         <div className="site-foot-in">
           <div>
-            <div className="brand"><span>Jesse Cook</span><small>Polska 2027</small></div>
+            <div className="brand"><span>Bilety</span><small>El Fandango</small></div>
             <p>Oficjalna sprzedaż biletów na koncerty Jessego Cooka w Polsce: Wrocław (NFM) i Warszawa (Filharmonia Narodowa), a także na inne koncerty organizatora.</p>
           </div>
           <div>
