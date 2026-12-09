@@ -1,8 +1,9 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import GaPicker from "@/components/GaPicker";
 import type { EventFull } from "@/lib/data";
-import { salesEnded } from "@/lib/data";
+import { priceChange, salesEnded, salesNotStarted, soonLabel, whenPl } from "@/lib/data";
 import type { ConcertContent } from "@/lib/concerts";
 import { dateLong, time, zl } from "@/lib/format";
 
@@ -12,7 +13,11 @@ export default function ConcertPage({ e, c, jsonLd }: { e: EventFull; c: Concert
   const ended = salesEnded(e);
   const open = e.sales_open && !ended;
   const door = c.doorPriceGrosze ? `W dniu koncertu bilety przy wejściu: ${zl(c.doorPriceGrosze)} (jeśli zostaną wolne miejsca).` : undefined;
-  const endLabel = e.sales_end ? new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "long" }).format(new Date(new Date(e.sales_end).getTime() - 60000)) : null;
+  // koniec o północy pokazujemy jako „20 lutego 2027, 23:59”, nie „21 lutego, 00:00”
+  const midnight = e.sales_end && new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", hour: "2-digit", minute: "2-digit" }).format(new Date(e.sales_end)) === "00:00";
+  const endLabel = e.sales_end ? whenPl(new Date(new Date(e.sales_end).getTime() - (midnight ? 60000 : 0)).toISOString()) : null;
+  const notYet = salesNotStarted(e);
+  const pc = priceChange(e);
   const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.venue.mapsQuery)}`;
 
   return (
@@ -31,7 +36,7 @@ export default function ConcertPage({ e, c, jsonLd }: { e: EventFull; c: Concert
             {e.show_prices && cat && <span>Przedsprzedaż {zl(cat.price_grosze)}</span>}
             {door && c.doorPriceGrosze && <span>W dniu koncertu {zl(c.doorPriceGrosze)}</span>}
             <span>Bilety nienumerowane</span>
-            {!e.sales_open && !ended && <span className="gold">Sprzedaż wkrótce</span>}
+            {!e.sales_open && !ended && <span className="gold">{soonLabel(e)}</span>}
             {ended && <span className="gold">Sprzedaż online zakończona</span>}
           </div>
           <a href="#bilety" className="btn" style={{ marginTop: 22 }}>{open ? "Kup bilety" : "Bilety"}</a>
@@ -65,13 +70,16 @@ export default function ConcertPage({ e, c, jsonLd }: { e: EventFull; c: Concert
               slug={e.slug} title={e.title} maxPerOrder={e.max_per_order} category={cat} salesOpen={e.sales_open} salesEnded={ended} showPrices={e.show_prices}
               soonNote={`${e.show_prices && cat ? `Cena w przedsprzedaży online: ${zl(cat.price_grosze)}, bez prowizji. ` : ""}Pytania i zamówienia grupowe: ${c.contact.info}.`}
               doorNote={door}
+              soonTitle={notYet ? soonLabel(e) : undefined}
             />
             <div className="about-card cp-side">
               <h3>Bilety w skrócie</h3>
               <dl>
                 <dt>Przedsprzedaż</dt><dd>{e.show_prices && cat ? `${zl(cat.price_grosze)} online, bez prowizji` : "cena wkrótce"}</dd>
+                {pc && pc.cats.map((x) => <Fragment key={x.name}><dt>Od {whenPl(pc.at)}</dt><dd>{zl(x.to)} online</dd></Fragment>)}
+                {notYet && <><dt>Sprzedaż online od</dt><dd>{whenPl(e.sales_from!)}</dd></>}
                 {c.doorPriceGrosze && <><dt>W dniu koncertu</dt><dd>{zl(c.doorPriceGrosze)} przy wejściu</dd></>}
-                {endLabel && <><dt>Online do</dt><dd>{endLabel}, do północy</dd></>}
+                {e.sales_end && <><dt>Online do</dt><dd>{endLabel}</dd></>}
                 <dt>Miejsca</dt><dd>nienumerowane, wolny wybór</dd>
                 <dt>Bilet</dt><dd>e-bilet PDF z kodem QR</dd>
               </dl>

@@ -80,7 +80,8 @@ export function musicEvent(e: EventFull, a: Avail) {
   const url = `${site()}/${e.slug}`;
   const v = VENUES[e.venue.slug];
   const prices = e.categories.map((c) => c.price_grosze / 100);
-  const validFrom = warsawIso(e.sales_start ? `${e.sales_start}T00:00:00Z` : new Date().toISOString().slice(0, 10) + "T00:00:00Z");
+  const validFrom = e.sales_from ? warsawIso(e.sales_from) : warsawIso(e.sales_start ? `${e.sales_start}T00:00:00Z` : new Date().toISOString().slice(0, 10) + "T00:00:00Z");
+  const priceUntil = e.price_change_at ? { priceValidUntil: warsawIso(e.price_change_at).slice(0, 10) } : {};
   const birthday = warsawIso(e.starts_at).slice(5, 10) === ARTIST.birthDate.slice(5, 10);
   return {
     "@type": "MusicEvent",
@@ -106,7 +107,7 @@ export function musicEvent(e: EventFull, a: Avail) {
     performer: { "@id": id("jesse-cook") },
     organizer: { "@id": id("organizer") },
     // Ceny ukryte („sprzedaż wkrótce”): sama oferta bez kwot – link do strony i informacja o przedsprzedaży.
-    offers: !e.show_prices ? { "@type": "Offer", url, availability: availUrl(a.free, a.total, e.sales_open), ...(e.sales_start ? { validFrom } : {}), category: "primary" } : {
+    offers: !e.show_prices ? { "@type": "Offer", url, availability: availUrl(a.free, a.total, e.sales_open), ...(e.sales_start || e.sales_from ? { validFrom } : {}), category: "primary" } : {
       "@type": "AggregateOffer",
       url,
       priceCurrency: "PLN",
@@ -117,7 +118,7 @@ export function musicEvent(e: EventFull, a: Avail) {
       validFrom,
       offers: e.categories.map((c) => {
         const k = a.byCat[c.code] ?? { total: 0, free: 0 };
-        return { "@type": "Offer", name: `Bilet – ${c.name}`, url, price: (c.price_grosze / 100).toFixed(2), priceCurrency: "PLN", availability: availUrl(k.free, k.total, e.sales_open), validFrom, category: "primary" };
+        return { "@type": "Offer", name: `Bilet – ${c.name}`, url, price: (c.price_grosze / 100).toFixed(2), priceCurrency: "PLN", availability: availUrl(k.free, k.total, e.sales_open), validFrom, ...priceUntil, category: "primary" };
       }),
     },
   };
@@ -244,7 +245,8 @@ export function otherMusicEvent(e: EventFull, c: import("./concerts").ConcertCon
         url,
         ...(e.show_prices && cat ? { price: (cat.price_grosze / 100).toFixed(2), priceCurrency: "PLN" } : {}),
         availability,
-        ...(e.sales_start ? { validFrom: warsawIso(`${e.sales_start}T00:00:00Z`) } : {}),
+        ...(e.sales_from ? { validFrom: warsawIso(e.sales_from) } : e.sales_start ? { validFrom: warsawIso(`${e.sales_start}T00:00:00Z`) } : {}),
+        ...(e.price_change_at ? { priceValidUntil: warsawIso(e.price_change_at).slice(0, 10) } : {}),
         ...(e.sales_end ? { validThrough: warsawIso(e.sales_end) } : {}),
         category: "primary",
       },

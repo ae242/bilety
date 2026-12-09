@@ -4,7 +4,7 @@ import { abVariant, activeTheme, track } from "./track";
 import { dl } from "./Analytics";
 
 type Cat = { code: string; name: string; description: string | null; price_grosze: number; color: string };
-type Props = { slug: string; title: string; maxPerOrder: number; category: Cat; salesOpen: boolean; salesEnded: boolean; showPrices: boolean; soonNote: string; doorNote?: string };
+type Props = { slug: string; title: string; maxPerOrder: number; category: Cat; salesOpen: boolean; salesEnded: boolean; showPrices: boolean; soonNote: string; doorNote?: string; soonTitle?: string };
 
 const ERR: Record<string, string> = {
   SEATS_UNAVAILABLE: "Nie ma już tylu wolnych biletów. Wybierz mniejszą liczbę.",
@@ -115,7 +115,7 @@ export default function GaPicker(p: Props) {
 
       {!open ? (
         <div className="soon-box" style={{ marginTop: 14 }}>
-          <p><b>{p.salesEnded ? "Sprzedaż online zakończona." : "Sprzedaż biletów ruszy wkrótce."}</b></p>
+          <p><b>{p.salesEnded ? "Sprzedaż online zakończona." : (p.soonTitle ? `${p.soonTitle}.` : "Sprzedaż biletów ruszy wkrótce.")}</b></p>
           <p>{p.salesEnded ? (p.doorNote ?? "Bilety będą dostępne przy wejściu.") : p.soonNote}</p>
         </div>
       ) : soldOut ? (

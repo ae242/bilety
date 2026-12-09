@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { availability, getEvents, getOtherEvents, salesEnded, type EventFull } from "@/lib/data";
+import { availability, getEvents, getOtherEvents, salesEnded, soonLabel, type EventFull } from "@/lib/data";
 import { CONCERTS } from "@/lib/concerts";
 import { ALBUMS, ARTIST, BIO, EN_SUMMARY, FACTS, MUSIC, POLAND, VENUES } from "@/lib/content";
 import { artist, breadcrumbs, faq, faqPage, jsonLdScript, musicEvent, organization, presale, site, website } from "@/lib/seo";
@@ -68,7 +68,7 @@ export default async function Home() {
             <p className="hero-lead">Gitarowy wirtuoz, laureat nagrody Juno, który łączy flamenco i rumbę z jazzem i muzyką świata. Dwa wieczory w dwóch najpiękniejszych salach koncertowych kraju.</p>
             <div className="tix">
               {events.map((e, i) => {
-                const s = e.sales_open ? stock(avail[i].free, avail[i].total) : SOON;
+                const s = e.sales_open ? stock(avail[i].free, avail[i].total) : { ...SOON, label: soonLabel(e) };
                 return (
                   <Link key={e.slug} href={`/${e.slug}`} className="tix-card">
                     <div className="tix-date">{fmtDay(e.starts_at)}<small>{new Date(e.starts_at).getFullYear()}</small></div>
@@ -102,7 +102,7 @@ export default async function Home() {
           <div className="venues">
             {events.map((e, i) => {
               const v = VENUES[e.venue.slug];
-              const s = e.sales_open ? stock(avail[i].free, avail[i].total) : SOON;
+              const s = e.sales_open ? stock(avail[i].free, avail[i].total) : { ...SOON, label: soonLabel(e) };
               return (
                 <article key={e.slug} className="venue">
                   <div className="venue-head">
@@ -136,7 +136,7 @@ export default async function Home() {
               {others.filter((o) => CONCERTS[o.slug]).map((o) => {
                 const c = CONCERTS[o.slug];
                 const ended = salesEnded(o);
-                const s = ended ? { label: "Sprzedaż online zakończona", cls: "soon" } : o.sales_open ? { label: "Bilety dostępne", cls: "ok" } : SOON;
+                const s = ended ? { label: "Sprzedaż online zakończona", cls: "soon" } : o.sales_open ? { label: "Bilety dostępne", cls: "ok" } : { ...SOON, label: soonLabel(o) };
                 return (
                   <Link key={o.slug} href={`/${o.slug}`} className="oc">
                     <Image src={c.square} alt={c.hero.alt} width={400} height={400} sizes="(max-width: 560px) 100vw, 200px" />

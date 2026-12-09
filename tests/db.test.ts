@@ -454,3 +454,35 @@ describe("bilety nienumerowane (Restecki, Mleczarnia)", () => {
     await db.query(`update events set sales_open = false, sales_end = '2027-02-21T00:00:00+01:00' where slug=$1`, [R]);
   });
 });
+
+describe("okno sprzedaży i zaplanowana zmiana ceny", () => {
+  const R = "piotr-restecki-wroclaw-2027";
+  const n = async (sql: string, p: unknown[] = []) => (await db.query<{ n: number }>(sql, p)).rows[0].n;
+  const rid = async () => (await db.query<{ id: string }>(`select id from events where slug=$1`, [R])).rows[0].id;
+  const holdGa = (qty: number) => db.query<{ hold_id: string }>(`select * from hold_ga($1,$2,null)`, [R, qty]).then((r) => r.rows[0]);
+
+  it("przed początkiem sprzedaży rezerwacja jest zamknięta, po – otwarta", async () => {
+    await db.query(`update events set sales_open = true, sales_end = null, sales_from = now() + interval '1 hour' where slug=$1`, [R]);
+    expect(await err(holdGa(1))).toContain("SALES_CLOSED");
+    await db.query(`update events set sales_from = now() - interval '1 minute' where slug=$1`, [R]);
+    expect((await holdGa(1)).hold_id).toBeTruthy();
+  });
+
+  it("nowa cena wchodzi po terminie; zamówienie liczy się po aktualnej cenie", async () => {
+    const id = await rid();
+    await db.query(`update price_categories set price_grosze = 7900, next_price_grosze = 9000 where event_id=$1`, [id]);
+    await db.query(`update events set price_change_at = now() + interval '1 day' where id=$1`, [id]);
+    expect(await n(`select apply_price_changes() n`)).toBe(0);
+    expect(await n(`select price_grosze n from price_categories where event_id=$1`, [id])).toBe(7900);
+
+    await db.query(`update events set price_change_at = now() - interval '1 second' where id=$1`, [id]);
+    const h = await holdGa(1); // rezerwacja sama wprowadza zaległą zmianę ceny
+    expect(await n(`select price_grosze n from price_categories where event_id=$1`, [id])).toBe(9000);
+    expect(await n(`select count(*)::int n from price_categories where event_id=$1 and next_price_grosze is not null`, [id])).toBe(0);
+    expect(await n(`select count(*)::int n from events where id=$1 and price_change_at is null`, [id])).toBe(1);
+    const o = (await db.query<{ total_grosze: number }>(`select * from create_order($1,'p@p.pl','P P')`, [h.hold_id])).rows[0];
+    expect(o.total_grosze).toBe(9000);
+    await db.query(`update events set sales_open = false, sales_from = null, sales_end = '2027-02-21T00:00:00+01:00' where id=$1`, [id]);
+    await db.query(`update price_categories set price_grosze = 7900 where event_id=$1`, [id]);
+  });
+});

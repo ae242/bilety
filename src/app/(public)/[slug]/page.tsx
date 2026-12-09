@@ -5,10 +5,10 @@ import { notFound } from "next/navigation";
 import SeatPicker from "@/components/SeatPicker";
 import ConcertPage from "@/components/ConcertPage";
 import { CONCERTS } from "@/lib/concerts";
-import { availability, getEvent, getEvents, JESSE } from "@/lib/data";
+import { availability, getEvent, getEvents, JESSE, priceChange, soonLabel, whenPl } from "@/lib/data";
 import { ARTIST, VENUES } from "@/lib/content";
 import { artist, breadcrumbs, faq, faqPage, jsonLdScript, musicEvent, organization, otherMusicEvent, priceRange, site, website } from "@/lib/seo";
-import { dateLong, TZ, time } from "@/lib/format";
+import { dateLong, TZ, time, zl } from "@/lib/format";
 
 export const revalidate = 60;
 
@@ -57,6 +57,8 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
     return <ConcertPage e={e} c={c} jsonLd={jsonLdScript(graph)} />;
   }
   const [all, avail] = await Promise.all([getEvents(), availability(e.slug)]);
+  const pc = priceChange(e);
+  const soonTitle = soonLabel(e) === "Sprzedaż wkrótce" ? undefined : soonLabel(e);
   const v = VENUES[e.venue.slug];
   const birthday = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, month: "2-digit", day: "2-digit" }).format(new Date(e.starts_at)) === ARTIST.birthDate.slice(5);
   const qa = faq(all).filter((f) => !f.q.startsWith("Jaką muzykę"));
@@ -77,7 +79,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <p className="ehero-date">{dateLong(e.starts_at)} · godz. {time(e.starts_at)}{e.doors_at ? ` · wejście od ${time(e.doors_at)}` : ""}</p>
             <p className="ehero-venue">{e.venue.name}, {e.venue.hall} · {e.venue.street}, {e.venue.city}</p>
             <div className="chips">
-              {e.sales_open && e.show_prices ? <><span>Bilety {priceRange(e)}</span><span>{avail.free} wolnych miejsc</span></> : <span className="gold">Sprzedaż biletów ruszy wkrótce</span>}
+              {e.sales_open && e.show_prices ? <><span>Bilety {priceRange(e)}</span><span>{avail.free} wolnych miejsc</span></> : <span className="gold">{soonTitle ?? "Sprzedaż biletów ruszy wkrótce"}</span>}
               {birthday && <span className="gold">W dniu urodzin artysty</span>}
             </div>
           </div>
@@ -87,8 +89,9 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
       <div className="wrap" id="wybor-miejsc">
         <h2 className="pick-h">{e.sales_open ? "Wybierz miejsca na planie sali" : "Plan sali"}</h2>
-        {!e.sales_open && <p className="soon-note" style={{ marginTop: 0 }}>Sprzedaż biletów ruszy wkrótce – wtedy wybierzesz tu miejsca.{e.show_prices ? "" : " Ceny ogłosimy razem ze startem sprzedaży."}</p>}
-        <SeatPicker slug={e.slug} title={e.title} maxPerOrder={e.max_per_order} levels={e.venue.layout.levels} seatRadius={e.venue.layout.seatRadius} categories={e.categories} salesOpen={e.sales_open} showPrices={e.show_prices} />
+        {!e.sales_open && <p className="soon-note" style={{ marginTop: 0 }}>{soonTitle ?? "Sprzedaż biletów ruszy wkrótce"} – wtedy wybierzesz tu miejsca.{e.show_prices ? "" : " Ceny ogłosimy razem ze startem sprzedaży."}</p>}
+        <SeatPicker slug={e.slug} title={e.title} maxPerOrder={e.max_per_order} levels={e.venue.layout.levels} seatRadius={e.venue.layout.seatRadius} categories={e.categories} salesOpen={e.sales_open} showPrices={e.show_prices} soonTitle={soonTitle} />
+        {pc && <p className="note" style={{ marginTop: 12 }}>Ceny obowiązują do {whenPl(pc.at)}. Od tego momentu: {pc.cats.map((c) => `${c.name} – ${zl(c.to)}`).join(", ")}.</p>}
       </div>
 
       <section className="sec">

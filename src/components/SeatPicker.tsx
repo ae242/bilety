@@ -6,7 +6,7 @@ import { dl } from "./Analytics";
 type Level = { id: string; name: string; stage: [number, number, number, number]; stageLabel?: string };
 type Cat = { code: string; name: string; description: string | null; price_grosze: number; color: string };
 type Seat = { id: number; level: string; section: string; row: string; num: number; x: number; y: number; cat: string; free: boolean };
-type Props = { slug: string; title: string; maxPerOrder: number; levels: Level[]; seatRadius: number; categories: Cat[]; salesOpen: boolean; showPrices?: boolean };
+type Props = { slug: string; title: string; maxPerOrder: number; levels: Level[]; seatRadius: number; categories: Cat[]; salesOpen: boolean; showPrices?: boolean; soonTitle?: string };
 
 const ERR: Record<string, string> = {
   SEATS_UNAVAILABLE: "Część wybranych miejsc właśnie ktoś zarezerwował. Plan sali jest odświeżony, wybierz inne.",
@@ -80,7 +80,7 @@ export default function SeatPicker(p: Props) {
   function toggle(id: number) {
     const s = byId.get(id);
     if (!s || step !== "select" || !isFree(s)) return;
-    if (!p.salesOpen) { setMsg("Sprzedaż biletów ruszy wkrótce – wtedy wybierzesz tu miejsca."); return; }
+    if (!p.salesOpen) { setMsg(`${p.soonTitle ?? "Sprzedaż biletów ruszy wkrótce"} – wtedy wybierzesz tu miejsca.`); return; }
     setMsg("");
     setSel((cur) => cur.includes(id) ? cur.filter((x) => x !== id) : cur.length >= p.maxPerOrder ? (setMsg(`Możesz wybrać maksymalnie ${p.maxPerOrder} miejsc.`), cur) : [...cur, id]);
   }
@@ -252,7 +252,7 @@ export default function SeatPicker(p: Props) {
         {msg && <div className="msg">{msg}</div>}
         {!p.salesOpen ? (
           <div className="soon-box">
-            <p><b>Sprzedaż biletów ruszy wkrótce.</b></p>
+            <p><b>{p.soonTitle ? `${p.soonTitle}.` : "Sprzedaż biletów ruszy wkrótce."}</b></p>
             <p>Już teraz możesz obejrzeć plan sali i strefy. {prices ? "" : "Ceny ogłosimy razem ze startem sprzedaży. "}Bilety będą dostępne wyłącznie online, na tej stronie, z wyborem miejsca.</p>
           </div>
         ) : <>

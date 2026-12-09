@@ -5,7 +5,7 @@ export type Venue = {
   id: string; slug: string; name: string; hall: string; street: string | null; postal_code: string | null; city: string;
   layout: { levels: { id: string; name: string; stage: [number, number, number, number]; stageLabel?: string }[]; seatRadius: number };
 };
-export type Category = { code: string; name: string; description: string | null; price_grosze: number; color: string };
+export type Category = { code: string; name: string; description: string | null; price_grosze: number; color: string; next_price_grosze?: number | null };
 export type EventFull = {
   id: string; slug: string; title: string; description: string | null; starts_at: string; doors_at: string | null;
   sales_open: boolean; sales_start?: string | null; max_per_order: number; hold_minutes: number; venue: Venue; categories: Category[];
@@ -15,16 +15,46 @@ export type EventFull = {
   series: string;
   /** Koniec sprzedaży online (null = do rozpoczęcia koncertu). */
   sales_end: string | null;
+  /** Początek sprzedaży online (null = od włączenia sprzedaży). Póki nie minie, `sales_open` jest false. */
+  sales_from: string | null;
+  /** Od kiedy obowiązują ceny `next_price_grosze` w kategoriach (np. koniec przedsprzedaży). */
+  price_change_at: string | null;
+  /** Przełącznik „Sprzedaż otwarta” z panelu – bez uwzględnienia dat. */
+  sales_switch: boolean;
 };
 export type EventVenueLayout = Venue["layout"] & { generalAdmission?: boolean };
 export const isGaEvent = (e: EventFull) => !!(e.venue.layout as EventVenueLayout).generalAdmission;
 export const salesEnded = (e: EventFull) => !!e.sales_end && Date.now() >= new Date(e.sales_end).getTime();
 export const JESSE = "jesse-cook";
+/** Sprzedaż włączona, ale jej początek jeszcze nie nadszedł. */
+export const salesNotStarted = (e: EventFull) => e.sales_switch && !!e.sales_from && Date.now() < new Date(e.sales_from).getTime();
+const fmtWhen = (iso: string, withTime = true) => {
+  const d = new Date(iso);
+  const day = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "long", year: "numeric" }).format(d);
+  return withTime ? `${day}, godz. ${new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", hour: "2-digit", minute: "2-digit" }).format(d)}` : day;
+};
+/** „Sprzedaż od 15 stycznia 2027, 10:00” albo „Sprzedaż wkrótce”. */
+export const soonLabel = (e: EventFull) => (salesNotStarted(e) ? `Sprzedaż od ${fmtWhen(e.sales_from!)}` : "Sprzedaż wkrótce");
+/** Data i godzina w czasie polskim, np. „20 lutego 2027, 23:59”. */
+export const whenPl = fmtWhen;
+/** Zaplanowana zmiana ceny, widoczna dla klientów (tylko przy pokazanych cenach). */
+export function priceChange(e: EventFull): { at: string; cats: { name: string; from: number; to: number }[] } | null {
+  if (!e.show_prices || !e.price_change_at || Date.now() >= new Date(e.price_change_at).getTime()) return null;
+  const cats = e.categories.filter((c) => c.next_price_grosze != null && c.next_price_grosze !== c.price_grosze).map((c) => ({ name: c.name, from: c.price_grosze, to: c.next_price_grosze! }));
+  return cats.length ? { at: e.price_change_at, cats } : null;
+}
 
-const SELECT = "id,slug,title,description,starts_at,doors_at,sales_open,show_prices,sales_start,sales_end,series,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,color,sort)";
+const SELECT = "id,slug,title,description,starts_at,doors_at,sales_open,show_prices,sales_start,sales_end,sales_from,price_change_at,series,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,next_price_grosze,color,sort)";
+
+/** Wprowadza ceny, których termin zmiany minął (cena w bazie pozostaje jedynym źródłem). */
+async function applyPriceChanges() {
+  const { error } = await db().rpc("apply_price_changes");
+  if (error) console.error("apply_price_changes", error.message);
+}
 
 /** Wydarzenia z cyklu (domyślnie Jesse Cook); `null` = wszystkie. */
 export async function getEvents(series: string | null = JESSE): Promise<EventFull[]> {
+  await applyPriceChanges();
   let q = db().from("events").select(SELECT);
   if (series) q = q.eq("series", series);
   const { data, error } = await q.order("starts_at");
@@ -34,12 +64,14 @@ export async function getEvents(series: string | null = JESSE): Promise<EventFul
 
 /** Koncerty innych artystów (sekcja „Inne koncerty”), tylko nadchodzące. */
 export async function getOtherEvents(): Promise<EventFull[]> {
+  await applyPriceChanges();
   const { data, error } = await db().from("events").select(SELECT).neq("series", JESSE).gte("starts_at", new Date(Date.now() - 6 * 3600e3).toISOString()).order("starts_at");
   if (error) throw error;
   return (data as unknown as EventFull[]).map(sortCats);
 }
 
 export async function getEvent(slug: string): Promise<EventFull | null> {
+  await applyPriceChanges();
   const { data, error } = await db()
     .from("events")
     .select(SELECT)
@@ -52,7 +84,16 @@ export async function getEvent(slug: string): Promise<EventFull | null> {
 function sortCats(e: EventFull): EventFull {
   const cats = [...e.categories].sort((a, b) => ((a as { sort?: number }).sort ?? 0) - ((b as { sort?: number }).sort ?? 0));
   // Ukryte ceny nie wychodzą z serwera (ani w HTML, ani w danych dla przeglądarki).
-  return { ...e, show_prices: e.show_prices !== false, categories: e.show_prices === false ? cats.map((c) => ({ ...c, price_grosze: 0 })) : cats };
+  const hidden = e.show_prices === false;
+  const sw = (e as EventFull & { sales_switch?: boolean }).sales_switch ?? e.sales_open;
+  const notYet = !!e.sales_from && Date.now() < new Date(e.sales_from).getTime();
+  return {
+    ...e,
+    sales_switch: sw,
+    sales_open: sw && !notYet,
+    show_prices: !hidden,
+    categories: hidden ? cats.map((c) => ({ ...c, price_grosze: 0, next_price_grosze: null })) : cats,
+  };
 }
 
 export type OrderView = {
