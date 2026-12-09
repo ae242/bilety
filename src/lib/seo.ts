@@ -195,3 +195,59 @@ export function newsArticle(a: import("./news").Article) {
     ...(a.city ? { contentLocation: { "@type": "Place", name: a.city, address: { "@type": "PostalAddress", addressLocality: a.city, addressCountry: "PL" } } } : {}),
   };
 }
+
+/** MusicEvent dla koncertów spoza cyklu Jesse Cook (bilety nienumerowane, jedna cena). */
+export function otherMusicEvent(e: EventFull, c: import("./concerts").ConcertContent, a: { total: number; free: number }) {
+  const url = `${site()}/${e.slug}`;
+  const perfId = `${url}#performer`;
+  const cat = e.categories[0];
+  const ended = !!e.sales_end && Date.now() >= new Date(e.sales_end).getTime();
+  const availability = ended ? "https://schema.org/SoldOut" : availUrl(a.free, a.total, e.sales_open);
+  return [
+    {
+      "@type": "Person",
+      "@id": perfId,
+      name: c.artist.replace(/[„”]/g, '"'),
+      alternateName: c.artistShort,
+      jobTitle: "gitarzysta fingerstyle, multiinstrumentalista, kompozytor",
+      description: c.bio[0],
+      image: `${site()}${c.square}`,
+      knowsAbout: c.genres,
+      ...(c.sameAs.length ? { sameAs: c.sameAs } : {}),
+    },
+    {
+      "@type": "MusicEvent",
+      "@id": `${url}#event`,
+      name: `${c.artist} – ${c.program}`,
+      description: c.lead,
+      url,
+      image: [c.square, c.hero.src, c.og.src].map((i) => `${site()}${i}`),
+      startDate: warsawIso(e.starts_at),
+      endDate: warsawIso(new Date(new Date(e.starts_at).getTime() + 2 * 3600000).toISOString()),
+      ...(e.doors_at ? { doorTime: warsawIso(e.doors_at) } : {}),
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      inLanguage: "pl",
+      isAccessibleForFree: false,
+      location: {
+        "@type": "MusicVenue",
+        name: e.venue.name,
+        description: c.venue.about,
+        ...(c.venue.url ? { url: c.venue.url } : {}),
+        address: { "@type": "PostalAddress", streetAddress: e.venue.street, ...(e.venue.postal_code ? { postalCode: e.venue.postal_code } : {}), addressLocality: e.venue.city, addressCountry: "PL" },
+      },
+      performer: { "@id": perfId },
+      organizer: { "@id": id("organizer") },
+      offers: {
+        "@type": "Offer",
+        name: cat?.name ?? "Bilet wstępu",
+        url,
+        ...(e.show_prices && cat ? { price: (cat.price_grosze / 100).toFixed(2), priceCurrency: "PLN" } : {}),
+        availability,
+        ...(e.sales_start ? { validFrom: warsawIso(`${e.sales_start}T00:00:00Z`) } : {}),
+        ...(e.sales_end ? { validThrough: warsawIso(e.sales_end) } : {}),
+        category: "primary",
+      },
+    },
+  ];
+}

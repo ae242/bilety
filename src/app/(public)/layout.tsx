@@ -20,6 +20,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             <Link href="/#koncerty">Koncerty</Link>
             <Link href="/#o-artyscie">O artyście</Link>
             <Link href="/#muzyka">Muzyka</Link>
+            <Link href="/#inne-koncerty">Inne koncerty</Link>
             <Link href="/aktualnosci">Aktualności</Link>
             <Link href="/#faq">Pytania</Link>
           </nav>
@@ -34,7 +35,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         <div className="site-foot-in">
           <div>
             <div className="brand"><span>Jesse Cook</span><small>Polska 2027</small></div>
-            <p>Oficjalna sprzedaż biletów na koncerty Jessego Cooka w Polsce: Wrocław (NFM) i Warszawa (Filharmonia Narodowa).</p>
+            <p>Oficjalna sprzedaż biletów na koncerty Jessego Cooka w Polsce: Wrocław (NFM) i Warszawa (Filharmonia Narodowa), a także na inne koncerty organizatora.</p>
           </div>
           <div>
             <b>Organizator</b>
@@ -46,6 +47,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
               <li><Link href="/regulamin">Regulamin sprzedaży</Link></li>
               <li><Link href="/polityka-prywatnosci">Polityka prywatności</Link></li>
               <li><Link href="/#faq">Najczęstsze pytania</Link></li>
+              <li><Link href="/#inne-koncerty">Inne koncerty</Link></li>
               <li><Link href="/aktualnosci">Aktualności</Link></li>
               <li><Link href="/dla-mediow">Dla mediów</Link></li>
               <li><a href="/rss.xml">RSS</a></li>
@@ -53,7 +55,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             </ul>
           </div>
         </div>
-        <p className="site-foot-note">Zdjęcie: materiały prasowe artysty.</p>
+        <p className="site-foot-note">Zdjęcia: materiały prasowe artystów.</p>
       </footer>
     </>
   );

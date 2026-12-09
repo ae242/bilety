@@ -43,7 +43,7 @@ export default function OrderStatus({ token, initial, email, orderRef, eventTitl
       {st === "refunded" && <><h2>Zamówienie zwrócone</h2><p className="muted">Pieniądze zostały zwrócone, a bilety unieważnione.</p></>}
       {items.length > 0 && (
         <table style={{ marginTop: 16 }}><tbody>
-          {items.map((i) => <tr key={`${i.section}${i.row_label}${i.number}`}><td>{i.section}, rząd {i.row_label}, miejsce {i.number}<br /><span className="note">{i.category}</span></td><td className="r">{zl(i.price)}</td></tr>)}
+          {items.map((i) => <tr key={`${i.section}${i.row_label}${i.number}`}><td>{i.section === "Wejściówka" ? "Bilet nienumerowany – wolny wybór miejsca" : `${i.section}, rząd ${i.row_label}, miejsce ${i.number}`}<br /><span className="note">{i.category}</span></td><td className="r">{zl(i.price)}</td></tr>)}
           <tr><td><b>Razem</b></td><td className="r"><b>{zl(total)}</b></td></tr>
         </tbody></table>
       )}

@@ -4,6 +4,8 @@ import { adminEvents, ALLOC_STATUS, allocationSeats, getAllocation, KIND } from 
 import { emailConfigured } from "@/lib/email";
 import { zl } from "@/lib/format";
 import AdminSeatMap from "@/components/admin/AdminSeatMap";
+import GaAllocation from "@/components/admin/GaAllocation";
+import { eventStats } from "@/lib/admin/data";
 import AllocationEditor from "@/components/admin/AllocationEditor";
 import DeleteButton from "@/components/admin/DeleteButton";
 import { currentAdmin } from "@/lib/admin/auth";
@@ -30,7 +32,7 @@ export default async function AllocationPage({ params }: { params: Promise<{ id:
         <div>
           <p><Link href={`/admin/${KIND[a.kind].path}`}>← {KIND[a.kind].list}</Link></p>
           <h1>{a.name}</h1>
-          <p>{KIND[a.kind].one} · {ev.venue.city}, {new Date(ev.starts_at).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw" })} · <span className={`badge b-${a.status}`}>{ALLOC_STATUS[a.kind][a.status]}</span></p>
+          <p>{KIND[a.kind].one} · {ev.title}, {new Date(ev.starts_at).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw" })} · <span className={`badge b-${a.status}`}>{ALLOC_STATUS[a.kind][a.status]}</span></p>
         </div>
         <div className="row-actions">
           {seats.length > 0 && <a className="btn sm ghost" href={`/api/admin/allocations/${a.id}/csv`}>Lista miejsc CSV</a>}
@@ -46,8 +48,10 @@ export default async function AllocationPage({ params }: { params: Promise<{ id:
         {[...byCat.values()].map((c) => <div className="stat" key={c.name}><b>{c.n}</b><span>{c.name}{a.kind === "partner" ? ` · sprzedane ${c.sold}` : ""}</span></div>)}
       </div>
 
-      <AdminSeatMap eventId={ev.id} levels={ev.venue.layout.levels} seatRadius={ev.venue.layout.seatRadius}
-        categories={ev.categories} allocation={{ id: a.id, kind: a.kind, status: a.status }} />
+      {ev.venue.layout.generalAdmission
+        ? <GaAllocation id={a.id} kind={a.kind} status={a.status} count={seats.length} sold={a.ext_sold} free={(await eventStats(ev.id)).available} isAdmin={me?.role === "admin"} />
+        : <AdminSeatMap eventId={ev.id} levels={ev.venue.layout.levels} seatRadius={ev.venue.layout.seatRadius}
+            categories={ev.categories} allocation={{ id: a.id, kind: a.kind, status: a.status }} />}
 
       <section className="card" style={{ marginTop: 20 }}>
         <AllocationEditor a={{ ...a, discount_pct: Number(a.discount_pct) }} seatCount={seats.length} emailReady={emailConfigured()} />

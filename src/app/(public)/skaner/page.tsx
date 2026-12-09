@@ -8,6 +8,6 @@ export const metadata: Metadata = { title: "Skaner biletów", robots: { index: f
 
 export default async function ScannerPage() {
   const who = await scannerName();
-  const events = (await getEvents()).map((e) => ({ slug: e.slug, label: `${e.venue.city} – ${new Date(e.starts_at).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw" })}` }));
+  const events = (await getEvents(null)).map((e) => ({ slug: e.slug, label: `${e.venue.city} – ${new Date(e.starts_at).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw" })}` }));
   return <main className="wrap" style={{ maxWidth: 560 }}><h1>Skaner biletów</h1><Scanner loggedAs={who} events={events} /></main>;
 }

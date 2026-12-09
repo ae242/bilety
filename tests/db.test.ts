@@ -25,9 +25,9 @@ beforeAll(async () => {
 }, 60000);
 
 describe("dane sal", () => {
-  it("ma wszystkie miejsca obu sal", async () => {
+  it("ma wszystkie miejsca obu sal (i 200 wejściówek na Resteckiego)", async () => {
     const r = await db.query<{ slug: string; n: number }>(`select e.slug, count(*)::int n from event_seats es join events e on e.id=es.event_id group by 1 order by 1`);
-    expect(r.rows).toEqual([{ slug: W, n: 1076 }, { slug: N, n: 1824 }]);
+    expect(r.rows).toEqual([{ slug: W, n: 1076 }, { slug: N, n: 1824 }, { slug: "piotr-restecki-wroclaw-2027", n: 200 }]);
   });
   it("plan sali w jednym JSON ma wszystkie 1824 miejsca NFM", async () => {
     const r = await db.query<{ j: unknown[] }>(`select event_seat_state($1) j`, [N]);
@@ -401,5 +401,56 @@ describe("tryb „sprzedaż wkrótce”", () => {
     expect(await f(null, true)).toEqual({ sales_open: false, show_prices: true });
     expect(await f(true, null)).toEqual({ sales_open: true, show_prices: true });
     expect(await err(hold(W, await seatIds(W, 1)))).toBe("none");
+  });
+});
+
+describe("bilety nienumerowane (Restecki, Mleczarnia)", () => {
+  const R = "piotr-restecki-wroclaw-2027";
+  const n = async (sql: string, p: unknown[] = []) => (await db.query<{ n: number }>(sql, p)).rows[0].n;
+  const rid = async () => (await db.query<{ id: string }>(`select id from events where slug=$1`, [R])).rows[0].id;
+  const holdGa = (qty: number, hold: string | null = null) =>
+    db.query<{ hold_id: string; seat_ids: number[] }>(`select * from hold_ga($1,$2,$3)`, [R, qty, hold]).then((r) => r.rows[0]);
+
+  it("200 wejściówek po 79 zł, sprzedaż wkrótce, koniec online przed dniem koncertu", async () => {
+    expect(await n(`select count(*)::int n from event_seat_map($1)`, [R])).toBe(200);
+    const e = (await db.query<{ sales_open: boolean; show_prices: boolean; series: string; sales_end: Date }>(`select sales_open,show_prices,series,sales_end from events where slug=$1`, [R])).rows[0];
+    expect(e).toMatchObject({ sales_open: false, show_prices: true, series: "restecki" });
+    expect(new Date(e.sales_end).toISOString()).toBe("2027-02-20T23:00:00.000Z");
+    expect(await n(`select price_grosze n from price_categories where event_id=$1`, [await rid()])).toBe(7900);
+    expect(await err(holdGa(2))).toContain("SALES_CLOSED");
+  });
+
+  it("rezerwacja po liczbie, zmiana liczby, zamówienie i bilety jak przy miejscach numerowanych", async () => {
+    await db.query(`update events set sales_open = true where slug=$1`, [R]);
+    const h = await holdGa(3);
+    expect(h.seat_ids).toHaveLength(3);
+    const h2 = await holdGa(2, h.hold_id);
+    expect(h2.seat_ids).toHaveLength(2);
+    expect(await n(`select count(*)::int n from event_seat_map($1) where state='taken'`, [R])).toBe(2);
+    const o = (await db.query<{ id: string; total_grosze: number }>(`select * from create_order($1,'r@r.pl','R R')`, [h.hold_id])).rows[0];
+    expect(o.total_grosze).toBe(2 * 7900);
+    await db.query(`select mark_order_paid($1)`, [o.id]);
+    expect(await n(`select count(*)::int n from tickets where order_id=$1 and status='valid'`, [o.id])).toBe(2);
+    expect(await err(holdGa(11))).toContain("BAD_SEAT_COUNT");
+    expect(await err(db.query(`select * from hold_ga('jesse-cook-wroclaw-2027',1,null)`))).toContain("INVALID_INPUT");
+  });
+
+  it("wyprzedane: nie da się zarezerwować więcej niż zostało; pula bileterii po liczbie", async () => {
+    const id = await rid();
+    const p = (await db.query<{ id: string }>(`insert into allocations (event_id,kind,name) values ($1,'partner','Biletyna') returning id`, [id])).rows[0].id;
+    const ids = (await db.query<{ a: number[] }>(`select admin_free_ga($1, 50) a`, [id])).rows[0].a;
+    await db.query(`select admin_allocate_seats($1,$2::bigint[])`, [p, ids]);
+    const sold = (await db.query<{ a: number[] }>(`select admin_alloc_ga($1, 20, false) a`, [p])).rows[0].a;
+    await db.query(`select admin_mark_ext_sold($1,$2::bigint[],true)`, [p, sold]);
+    expect(await n(`select count(*)::int n from event_seats where allocation_id=$1 and ext_sold`, [p])).toBe(20);
+    const free = await n(`select count(*)::int n from event_seat_map($1) where state='available'`, [R]);
+    expect(free).toBe(200 - 2 - 50);
+    expect(await err(db.query(`select admin_free_ga($1, $2)`, [id, free + 1]))).toContain("SEATS_UNAVAILABLE");
+  });
+
+  it("po końcu sprzedaży online rezerwacja jest zamknięta", async () => {
+    await db.query(`update events set sales_end = now() - interval '1 minute' where slug=$1`, [R]);
+    expect(await err(holdGa(1))).toContain("SALES_CLOSED");
+    await db.query(`update events set sales_open = false, sales_end = '2027-02-21T00:00:00+01:00' where slug=$1`, [R]);
   });
 });

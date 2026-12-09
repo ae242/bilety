@@ -11,13 +11,30 @@ export type EventFull = {
   sales_open: boolean; sales_start?: string | null; max_per_order: number; hold_minutes: number; venue: Venue; categories: Category[];
   /** false = ceny ukryte („sprzedaż wkrótce”): price_grosze w kategoriach jest wtedy 0 i nie trafia na stronę. */
   show_prices: boolean;
+  /** Cykl koncertów: 'jesse-cook' (strona główna) albo inny artysta („Inne koncerty”). */
+  series: string;
+  /** Koniec sprzedaży online (null = do rozpoczęcia koncertu). */
+  sales_end: string | null;
 };
+export type EventVenueLayout = Venue["layout"] & { generalAdmission?: boolean };
+export const isGaEvent = (e: EventFull) => !!(e.venue.layout as EventVenueLayout).generalAdmission;
+export const salesEnded = (e: EventFull) => !!e.sales_end && Date.now() >= new Date(e.sales_end).getTime();
+export const JESSE = "jesse-cook";
 
-export async function getEvents(): Promise<EventFull[]> {
-  const { data, error } = await db()
-    .from("events")
-    .select("id,slug,title,description,starts_at,doors_at,sales_open,show_prices,sales_start,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,color,sort)")
-    .order("starts_at");
+const SELECT = "id,slug,title,description,starts_at,doors_at,sales_open,show_prices,sales_start,sales_end,series,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,color,sort)";
+
+/** Wydarzenia z cyklu (domyślnie Jesse Cook); `null` = wszystkie. */
+export async function getEvents(series: string | null = JESSE): Promise<EventFull[]> {
+  let q = db().from("events").select(SELECT);
+  if (series) q = q.eq("series", series);
+  const { data, error } = await q.order("starts_at");
+  if (error) throw error;
+  return (data as unknown as EventFull[]).map(sortCats);
+}
+
+/** Koncerty innych artystów (sekcja „Inne koncerty”), tylko nadchodzące. */
+export async function getOtherEvents(): Promise<EventFull[]> {
+  const { data, error } = await db().from("events").select(SELECT).neq("series", JESSE).gte("starts_at", new Date(Date.now() - 6 * 3600e3).toISOString()).order("starts_at");
   if (error) throw error;
   return (data as unknown as EventFull[]).map(sortCats);
 }
@@ -25,7 +42,7 @@ export async function getEvents(): Promise<EventFull[]> {
 export async function getEvent(slug: string): Promise<EventFull | null> {
   const { data, error } = await db()
     .from("events")
-    .select("id,slug,title,description,starts_at,doors_at,sales_open,show_prices,sales_start,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,color,sort)")
+    .select(SELECT)
     .eq("slug", slug)
     .maybeSingle();
   if (error) throw error;

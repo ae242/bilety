@@ -1,0 +1,150 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import { abVariant, activeTheme, track } from "./track";
+import { dl } from "./Analytics";
+
+type Cat = { code: string; name: string; description: string | null; price_grosze: number; color: string };
+type Props = { slug: string; title: string; maxPerOrder: number; category: Cat; salesOpen: boolean; salesEnded: boolean; showPrices: boolean; soonNote: string; doorNote?: string };
+
+const ERR: Record<string, string> = {
+  SEATS_UNAVAILABLE: "Nie ma już tylu wolnych biletów. Wybierz mniejszą liczbę.",
+  SALES_CLOSED: "Sprzedaż online na ten koncert jest zamknięta.",
+  BAD_SEAT_COUNT: "Wybierz od 1 do 10 biletów.",
+  HOLD_EXPIRED: "Czas rezerwacji minął. Wybierz bilety ponownie.",
+  HOLD_LOCKED: "To zamówienie jest już w trakcie płatności.",
+  PAYMENT_ERROR: "Nie udało się uruchomić płatności. Spróbuj ponownie za chwilę.",
+  INVALID_INPUT: "Sprawdź dane w formularzu.",
+};
+const zl = (g: number) => (g / 100).toLocaleString("pl-PL") + " zł";
+const nTickets = (n: number) => `${n} ${n === 1 ? "bilet" : [2, 3, 4].includes(n % 10) && (n < 10 || n > 20) ? "bilety" : "biletów"}`;
+
+/** Zakup biletów nienumerowanych: wybór liczby, rezerwacja, dane, płatność. */
+export default function GaPicker(p: Props) {
+  const [qty, setQty] = useState(2);
+  const [free, setFree] = useState<number | null>(null);
+  const [hold, setHold] = useState<{ id: string; exp: number; qty: number } | null>(null);
+  const [step, setStep] = useState<"select" | "form" | "pay">("select");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  const holdKey = `hold:${p.slug}`;
+  const price = p.category.price_grosze;
+  const open = p.salesOpen && !p.salesEnded;
+
+  const load = useCallback(async () => {
+    const r = await fetch(`/api/events/${p.slug}/seats`, { cache: "no-store" });
+    if (!r.ok) return;
+    const j = (await r.json()) as { seats: unknown[][] };
+    setFree(j.seats.filter((s) => s[8]).length);
+  }, [p.slug]);
+
+  useEffect(() => {
+    load();
+    try {
+      const s = JSON.parse(sessionStorage.getItem(holdKey) ?? "null");
+      if (s && s.exp > Date.now()) { setHold(s); setQty(s.qty); setStep("form"); }
+    } catch {}
+    const t = setInterval(load, 30000);
+    return () => clearInterval(t);
+  }, [load, holdKey]);
+
+  useEffect(() => {
+    dl("view_item", { ecommerce: { currency: "PLN", value: price / 100, items: [{ item_id: `${p.slug}-${p.category.code}`, item_name: p.title, item_category: p.category.name, price: price / 100 }] } });
+  }, [p.slug, p.title, p.category, price]);
+
+  useEffect(() => {
+    if (!hold) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [hold]);
+  useEffect(() => {
+    if (hold && now > hold.exp) {
+      setHold(null); setStep("select"); setMsg(ERR.HOLD_EXPIRED);
+      try { sessionStorage.removeItem(holdKey); } catch {}
+      load();
+    }
+  }, [now, hold, holdKey, load]);
+
+  const max = Math.max(1, Math.min(p.maxPerOrder, free ?? p.maxPerOrder));
+  const items = (n: number) => [{ item_id: `${p.slug}-${p.category.code}`, item_name: p.title, item_category: p.category.name, price: price / 100, quantity: n }];
+
+  async function reserve() {
+    setBusy(true); setMsg("");
+    const r = await fetch("/api/holds", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: p.slug, quantity: qty, holdId: hold?.id ?? null }) });
+    const j = await r.json();
+    setBusy(false);
+    if (!r.ok) { setMsg(ERR[j.error] ?? "Coś poszło nie tak. Spróbuj ponownie."); load(); return; }
+    const h = { id: j.holdId as string, exp: new Date(j.expiresAt).getTime(), qty };
+    setHold(h); setStep("form");
+    track("hold");
+    dl("add_to_cart", { ecommerce: { currency: "PLN", value: (qty * price) / 100, items: items(qty) } });
+    try { sessionStorage.setItem(holdKey, JSON.stringify(h)); } catch {}
+  }
+
+  async function pay(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!hold) return;
+    const f = new FormData(e.currentTarget);
+    setBusy(true); setMsg("");
+    dl("begin_checkout", { ecommerce: { currency: "PLN", value: (hold.qty * price) / 100, items: items(hold.qty) } });
+    const r = await fetch("/api/orders", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ holdId: hold.id, fullName: f.get("name"), email: f.get("email"), phone: f.get("phone") || undefined, terms: f.get("terms") === "on", marketing: f.get("marketing") === "on", abVariant: abVariant(), theme: activeTheme() }),
+    });
+    const j = await r.json();
+    if (!r.ok) { setBusy(false); setMsg(ERR[j.error] ?? "Coś poszło nie tak."); if (j.error === "HOLD_EXPIRED") { setHold(null); setStep("select"); load(); } return; }
+    setStep("pay");
+    try { sessionStorage.removeItem(holdKey); } catch {}
+    window.location.href = j.checkoutUrl;
+  }
+
+  const n = step === "select" ? qty : hold?.qty ?? qty;
+  const left = hold ? Math.max(0, Math.round((hold.exp - now) / 1000)) : 0;
+  const soldOut = free === 0;
+
+  return (
+    <aside className="ga card" aria-label="Bilety">
+      <div className="ga-head">
+        <div>
+          <b>{p.category.name}</b>
+          <span className="note">{p.category.description}</span>
+        </div>
+        {p.showPrices && <span className="ga-price">{zl(price)}</span>}
+      </div>
+      {p.doorNote && <p className="note" style={{ margin: "6px 0 0" }}>{p.doorNote}</p>}
+
+      {!open ? (
+        <div className="soon-box" style={{ marginTop: 14 }}>
+          <p><b>{p.salesEnded ? "Sprzedaż online zakończona." : "Sprzedaż biletów ruszy wkrótce."}</b></p>
+          <p>{p.salesEnded ? (p.doorNote ?? "Bilety będą dostępne przy wejściu.") : p.soonNote}</p>
+        </div>
+      ) : soldOut ? (
+        <div className="soon-box" style={{ marginTop: 14 }}><p><b>Bilety online wyprzedane.</b></p><p>{p.doorNote ?? "Zapytaj organizatora o bilety przy wejściu."}</p></div>
+      ) : <>
+        {msg && <div className="msg" role="alert" style={{ marginTop: 12 }}>{msg}</div>}
+        {hold && step === "form" && <div className="timer" role="timer">Bilety zarezerwowane jeszcze przez <b>{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</b></div>}
+        <div className="ga-qty" role="group" aria-label="Liczba biletów">
+          <button type="button" aria-label="Mniej biletów" disabled={step !== "select" || qty <= 1} onClick={() => setQty((q) => Math.max(1, q - 1))}>−</button>
+          <output aria-live="polite">{nTickets(n)}</output>
+          <button type="button" aria-label="Więcej biletów" disabled={step !== "select" || qty >= max} onClick={() => setQty((q) => Math.min(max, q + 1))}>+</button>
+        </div>
+        {free != null && free <= 30 && <p className="note" style={{ textAlign: "center", margin: "4px 0 0" }}>Zostało {nTickets(free)} online.</p>}
+        <div className="total"><span>Razem</span><span className="big">{zl(n * price)}</span></div>
+        {step === "select" && <button className="btn block" disabled={busy} onClick={reserve}>{busy ? "Rezerwuję…" : "Rezerwuję i przechodzę dalej"}</button>}
+        {step !== "select" && (
+          <form onSubmit={pay}>
+            <label htmlFor="name">Imię i nazwisko</label><input id="name" name="name" type="text" required minLength={3} autoComplete="name" />
+            <label htmlFor="email">E-mail na bilety</label><input id="email" name="email" type="email" required autoComplete="email" />
+            <label htmlFor="phone">Telefon (opcjonalnie)</label><input id="phone" name="phone" type="tel" autoComplete="tel" />
+            <div className="check"><input id="terms" name="terms" type="checkbox" required /><label htmlFor="terms" style={{ margin: 0 }}>Akceptuję <a href="/regulamin" target="_blank">regulamin sprzedaży</a> i zapoznałem/am się z <a href="/polityka-prywatnosci" target="_blank">polityką prywatności</a>.</label></div>
+            <div className="check"><input id="marketing" name="marketing" type="checkbox" /><label htmlFor="marketing" style={{ margin: 0 }}>Chcę dostawać informacje o kolejnych koncertach (opcjonalnie).</label></div>
+            <button className="btn block" disabled={busy}>{busy ? "Przechodzę do płatności…" : `Płacę ${zl(n * price)}`}</button>
+            <p className="note">BLIK, przelew, karta, Apple Pay lub Google Pay na bezpiecznej stronie operatora płatności.</p>
+            <button type="button" className="btn ghost block" style={{ marginTop: 8 }} onClick={() => { setStep("select"); setMsg(""); }} disabled={busy}>Zmień liczbę biletów</button>
+          </form>
+        )}
+        <p className="note" style={{ marginTop: 10 }}>Bilety nienumerowane – na sali wolny wybór miejsca. Bilet PDF z kodem QR przyjdzie e-mailem.</p>
+      </>}
+    </aside>
+  );
+}

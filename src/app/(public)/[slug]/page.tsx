@@ -3,9 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import SeatPicker from "@/components/SeatPicker";
-import { availability, getEvent, getEvents } from "@/lib/data";
+import ConcertPage from "@/components/ConcertPage";
+import { CONCERTS } from "@/lib/concerts";
+import { availability, getEvent, getEvents, JESSE } from "@/lib/data";
 import { ARTIST, VENUES } from "@/lib/content";
-import { artist, breadcrumbs, faq, faqPage, jsonLdScript, musicEvent, organization, priceRange, site, website } from "@/lib/seo";
+import { artist, breadcrumbs, faq, faqPage, jsonLdScript, musicEvent, organization, otherMusicEvent, priceRange, site, website } from "@/lib/seo";
 import { dateLong, TZ, time } from "@/lib/format";
 
 export const revalidate = 60;
@@ -16,6 +18,17 @@ const short = (iso: string) => new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const e = await getEvent((await params).slug);
   if (!e) return {};
+  const c = e.series !== JESSE ? CONCERTS[e.slug] : undefined;
+  if (c) {
+    const cat = e.categories[0];
+    const t = `${c.artist} – ${c.program} | ${e.venue.city} ${short(e.starts_at)} – bilety`;
+    const d = `${c.tagline}. ${c.artistShort} – gitara akustyczna, gitara harfowa i handpan – ${short(e.starts_at)}, godz. ${time(e.starts_at)}, ${e.venue.name}, ${e.venue.city}. ${e.show_prices && cat ? `Bilety nienumerowane ${(cat.price_grosze / 100).toFixed(0)} zł w przedsprzedaży.` : "Bilety nienumerowane."}`;
+    return {
+      title: { absolute: t }, description: d, alternates: { canonical: `/${e.slug}` },
+      openGraph: { type: "website", locale: "pl_PL", title: t, description: d, url: `/${e.slug}`, images: [{ url: c.og.src, width: c.og.w, height: c.og.h, alt: c.og.alt }] },
+      twitter: { card: "summary_large_image", title: t, description: d, images: [c.og.src] },
+    };
+  }
   const title = `Jesse Cook ${city(e.venue.city)} ${short(e.starts_at)} – bilety | ${e.venue.name}`;
   const description = `Koncert Jessego Cooka ${city(e.venue.city)}: ${short(e.starts_at)}, godz. ${time(e.starts_at)}, ${e.venue.name}. ${!e.sales_open || !e.show_prices ? "Sprzedaż biletów ruszy wkrótce – " : `Bilety ${priceRange(e)}, `}wybór miejsca na planie sali, e-bilet QR.`;
   return {
@@ -26,12 +39,23 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export async function generateStaticParams() {
-  try { return (await getEvents()).map((e) => ({ slug: e.slug })); } catch { return []; }
+  try { return (await getEvents(null)).map((e) => ({ slug: e.slug })); } catch { return []; }
 }
 
 export default async function EventPage({ params }: { params: Promise<{ slug: string }> }) {
   const e = await getEvent((await params).slug);
   if (!e) notFound();
+  if (e.series !== JESSE) {
+    const c = CONCERTS[e.slug];
+    if (!c) notFound();
+    const avail = await availability(e.slug);
+    const graph = [
+      organization(), website(), ...otherMusicEvent(e, c, avail),
+      breadcrumbs([{ name: "Strona główna", url: `${site()}/` }, { name: `${c.artistShort} – ${c.program}`, url: `${site()}/${e.slug}` }]),
+      faqPage(c.faq),
+    ];
+    return <ConcertPage e={e} c={c} jsonLd={jsonLdScript(graph)} />;
+  }
   const [all, avail] = await Promise.all([getEvents(), availability(e.slug)]);
   const v = VENUES[e.venue.slug];
   const birthday = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, month: "2-digit", day: "2-digit" }).format(new Date(e.starts_at)) === ARTIST.birthDate.slice(5);

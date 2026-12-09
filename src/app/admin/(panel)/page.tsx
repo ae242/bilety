@@ -40,13 +40,13 @@ export default async function Dashboard() {
           return (
             <section key={e.id} className="card">
               <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
-                <div><h2 style={{ margin: 0 }}>{e.venue.city}</h2><div className="note">{dateLong(e.starts_at)}, {time(e.starts_at)} · {e.venue.name}</div></div>
+                <div><h2 style={{ margin: 0 }}>{e.title}</h2><div className="note">{dateLong(e.starts_at)}, {time(e.starts_at)} · {e.venue.name}</div></div>
                 <div className="row" style={{ justifyContent: "flex-end" }}>
                   <span className={`badge ${e.sales_open ? "b-paid" : "b-cancelled"}`}>{e.sales_open ? "sprzedaż otwarta" : "sprzedaż zamknięta"}</span>
                   {!e.show_prices && <span className="badge">ceny ukryte</span>}
                 </div>
               </div>
-              {me?.role === "admin" && <div style={{ margin: "10px 0" }}><EventSettings eventId={e.id} city={e.venue.city} salesOpen={e.sales_open} showPrices={e.show_prices} categories={e.categories} /></div>}
+              {me?.role === "admin" && <div style={{ margin: "10px 0" }}><EventSettings eventId={e.id} city={e.title} salesOpen={e.sales_open} showPrices={e.show_prices} categories={e.categories} /></div>}
               <div className="meter" role="img" aria-label={`Sprzedane ${sold} z ${s.capacity}`}>
                 {SEAT_STATES.map((st) => c[st.key] > 0 && <i key={st.key} title={`${st.label}: ${c[st.key]}`} style={{ width: `${(c[st.key] / s.capacity) * 100}%`, background: st.color }} />)}
               </div>
@@ -66,7 +66,7 @@ export default async function Dashboard() {
                 <div className="bars">{s.sales_by_day.map((d) => <i key={d.day} title={`${d.day}: ${d.tickets} bil., ${zl(d.revenue)}`} style={{ height: `${(d.tickets / maxDay) * 100}%` }} />)}</div>
               </>}
               <div className="row" style={{ marginTop: 14 }}>
-                <Link className="btn sm dark" href={`/admin/sala/${e.slug}`}>Plan sali</Link>
+                {!e.venue.layout.generalAdmission && <Link className="btn sm dark" href={`/admin/sala/${e.slug}`}>Plan sali</Link>}
                 <Link className="btn sm ghost" href={`/admin/zamowienia?event=${e.slug}`}>Zamówienia</Link>
                 <a className="btn sm ghost" href={`/api/admin/orders/export?event=${e.slug}`}>Eksport CSV</a>
               </div>

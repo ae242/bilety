@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { availability, getEvents, type EventFull } from "@/lib/data";
+import { availability, getEvents, getOtherEvents, salesEnded, type EventFull } from "@/lib/data";
+import { CONCERTS } from "@/lib/concerts";
 import { ALBUMS, ARTIST, BIO, EN_SUMMARY, FACTS, MUSIC, POLAND, VENUES } from "@/lib/content";
 import { artist, breadcrumbs, faq, faqPage, jsonLdScript, musicEvent, organization, presale, site, website } from "@/lib/seo";
 import { TZ, time, zl } from "@/lib/format";
@@ -40,8 +41,9 @@ function stock(free: number, total: number) {
 }
 
 export default async function Home() {
-  const events = await getEvents();
+  const [events, others] = await Promise.all([getEvents(), getOtherEvents().catch(() => [] as EventFull[])]);
   const soon = presale(events);
+  const hasOthers = others.some((o) => CONCERTS[o.slug]);
   const avail = await Promise.all(events.map((e) => availability(e.slug)));
   const qa = faq(events);
   const graph = [
@@ -125,7 +127,36 @@ export default async function Home() {
         </div>
       </section>
 
-      <section id="o-artyscie" className="sec sec-alt">
+      {hasOthers && (
+        <section id="inne-koncerty" className="sec sec-alt" aria-labelledby="inne-h">
+          <div className="wrap">
+            <p className="eyebrow">Inne koncerty</p>
+            <h2 id="inne-h" className="sec-h">Polecamy również</h2>
+            <div className="oc-grid">
+              {others.filter((o) => CONCERTS[o.slug]).map((o) => {
+                const c = CONCERTS[o.slug];
+                const ended = salesEnded(o);
+                const s = ended ? { label: "Sprzedaż online zakończona", cls: "soon" } : o.sales_open ? { label: "Bilety dostępne", cls: "ok" } : SOON;
+                return (
+                  <Link key={o.slug} href={`/${o.slug}`} className="oc">
+                    <Image src={c.square} alt={c.hero.alt} width={400} height={400} sizes="(max-width: 560px) 100vw, 200px" />
+                    <div className="oc-body">
+                      <p className="eyebrow" style={{ margin: 0 }}>{fmtWeek(o.starts_at)}, godz. {time(o.starts_at)}</p>
+                      <h3>{c.artist} – {c.program}</h3>
+                      <span className="oc-meta">{c.tagline} · {o.venue.name}, {o.venue.city}</span>
+                      <span className="oc-meta">Bilety nienumerowane{o.show_prices && o.categories[0] ? ` · ${zl(o.categories[0].price_grosze)} w przedsprzedaży` : ""}</span>
+                      <span className={`tix-stock ${s.cls}`}>{s.label}</span>
+                      <span className="oc-cta">Szczegóły i bilety →</span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section id="o-artyscie" className={hasOthers ? "sec" : "sec sec-alt"}>
         <div className="wrap about">
           <div className="about-txt">
             <p className="eyebrow">O artyście</p>
@@ -150,7 +181,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section id="muzyka" className="sec">
+      <section id="muzyka" className={hasOthers ? "sec sec-alt" : "sec"}>
         <div className="wrap music">
           <div>
             <p className="eyebrow">Muzyka</p>

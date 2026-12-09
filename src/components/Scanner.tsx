@@ -81,7 +81,7 @@ export default function Scanner({ loggedAs, events }: { loggedAs: string | null;
       <select id="ev" value={ev} onChange={(e) => { setEv(e.target.value); setRes(null); }}>{events.map((e) => <option key={e.slug} value={e.slug}>{e.label}</option>)}</select>
       <div style={{ background: color, color: "#fff", borderRadius: 14, padding: "22px 18px", margin: "14px 0", textAlign: "center" }} aria-live="assertive">
         <div className="disp" style={{ fontSize: 34 }}>{label}</div>
-        {res?.section && <div style={{ fontSize: 18 }}>{res.section}, rząd {res.row_label}, miejsce {res.number}</div>}
+        {res?.section && <div style={{ fontSize: 18 }}>{res.section === "Wejściówka" ? "Bilet nienumerowany" : `${res.section}, rząd ${res.row_label}, miejsce ${res.number}`}</div>}
         {res?.result === "used" && res.used_at && <div>Wejście o {new Date(res.used_at).toLocaleTimeString("pl-PL", { timeZone: "Europe/Warsaw" })}</div>}
       </div>
       {cam ? <video ref={video} playsInline muted style={{ width: "100%", borderRadius: 14, background: "#000" }} /> : null}

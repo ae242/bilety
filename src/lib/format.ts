@@ -12,7 +12,13 @@ export function time(iso: string): string {
   return new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 }
 
-export function seatLabel(s: { section: string; row_label: string; number: number }): string {
+/** Sektor biletów nienumerowanych (wejściówek) – zob. migracja general_admission. */
+export const GA_SECTION = "Wejściówka";
+export const isGa = (section: string | null | undefined) => section === GA_SECTION;
+
+/** Opis miejsca. Bilet nienumerowany: dla klienta bez numeru (to nie numer miejsca), w panelu z numerem sztuki. */
+export function seatLabel(s: { section: string; row_label: string; number: number }, opts: { admin?: boolean } = {}): string {
+  if (isGa(s.section)) return opts.admin ? `Bilet nienumerowany (nr ${s.number})` : "Bilet nienumerowany – wolny wybór miejsca";
   return `${s.section}, rząd ${s.row_label}, miejsce ${s.number}`;
 }
 

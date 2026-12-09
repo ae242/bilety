@@ -78,9 +78,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         order={{ id: o.id, ref: o.ref, status: o.status, email: o.email, total: o.total_grosze, group: o.source === "group" }}
         items={o.items.map((i) => {
           const t = ticketBySeat.get(i.seat_id);
-          return { seat_id: i.seat_id, label: seatLabel(i.seat), category: i.category_name, price: i.price_grosze, ticket: t ? T[t.status] : null, used: t?.status === "used", usedNote: t?.used_at ? `wejście ${fmt(t.used_at)}${t.used_by ? ` · ${t.used_by}` : ""}` : null };
+          return { seat_id: i.seat_id, label: seatLabel(i.seat, { admin: true }), category: i.category_name, price: i.price_grosze, ticket: t ? T[t.status] : null, used: t?.status === "used", usedNote: t?.used_at ? `wejście ${fmt(t.used_at)}${t.used_by ? ` · ${t.used_by}` : ""}` : null };
         })}
-        voided={voided} isAdmin={me?.role === "admin"} emailReady={emailConfigured()}
+        voided={voided} isAdmin={me?.role === "admin"} ga={!!ev.venue.layout.generalAdmission} emailReady={emailConfigured()}
         map={{ eventId: ev.id, levels: ev.venue.layout.levels, seatRadius: ev.venue.layout.seatRadius, categories: ev.categories }}
       />
       {pays.length > 0 && <>

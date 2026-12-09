@@ -8,13 +8,13 @@ type Item = { seat_id: number; label: string; category: string; price: number; t
 type MapProps = Pick<Parameters<typeof AdminSeatMap>[0], "eventId" | "levels" | "seatRadius" | "categories">;
 type Props = {
   order: { id: string; ref: string; status: string; email: string; total: number; group: boolean };
-  items: Item[]; voided: number; isAdmin: boolean; emailReady: boolean; map: MapProps;
+  items: Item[]; voided: number; isAdmin: boolean; emailReady: boolean; map: MapProps; ga?: boolean;
 };
 
 const zl = (g: number) => (g / 100).toLocaleString("pl-PL", { minimumFractionDigits: g % 100 ? 2 : 0, maximumFractionDigits: 2 }) + " zł";
 
 /** Miejsca i bilety zamówienia z edycją: zamiana miejsca, anulowanie wybranych biletów. */
-export default function OrderItemsEditor({ order, items, voided, isAdmin, emailReady, map }: Props) {
+export default function OrderItemsEditor({ order, items, voided, isAdmin, emailReady, map, ga }: Props) {
   const router = useRouter();
   const paid = order.status === "paid";
   const [sel, setSel] = useState<Set<number>>(new Set());
@@ -81,7 +81,7 @@ export default function OrderItemsEditor({ order, items, voided, isAdmin, emailR
                 <td>{i.category}</td>
                 <td>{i.ticket ?? "—"}{i.usedNote && <span className="sub">{i.usedNote}</span>}</td>
                 <td className="r">{zl(i.price)}</td>
-                {paid && <td className="r">{!i.used && <button className="btn sm ghost" disabled={busy} onClick={() => { setMoving(i); setTarget(null); setMsg(null); }}>Zmień miejsce</button>}</td>}
+                {paid && <td className="r">{!i.used && !ga && <button className="btn sm ghost" disabled={busy} onClick={() => { setMoving(i); setTarget(null); setMsg(null); }}>Zmień miejsce</button>}</td>}
               </tr>
             ))}
             <tr>

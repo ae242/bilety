@@ -19,7 +19,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
       </div>
       <form className="filters" method="get">
         <input type="search" name="q" defaultValue={sp.q} placeholder="Nr zamówienia, e-mail, nazwisko, telefon" aria-label="Szukaj" />
-        <select name="event" defaultValue={sp.event ?? ""} aria-label="Koncert"><option value="">Wszystkie koncerty</option>{events.map((e) => <option key={e.slug} value={e.slug}>{e.venue.city}</option>)}</select>
+        <select name="event" defaultValue={sp.event ?? ""} aria-label="Koncert"><option value="">Wszystkie koncerty</option>{events.map((e) => <option key={e.slug} value={e.slug}>{e.title}</option>)}</select>
         <select name="status" defaultValue={sp.status ?? ""} aria-label="Status"><option value="">Każdy status</option>{Object.entries(ORDER_STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         <select name="source" defaultValue={sp.source ?? ""} aria-label="Źródło"><option value="">Online i grupy</option>{Object.entries(SOURCE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         <button className="btn sm">Filtruj</button>
@@ -34,7 +34,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
                 <td><Link href={`/admin/zamowienia/${o.id}`}>{o.ref}</Link>{o.source !== "online" && <span className="sub">{SOURCE[o.source]}</span>}</td>
                 <td>{fmt(o.created_at)}</td>
                 <td>{o.full_name}<span className="sub">{o.email}</span></td>
-                <td>{o.event.venue.city}</td>
+                <td>{events.find((e) => e.slug === o.event.slug)?.title ?? o.event.venue.city}</td>
                 <td className="r">{o.items[0]?.count ?? 0}</td>
                 <td><span className={`badge b-${o.status}`}>{ORDER_STATUS[o.status] ?? o.status}</span></td>
                 <td className="r">{zl(o.total_grosze)}</td>

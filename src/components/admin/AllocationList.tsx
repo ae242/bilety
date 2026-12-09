@@ -15,7 +15,7 @@ const INTRO: Record<Kind, string> = {
 export default async function AllocationList({ kind }: { kind: Kind }) {
   const [rows, events, me] = await Promise.all([listAllocations(kind), adminEvents(), currentAdmin()]);
   const isAdmin = me?.role === "admin";
-  const evs = events.map((e) => ({ id: e.id, label: `${e.venue.city} – ${new Date(e.starts_at).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw" })}` }));
+  const evs = events.map((e) => ({ id: e.id, label: `${e.title} – ${new Date(e.starts_at).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw" })}` }));
   return (
     <>
       <div className="adm-head"><div><h1>{KIND[kind].list}</h1><p style={{ maxWidth: 760 }}>{INTRO[kind]}</p></div><NewAllocation kind={kind} events={evs} /></div>
@@ -31,7 +31,7 @@ export default async function AllocationList({ kind }: { kind: Kind }) {
             {rows.map((a) => (
               <tr key={a.id}>
                 <td><Link href={`/admin/przydzial/${a.id}`}>{a.name}</Link>{(a.organization || a.contact_name) && <span className="sub">{[a.organization, a.contact_name].filter(Boolean).join(" · ")}</span>}</td>
-                <td>{a.event_city}</td>
+                <td>{events.find((e) => e.slug === a.event_slug)?.title ?? a.event_city}</td>
                 <td className="r">{a.seats}</td>
                 {kind === "partner" && <><td className="r">{a.ext_sold}</td><td className="r">{a.seats - a.ext_sold}</td><td className="r">{zl(a.reported_revenue_grosze)}</td></>}
                 {kind === "group" && <><td className="r">{zl(Math.round(a.value_grosze * (100 - Number(a.discount_pct)) / 100))}{Number(a.discount_pct) > 0 && <span className="sub">rabat {Number(a.discount_pct)}%</span>}</td><td>{a.status === "active" ? d(a.option_until) : "—"}</td><td>{a.paid ? "opłacona" : (a.payment_method ?? "—")}</td></>}

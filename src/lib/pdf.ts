@@ -5,7 +5,7 @@ import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import QRCode from "qrcode";
 import type { OrderView } from "./data";
-import { dateLong, time, zl } from "./format";
+import { dateLong, isGa, time, zl } from "./format";
 import { env } from "./env";
 
 const INK = rgb(0.08, 0.08, 0.09);
@@ -67,21 +67,24 @@ export async function ticketsPdf(order: OrderView): Promise<Uint8Array> {
     const addr = [ev.doors_at ? `Otwarcie drzwi ${time(ev.doors_at)}` : null, [v.street, v.postal_code, v.city].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
     page.drawText(addr, { x: M + 20, y: y - 94, size: 8.5, font: reg, color: rgb(0.8, 0.8, 0.82) });
 
-    const cells: [string, string][] = [["Sektor", item.seat.section], ["Rząd", item.seat.row_label], ["Miejsce", String(item.seat.number)]];
-    const cw = (W - qrW) / 3;
+    const ga = isGa(item.seat.section);
+    const cells: [string, string][] = ga
+      ? [["Bilet", "Nienumerowany"], ["Miejsce", "Wolny wybór"]]
+      : [["Sektor", item.seat.section], ["Rząd", item.seat.row_label], ["Miejsce", String(item.seat.number)]];
+    const cw = (W - qrW) / cells.length;
     cells.forEach(([k, val], c) => {
       const cx = M + c * cw;
       if (c) page.drawLine({ start: { x: cx, y: y - 104 }, end: { x: cx, y: y - 170 }, thickness: 1, color: LINE });
       page.drawText(k, { x: cx + 18, y: y - 122, size: 8.5, font: reg, color: MUTED });
       let size = 22;
       while (cond.widthOfTextAtSize(val, size) > cw - 30 && size > 11) size -= 1;
-      page.drawText(val, { x: cx + 18, y: y - 150, size, font: cond, color: c === 2 ? ACCENT : INK });
+      page.drawText(val, { x: cx + 18, y: y - 150, size, font: cond, color: c === cells.length - 1 ? ACCENT : INK });
     });
     page.drawLine({ start: { x: M, y: y - 170 }, end: { x: M + W - qrW, y: y - 170 }, thickness: 1, color: LINE });
     page.drawText("Kategoria i cena", { x: M + 18, y: y - 190, size: 8.5, font: reg, color: MUTED });
     page.drawText(`${item.category_name} · ${item.price_grosze === 0 ? "Zaproszenie" : zl(item.price_grosze)}`, { x: M + 18, y: y - 208, size: 12, font: bold, color: INK });
-    page.drawText("Kupujący", { x: M + 18 + cw * 1.6, y: y - 190, size: 8.5, font: reg, color: MUTED });
-    page.drawText(order.full_name.slice(0, 32), { x: M + 18 + cw * 1.6, y: y - 208, size: 11, font: bold, color: INK });
+    page.drawText("Kupujący", { x: M + 18 + ((W - qrW) / 3) * 1.6, y: y - 190, size: 8.5, font: reg, color: MUTED });
+    page.drawText(order.full_name.slice(0, 32), { x: M + 18 + ((W - qrW) / 3) * 1.6, y: y - 208, size: 11, font: bold, color: INK });
 
     // QR
     const qx = M + W - qrW;

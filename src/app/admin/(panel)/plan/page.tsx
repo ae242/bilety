@@ -39,7 +39,7 @@ export default async function PlanPage() {
       {data.map(({ e, plan, sellable, avg, concert, r }) => (
         <section key={e.id} className="card" style={{ marginBottom: 20 }}>
           <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
-            <div><h2 style={{ margin: 0 }}>{e.venue.city}</h2><div className="note">{dateLong(e.starts_at)}, {time(e.starts_at)} · {sellable} miejsc w sprzedaży · do koncertu {r.daysLeft} dni</div></div>
+            <div><h2 style={{ margin: 0 }}>{e.title}</h2><div className="note">{dateLong(e.starts_at)}, {time(e.starts_at)} · {sellable} miejsc w sprzedaży · do koncertu {r.daysLeft} dni</div></div>
           </div>
           {me?.role === "admin" && plan.rows.length > 0 && <div style={{ marginTop: 10 }}><PlanEditor eventId={e.id} concert={concert} today={today} salesStart={plan.salesStart} rows={plan.rows} sellable={sellable} avgPriceGrosze={Math.round(avg)} /></div>}
 
@@ -65,7 +65,7 @@ export default async function PlanPage() {
                 <div className="stat"><b>{num(r.forecast.t)}</b><span>prognoza na koncert przy obecnym tempie ({pct(r.forecast.t / r.target.t)} celu)</span></div>
               </div>
 
-              <PlanChart series={r.series} today={today} title={`Plan sprzedaży – ${e.venue.city}`} />
+              <PlanChart series={r.series} today={today} title={`Plan sprzedaży – ${e.title}`} />
 
               <h3 style={{ fontSize: 20, margin: "18px 0 8px" }}>Kamienie milowe</h3>
               <div className="tbl-wrap">
