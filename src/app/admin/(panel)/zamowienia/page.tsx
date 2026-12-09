@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { adminEvents, listOrders, ORDER_STATUS, SOURCE } from "@/lib/admin/data";
 import { zl } from "@/lib/format";
+import { currentAdmin } from "@/lib/admin/auth";
+import DeleteButton from "@/components/admin/DeleteButton";
 
 export const metadata = { title: "Zamówienia" };
 const fmt = (d: string) => new Date(d).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
 
 export default async function Orders({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
-  const [events, res] = await Promise.all([adminEvents(), listOrders({ event: sp.event, status: sp.status, source: sp.source, q: sp.q, page: Number(sp.page) || 1 })]);
+  const [me, events, res] = await Promise.all([currentAdmin(), adminEvents(), listOrders({ event: sp.event, status: sp.status, source: sp.source, q: sp.q, page: Number(sp.page) || 1 })]);
   const qs = (page: number) => "?" + new URLSearchParams({ ...Object.fromEntries(Object.entries(sp).filter(([, v]) => v) as [string, string][]), page: String(page) }).toString();
   return (
     <>
@@ -36,7 +38,10 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
                 <td className="r">{o.items[0]?.count ?? 0}</td>
                 <td><span className={`badge b-${o.status}`}>{ORDER_STATUS[o.status] ?? o.status}</span></td>
                 <td className="r">{zl(o.total_grosze)}</td>
-                <td className="r"><Link className="btn sm ghost" href={`/admin/zamowienia/${o.id}`} aria-label={`${o.status === "paid" ? "Edytuj" : "Otwórz"} zamówienie ${o.ref}`}>{o.status === "paid" ? "Edytuj" : "Otwórz"}</Link></td>
+                <td className="r"><div className="row-actions">
+                  <Link className="btn sm ghost" href={`/admin/zamowienia/${o.id}`} aria-label={`${o.status === "paid" ? "Edytuj" : "Otwórz"} zamówienie ${o.ref}`}>{o.status === "paid" ? "Edytuj" : "Otwórz"}</Link>
+                  {me?.role === "admin" && o.status === "expired" && <DeleteButton url={`/api/admin/orders/${o.id}`} method="DELETE" what={`zamówienie ${o.ref}`} warning="To porzucony koszyk – nie ma biletów ani płatności." />}
+                </div></td>
               </tr>
             ))}
             {!res.rows.length && <tr><td colSpan={8} className="empty">Brak zamówień.</td></tr>}

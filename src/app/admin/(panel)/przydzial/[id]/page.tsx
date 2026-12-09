@@ -5,6 +5,8 @@ import { emailConfigured } from "@/lib/email";
 import { zl } from "@/lib/format";
 import AdminSeatMap from "@/components/admin/AdminSeatMap";
 import AllocationEditor from "@/components/admin/AllocationEditor";
+import DeleteButton from "@/components/admin/DeleteButton";
+import { currentAdmin } from "@/lib/admin/auth";
 
 export const metadata = { title: "Przydział miejsc" };
 
@@ -12,7 +14,7 @@ export default async function AllocationPage({ params }: { params: Promise<{ id:
   const { id } = await params;
   const a = await getAllocation(id);
   if (!a) notFound();
-  const [events, seats] = await Promise.all([adminEvents(), allocationSeats(id)]);
+  const [events, seats, me] = await Promise.all([adminEvents(), allocationSeats(id), currentAdmin()]);
   const ev = events.find((e) => e.id === a.event_id)!;
   const byCat = new Map<string, { name: string; n: number; sold: number; value: number }>();
   for (const s of seats) {
@@ -30,7 +32,10 @@ export default async function AllocationPage({ params }: { params: Promise<{ id:
           <h1>{a.name}</h1>
           <p>{KIND[a.kind].one} · {ev.venue.city}, {new Date(ev.starts_at).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw" })} · <span className={`badge b-${a.status}`}>{ALLOC_STATUS[a.kind][a.status]}</span></p>
         </div>
-        {seats.length > 0 && <a className="btn sm ghost" href={`/api/admin/allocations/${a.id}/csv`}>Lista miejsc CSV</a>}
+        <div className="row-actions">
+          {seats.length > 0 && <a className="btn sm ghost" href={`/api/admin/allocations/${a.id}/csv`}>Lista miejsc CSV</a>}
+          {me?.role === "admin" && !a.order_id && !a.ext_sold && <DeleteButton url={`/api/admin/allocations/${a.id}/delete`} what={a.name} redirectTo={`/admin/${KIND[a.kind].path}`} warning={seats.length ? `${seats.length} miejsc wróci do sprzedaży online.` : undefined} />}
+        </div>
       </div>
 
       <div className="stats">

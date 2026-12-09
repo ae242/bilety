@@ -2,6 +2,8 @@ import Link from "next/link";
 import { adminEvents, ALLOC_STATUS, KIND, listAllocations, type Kind } from "@/lib/admin/data";
 import { zl } from "@/lib/format";
 import NewAllocation from "./NewAllocation";
+import DeleteButton from "./DeleteButton";
+import { currentAdmin } from "@/lib/admin/auth";
 
 const d = (s: string | null) => (s ? new Date(s).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—");
 const INTRO: Record<Kind, string> = {
@@ -11,7 +13,8 @@ const INTRO: Record<Kind, string> = {
 };
 
 export default async function AllocationList({ kind }: { kind: Kind }) {
-  const [rows, events] = await Promise.all([listAllocations(kind), adminEvents()]);
+  const [rows, events, me] = await Promise.all([listAllocations(kind), adminEvents(), currentAdmin()]);
+  const isAdmin = me?.role === "admin";
   const evs = events.map((e) => ({ id: e.id, label: `${e.venue.city} – ${new Date(e.starts_at).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw" })}` }));
   return (
     <>
@@ -33,7 +36,10 @@ export default async function AllocationList({ kind }: { kind: Kind }) {
                 {kind === "partner" && <><td className="r">{a.ext_sold}</td><td className="r">{a.seats - a.ext_sold}</td><td className="r">{zl(a.reported_revenue_grosze)}</td></>}
                 {kind === "group" && <><td className="r">{zl(Math.round(a.value_grosze * (100 - Number(a.discount_pct)) / 100))}{Number(a.discount_pct) > 0 && <span className="sub">rabat {Number(a.discount_pct)}%</span>}</td><td>{a.status === "active" ? d(a.option_until) : "—"}</td><td>{a.paid ? "opłacona" : (a.payment_method ?? "—")}</td></>}
                 <td><span className={`badge b-${a.status}`}>{ALLOC_STATUS[kind][a.status]}</span></td>
-                <td className="r"><Link className="btn sm ghost" href={`/admin/przydzial/${a.id}`} aria-label={`${a.status === "released" ? "Otwórz" : "Edytuj"}: ${a.name}`}>{a.status === "released" ? "Otwórz" : "Edytuj"}</Link></td>
+                <td className="r"><div className="row-actions">
+                  <Link className="btn sm ghost" href={`/admin/przydzial/${a.id}`} aria-label={`${a.status === "released" ? "Otwórz" : "Edytuj"}: ${a.name}`}>{a.status === "released" ? "Otwórz" : "Edytuj"}</Link>
+                  {isAdmin && !a.order_id && !a.ext_sold && <DeleteButton url={`/api/admin/allocations/${a.id}/delete`} what={a.name} warning={a.seats ? `${a.seats} miejsc wróci do sprzedaży online.` : undefined} />}
+                </div></td>
               </tr>
             ))}
             {!rows.length && <tr><td colSpan={9} className="empty">Brak pozycji. Utwórz pierwszą przyciskiem powyżej.</td></tr>}

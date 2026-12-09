@@ -284,6 +284,48 @@ describe("panel: edycja pozycji", () => {
   });
 });
 
+describe("panel: usuwanie", () => {
+  const n = async (sql: string, p: unknown[] = []) => (await db.query<{ n: number }>(sql, p)).rows[0].n;
+  const eventId = async (slug: string) => (await db.query<{ id: string }>(`select id from events where slug=$1`, [slug])).rows[0].id;
+  const newAlloc = async (kind: string) => (await db.query<{ id: string }>(`insert into allocations (event_id,kind,name,contact_name,contact_email) values ($1,$2,'do usunięcia','X','x@x.pl') returning id`, [await eventId(W), kind])).rows[0].id;
+
+  it("przydział bez sprzedaży: miejsca wracają, pozycja znika", async () => {
+    const a = await newAlloc("blocked");
+    const ids = await seatIds(W, 3);
+    await db.query(`select admin_allocate_seats($1,$2::bigint[])`, [a, ids]);
+    expect(await n(`select admin_delete_allocation($1) n`, [a])).toBe(3);
+    expect(await n(`select count(*)::int n from allocations where id=$1`, [a])).toBe(0);
+    expect(await n(`select count(*)::int n from event_seat_map($1) where seat_id = any($2::bigint[]) and state='available'`, [W, ids])).toBe(3);
+  });
+
+  it("nie usuwa puli ze sprzedażą bileterii ani grupy z wystawionymi biletami", async () => {
+    const p = await newAlloc("partner");
+    const ids = await seatIds(W, 2);
+    await db.query(`select admin_allocate_seats($1,$2::bigint[])`, [p, ids]);
+    await db.query(`select admin_mark_ext_sold($1,$2::bigint[],true)`, [p, [ids[0]]]);
+    expect(await err(db.query(`select admin_delete_allocation($1)`, [p]))).toContain("ALLOCATION_HAS_SALES");
+    const g = await newAlloc("group");
+    await db.query(`select admin_allocate_seats($1,$2::bigint[])`, [g, await seatIds(W, 1)]);
+    const o = (await db.query<{ id: string }>(`select admin_confirm_group($1) id`, [g])).rows[0].id;
+    expect(await err(db.query(`select admin_delete_allocation($1)`, [g]))).toContain("ALLOCATION_HAS_ORDER");
+    await db.query(`select admin_cancel_order($1,'cancelled')`, [o]);
+    expect(await err(db.query(`select admin_delete_allocation($1)`, [g]))).toContain("ALLOCATION_HAS_ORDER");
+  });
+
+  it("usuwa tylko wygasłe zamówienie bez biletów", async () => {
+    const ids = await seatIds(W, 1);
+    const o = (await db.query<{ id: string }>(`select * from create_order($1,'d@d.pl','D D')`, [await hold(W, ids)])).rows[0].id;
+    expect(await err(db.query(`select admin_delete_order($1)`, [o]))).toContain("ORDER_NOT_DELETABLE");
+    await db.query(`update orders set expires_at = now() - interval '1 minute' where id=$1`, [o]);
+    await db.query(`select admin_delete_order($1)`, [o]);
+    expect(await n(`select count(*)::int n from orders where id=$1`, [o])).toBe(0);
+    expect(await n(`select count(*)::int n from event_seat_map($1) where seat_id=$2 and state='available'`, [W, ids[0]])).toBe(1);
+    const paid = (await db.query<{ id: string }>(`select * from create_order($1,'p@p.pl','P P')`, [await hold(W, await seatIds(W, 1))])).rows[0].id;
+    await db.query(`select mark_order_paid($1)`, [paid]);
+    expect(await err(db.query(`select admin_delete_order($1)`, [paid]))).toContain("ORDER_NOT_DELETABLE");
+  });
+});
+
 describe("kolejność wdrożenia produkcyjnego (seed przed migracją panelu)", () => {
   it("migracja panelu przenosi istniejące blokady do przydziału", async () => {
     const p = new PGlite();

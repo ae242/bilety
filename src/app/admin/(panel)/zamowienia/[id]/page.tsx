@@ -4,6 +4,7 @@ import { currentAdmin } from "@/lib/admin/auth";
 import { adminEvents, getOrder, ORDER_STATUS, orderHistory, paymentEvents, SOURCE } from "@/lib/admin/data";
 import { emailConfigured } from "@/lib/email";
 import OrderItemsEditor from "@/components/admin/OrderItemsEditor";
+import DeleteButton from "@/components/admin/DeleteButton";
 import { seatLabel, zl } from "@/lib/format";
 import { env } from "@/lib/env";
 import OrderActions from "@/components/admin/OrderActions";
@@ -47,6 +48,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <h1>Zamówienie {o.ref}</h1>
           <p>{o.event.venue.city} · {o.event.title} · <span className={`badge b-${o.status}`}>{ORDER_STATUS[o.status]}</span> · {SOURCE[o.source]}</p>
         </div>
+        {me?.role === "admin" && o.status === "expired" && o.tickets.length === 0 && <DeleteButton url={`/api/admin/orders/${o.id}`} method="DELETE" what={`zamówienie ${o.ref}`} redirectTo="/admin/zamowienia" warning="To porzucony koszyk – nie ma biletów ani płatności." />}
       </div>
       <div className="grid2">
         <section className="card">
