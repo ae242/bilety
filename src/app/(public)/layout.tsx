@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 import AbTracker from "@/components/AbTracker";
@@ -39,6 +40,10 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           </div>
           <div>
             <b>Organizator</b>
+            <span className="org-logo" role="img" aria-label="Fandango – logo organizatora">
+              <Image className="on-light" src="/img/fandango-logo-czarne.png" alt="" width={400} height={400} sizes="96px" />
+              <Image className="on-dark" src="/img/fandango-logo-kolor.png" alt="" width={400} height={400} sizes="96px" />
+            </span>
             <p>{org.name}<br />{org.details}{process.env.SUPPORT_EMAIL ? <><br /><a href={`mailto:${process.env.SUPPORT_EMAIL}`}>{process.env.SUPPORT_EMAIL}</a></> : null}</p>
           </div>
           <div>

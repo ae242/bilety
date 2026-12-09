@@ -502,3 +502,10 @@ body:has(.mbar) .consent{bottom:96px}
 .ga-qty.sm button{width:36px;height:36px;font-size:18px}
 .ga-qty.sm output{min-width:2ch;font-size:18px;text-align:center}
 .cart .tt{display:block;margin-top:4px;font-size:13px;min-height:32px;padding:2px 6px;border-radius:8px}
+/* logo organizatora w stopce: czarne na jasnym motywie, kolorowe na ciemnym i pantone */
+.org-logo{display:block;width:96px;height:96px;margin:12px 0 4px}
+.org-logo img{width:96px;height:96px;object-fit:contain}
+.org-logo .on-dark{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .org-logo .on-light{display:none}:root:not([data-theme=light]) .org-logo .on-dark{display:block}}
+:root[data-theme=dark] .org-logo .on-light,:root[data-theme=pantone] .org-logo .on-light{display:none}
+:root[data-theme=dark] .org-logo .on-dark,:root[data-theme=pantone] .org-logo .on-dark{display:block}
