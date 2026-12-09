@@ -65,6 +65,7 @@ export async function ticketsPdf(order: OrderView): Promise<Uint8Array> {
     ["DejaVuSans.ttf", "DejaVuSans-Bold.ttf", "DejaVuSansCondensed-Bold.ttf"].map(async (f) => pdf.embedFont(await readFile(join(fontDir, f)), { subset: true })),
   );
   const org = env.organizer();
+  const logo = await pdf.embedPng(await readFile(join(process.cwd(), "src/assets/fandango-logo.png")));
   const ev = order.event;
   const v = ev.venue;
   const valid = order.tickets.filter((t) => t.status !== "void");
@@ -75,10 +76,12 @@ export async function ticketsPdf(order: OrderView): Promise<Uint8Array> {
     const M = 42, W = 595.28 - 2 * M;
     let y = 841.89 - M;
 
-    page.drawText(org.name, { x: M, y: y - 10, size: 9, font: bold, color: INK });
+    // logo organizatora (Fandango) w lewym górnym rogu
+    const logoS = 52;
+    page.drawImage(logo, { x: M, y: y - logoS, width: logoS, height: logoS });
     const tag = `Bilet elektroniczny ${i + 1}/${valid.length}`;
-    page.drawText(tag, { x: M + W - reg.widthOfTextAtSize(tag, 9), y: y - 10, size: 9, font: reg, color: MUTED });
-    y -= 30;
+    page.drawText(tag, { x: M + W - reg.widthOfTextAtSize(tag, 9), y: y - 30, size: 9, font: reg, color: MUTED });
+    y -= logoS + 14;
 
     // karta biletu
     const cardH = 262, qrW = 175, bandH = 116;
@@ -106,7 +109,7 @@ export async function ticketsPdf(order: OrderView): Promise<Uint8Array> {
 
     const ga = isGa(item.seat.section);
     const cells: [string, string][] = ga
-      ? [["Bilet", "Nienumerowany"], ["Miejsce", "Wolny wybór"]]
+      ? [["Bilet", item.price_grosze === 0 ? "Zaproszenie" : "Normalny"], ["Miejsce", "Nienumerowane"]]
       : [["Sektor", item.seat.section], ["Rząd", item.seat.row_label], ["Miejsce", String(item.seat.number)]];
     const cw = leftW / cells.length, rowB = y - bandH - 66;
     cells.forEach(([k, val], c) => {
@@ -154,7 +157,7 @@ export async function ticketsPdf(order: OrderView): Promise<Uint8Array> {
 
     const colW = (W - 30) / 2;
     const blocks: [string, string][] = [
-      ["Przed wejściem", "Drzwi otwieramy przed koncertem; po rozpoczęciu wejście na salę tylko w przerwie. Kod QR wpuszcza jedną osobę i działa raz – nie publikuj zdjęcia biletu. Bilet możesz pokazać na telefonie albo wydrukowany."],
+      ["Przed wejściem", "Drzwi otwieramy 30 minut przed koncertem. Kod QR wpuszcza jedną osobę i działa raz – nie publikuj zdjęcia biletu. Bilet możesz pokazać na telefonie albo wydrukowany."],
       ["Zwroty i regulamin", `Zasady zwrotów i wymiany opisuje regulamin sprzedaży: ${env.siteUrl()}/regulamin. Pytania o zamówienie: ${org.supportEmail}.`],
       ["Organizator", `${org.name}\n${org.details}`],
       ["Miejsce", `${v.name}, ${v.hall}\n${[v.street, v.postal_code, v.city].filter(Boolean).join(", ")}`],
