@@ -2,11 +2,13 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "./api";
+import { DEFAULT_ENTRY_NOTE } from "@/lib/format";
 
-type Cat = { code: string; name: string; price_grosze: number; next_price_grosze?: number | null };
+type Cat = { code: string; name: string; price_grosze: number; next_price_grosze?: number | null; reduced_price_grosze?: number | null };
 type Props = {
   eventId: string; city: string; salesOpen: boolean; showPrices: boolean; categories: Cat[];
   startsAt: string; salesFrom: string | null; salesEnd: string | null; priceChangeAt: string | null;
+  reducedEnabled: boolean; reducedInfo: string | null; entryNote: string | null;
 };
 const toZl = (g: number) => (g / 100).toFixed(2).replace(".", ",").replace(",00", "");
 const TZ = "Europe/Warsaw";
@@ -41,6 +43,10 @@ export default function EventSettings(p: Props) {
   const [change, setChange] = useState(toLocal(p.priceChangeAt));
   const [vals, setVals] = useState<Record<string, string>>(Object.fromEntries(p.categories.map((c) => [c.code, toZl(c.price_grosze)])));
   const [next, setNext] = useState<Record<string, string>>(Object.fromEntries(p.categories.map((c) => [c.code, c.next_price_grosze != null ? toZl(c.next_price_grosze) : ""])));
+  const [redOn, setRedOn] = useState(p.reducedEnabled);
+  const [redVals, setRedVals] = useState<Record<string, string>>(Object.fromEntries(p.categories.map((c) => [c.code, c.reduced_price_grosze != null ? toZl(c.reduced_price_grosze) : ""])));
+  const [redInfo, setRedInfo] = useState(p.reducedInfo ?? "");
+  const [entry, setEntry] = useState(p.entryNote ?? "");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ t: string; ok?: boolean } | null>(null);
   const num = (s: string) => Number(String(s ?? "").replace(/\s/g, "").replace(",", "."));
@@ -55,6 +61,15 @@ export default function EventSettings(p: Props) {
       if (raw === "") nextParsed[c.code] = null;
       else { const n = num(raw); if (!Number.isFinite(n) || n < 0) { setMsg({ t: `Sprawdź nową cenę: ${c.name}.` }); return; } nextParsed[c.code] = Math.round(n * 100); }
     }
+    const redParsed: Record<string, number | null> = {};
+    for (const c of p.categories) {
+      const raw = (redVals[c.code] ?? "").trim();
+      if (raw === "") { redParsed[c.code] = null; continue; }
+      const n = num(raw);
+      if (!Number.isFinite(n) || n < 0) { setMsg({ t: `Sprawdź cenę ulgową: ${c.name}.` }); return; }
+      redParsed[c.code] = Math.round(n * 100);
+    }
+    if (redOn && !Object.values(redParsed).some((v) => v != null)) { setMsg({ t: "Wpisz cenę ulgową co najmniej w jednej kategorii albo wyłącz bilety ulgowe." }); return; }
     const hasNext = Object.values(nextParsed).some((v) => v != null);
     if (change && !hasNext) { setMsg({ t: "Wpisz nowe ceny albo usuń datę zmiany ceny." }); return; }
     if (!change && hasNext) { setMsg({ t: "Podaj, od kiedy obowiązują nowe ceny." }); return; }
@@ -64,6 +79,8 @@ export default function EventSettings(p: Props) {
     const r = await api(`/api/admin/events/${p.eventId}/settings`, "POST", {
       sales_open: sales, show_prices: prices, prices: parsed,
       sales_from: fromLocal(from), sales_end: fromLocal(end), price_change_at: fromLocal(change), next_prices: nextParsed,
+      reduced_enabled: redOn, reduced_prices: redParsed, reduced_info: redInfo.trim() || null,
+      entry_note: entry.trim() && entry.trim() !== DEFAULT_ENTRY_NOTE ? entry.trim() : null,
     });
     setBusy(false);
     setMsg(r.ok ? { t: "Zapisano. Strona sprzedaży odświeży się w ciągu minuty.", ok: true } : { t: r.message });
@@ -98,15 +115,24 @@ export default function EventSettings(p: Props) {
       <p className="note" style={{ margin: 0 }}><b>{status}</b></p>
 
       <table className="tbl" style={{ fontSize: 13.5 }}>
-        <thead><tr><th>Kategoria</th><th className="r">Cena teraz (zł)</th><th className="r">Nowa cena (zł)</th></tr></thead>
+        <thead><tr><th>Kategoria</th><th className="r">Cena teraz (zł)</th><th className="r">Nowa cena (zł)</th>{redOn && <th className="r">Ulgowy (zł)</th>}</tr></thead>
         <tbody>{p.categories.map((c) => (
           <tr key={c.code}>
             <td>{c.name}</td>
             <td className="r"><input aria-label={`Cena: ${c.name}`} inputMode="decimal" value={vals[c.code]} onChange={(e) => setVals((v) => ({ ...v, [c.code]: e.target.value }))} style={{ width: 100, textAlign: "right", minHeight: 36 }} /></td>
             <td className="r"><input aria-label={`Nowa cena: ${c.name}`} inputMode="decimal" placeholder="—" value={next[c.code]} onChange={(e) => setNext((v) => ({ ...v, [c.code]: e.target.value }))} style={{ width: 100, textAlign: "right", minHeight: 36 }} /></td>
+            {redOn && <td className="r"><input aria-label={`Cena ulgowa: ${c.name}`} inputMode="decimal" placeholder="brak" value={redVals[c.code]} onChange={(e) => setRedVals((v) => ({ ...v, [c.code]: e.target.value }))} style={{ width: 100, textAlign: "right", minHeight: 36 }} /></td>}
           </tr>
         ))}</tbody>
       </table>
+      <fieldset className="ev-dates one">
+        <legend>Bilety ulgowe</legend>
+        <label className="check" style={{ margin: 0, flexDirection: "row", fontWeight: 600 }}><input type="checkbox" checked={redOn} onChange={(e) => setRedOn(e.target.checked)} />Sprzedawaj bilety ulgowe online</label>
+        {redOn && <label>Kto ma prawo do ulgi
+          <input type="text" maxLength={200} value={redInfo} placeholder="np. uczniowie, studenci do 26 lat, seniorzy 65+" onChange={(e) => setRedInfo(e.target.value)} />
+          <span className="note">Klient widzi to przy wyborze biletu, a na bilecie ulgowym jest prośba o okazanie dokumentu. Ceny ulgowe wpisz w kolumnie „Ulgowy” – kategoria bez ceny nie ma ulgi.</span>
+        </label>}
+      </fieldset>
       <fieldset className="ev-dates">
         <legend>Zmiana ceny <span className="note">(np. koniec przedsprzedaży)</span></legend>
         <label>Nowa cena obowiązuje od
@@ -114,6 +140,14 @@ export default function EventSettings(p: Props) {
           <span className="note">Od tej chwili „Nowa cena” zastąpi „Cenę teraz”. Puste pole daty i nowych cen = bez zmiany.</span>
         </label>
         {change && <button type="button" className="btn sm ghost" onClick={() => { setChange(""); setNext(Object.fromEntries(p.categories.map((c) => [c.code, ""]))); }}>Usuń zaplanowaną zmianę</button>}
+      </fieldset>
+      <fieldset className="ev-dates one">
+        <legend>Przed wejściem <span className="note">(tekst na bilecie PDF)</span></legend>
+        <label>Tekst na bilecie
+          <textarea rows={3} maxLength={600} value={entry || DEFAULT_ENTRY_NOTE} onChange={(e) => setEntry(e.target.value)} />
+          <span className="note">Np. inna godzina otwarcia drzwi, szatnia, zakaz wnoszenia napojów. {entry && entry !== DEFAULT_ENTRY_NOTE ? "Ustawiony własny tekst." : "Teraz: tekst domyślny."}</span>
+        </label>
+        {entry && entry !== DEFAULT_ENTRY_NOTE && <button type="button" className="btn sm ghost" onClick={() => setEntry("")}>Przywróć tekst domyślny</button>}
       </fieldset>
       <p className="note" style={{ margin: 0 }}>Ceny obowiązują dla nowych zamówień. Opłacone bilety i rezerwacje grupowe zachowują swoje ceny. Ceny w grupach wstępnych liczą się przy potwierdzeniu. Klienci widzą na stronie datę zmiany ceny i nową cenę.</p>
       {msg && <div className={`msg${msg.ok ? " ok" : ""}`} role="status" style={{ margin: 0 }}>{msg.t}</div>}

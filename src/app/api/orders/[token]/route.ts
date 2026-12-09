@@ -15,7 +15,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ token: str
   return NextResponse.json({
     status: order.status,
     total: order.total_grosze,
-    items: order.items.map((i) => ({ ...i.seat, category: i.category_name, price: i.price_grosze })),
+    items: order.items.map((i) => ({ ...i.seat, category: i.ticket_type === "reduced" ? `${i.category_name} · bilet ulgowy` : i.category_name, price: i.price_grosze })),
     tickets: order.tickets.filter((t) => t.status !== "void").length,
   }, { headers: { "Cache-Control": "no-store" } });
 }

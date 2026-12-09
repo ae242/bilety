@@ -90,7 +90,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       <div className="wrap" id="wybor-miejsc">
         <h2 className="pick-h">{e.sales_open ? "Wybierz miejsca na planie sali" : "Plan sali"}</h2>
         {!e.sales_open && <p className="soon-note" style={{ marginTop: 0 }}>{soonTitle ?? "Sprzedaż biletów ruszy wkrótce"} – wtedy wybierzesz tu miejsca.{e.show_prices ? "" : " Ceny ogłosimy razem ze startem sprzedaży."}</p>}
-        <SeatPicker slug={e.slug} title={e.title} maxPerOrder={e.max_per_order} levels={e.venue.layout.levels} seatRadius={e.venue.layout.seatRadius} categories={e.categories} salesOpen={e.sales_open} showPrices={e.show_prices} soonTitle={soonTitle} />
+        <SeatPicker slug={e.slug} title={e.title} maxPerOrder={e.max_per_order} levels={e.venue.layout.levels} seatRadius={e.venue.layout.seatRadius} categories={e.categories} salesOpen={e.sales_open} showPrices={e.show_prices} soonTitle={soonTitle} reducedEnabled={e.reduced_enabled} reducedInfo={e.reduced_info} />
         {pc && <p className="note" style={{ marginTop: 12 }}>Ceny obowiązują do {whenPl(pc.at)}. Od tego momentu: {pc.cats.map((c) => `${c.name} – ${zl(c.to)}`).join(", ")}.</p>}
       </div>
 

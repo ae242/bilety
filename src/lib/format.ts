@@ -32,3 +32,6 @@ export const ERRORS: Record<string, string> = {
   PAYMENT_ERROR: "Nie udało się uruchomić płatności. Spróbuj ponownie za chwilę.",
   INVALID_INPUT: "Sprawdź dane w formularzu.",
 };
+
+/** Domyślny tekst „Przed wejściem” na bilecie PDF (w panelu można go zmienić dla koncertu). */
+export const DEFAULT_ENTRY_NOTE = "Drzwi otwieramy 30 minut przed koncertem. Kod QR wpuszcza jedną osobę i działa raz – nie publikuj zdjęcia biletu. Bilet możesz pokazać na telefonie albo wydrukowany.";

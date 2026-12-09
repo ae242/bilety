@@ -12,6 +12,8 @@ const Body = z.object({
   marketing: z.boolean().optional(),
   abVariant: z.enum(["light", "pantone", "dark"]).nullish(),
   theme: z.enum(["light", "pantone", "dark"]).nullish(),
+  /** miejsca z rezerwacji kupowane jako bilety ulgowe (cenę i prawo do ulgi sprawdza baza) */
+  reducedSeatIds: z.array(z.number().int().positive()).max(20).optional(),
 });
 
 export async function POST(req: Request) {
@@ -21,19 +23,20 @@ export async function POST(req: Request) {
 
   const { data: order, error } = await db().rpc("create_order", {
     p_hold_id: b.holdId, p_email: b.email, p_full_name: b.fullName, p_phone: b.phone ?? null, p_marketing: !!b.marketing,
+    p_reduced_seat_ids: b.reducedSeatIds ?? [],
   });
   if (error) return NextResponse.json({ error: dbErrorCode(error) }, { status: 409 });
   const o = order as { id: string; public_token: string; email: string; total_grosze: number; expires_at: string; event_id: string };
   if (b.abVariant || b.theme) await db().from("orders").update({ ab_variant: b.abVariant ?? null, theme: b.theme ?? null }).eq("id", o.id);
 
   const [{ data: items }, { data: ev }] = await Promise.all([
-    db().from("order_items").select("category_name,price_grosze").eq("order_id", o.id),
+    db().from("order_items").select("category_name,price_grosze,ticket_type").eq("order_id", o.id),
     db().from("events").select("title").eq("id", o.event_id).single(),
   ]);
   const lines = new Map<string, { name: string; priceGrosze: number; quantity: number }>();
   for (const it of items ?? []) {
-    const k = `${it.category_name}|${it.price_grosze}`;
-    const l = lines.get(k) ?? { name: `${ev?.title} – ${it.category_name}`, priceGrosze: it.price_grosze, quantity: 0 };
+    const k = `${it.category_name}|${it.price_grosze}|${it.ticket_type}`;
+    const l = lines.get(k) ?? { name: `${ev?.title} – ${it.category_name}${it.ticket_type === "reduced" ? " (ulgowy)" : ""}`, priceGrosze: it.price_grosze, quantity: 0 };
     l.quantity++; lines.set(k, l);
   }
 

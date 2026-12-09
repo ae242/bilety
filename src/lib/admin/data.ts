@@ -9,13 +9,13 @@ export type Stats = {
   sales_by_day: { day: string; tickets: number; revenue: number }[];
 };
 
-export type AdminEvent = { id: string; slug: string; title: string; starts_at: string; sales_open: boolean; show_prices: boolean; sales_from: string | null; sales_end: string | null; price_change_at: string | null; venue: { name: string; hall: string; city: string; layout: { levels: { id: string; name: string; stage: [number, number, number, number]; stageLabel?: string }[]; seatRadius: number; generalAdmission?: boolean } }; categories: { code: string; name: string; price_grosze: number; next_price_grosze: number | null; color: string; sort: number }[] };
+export type AdminEvent = { id: string; slug: string; title: string; starts_at: string; sales_open: boolean; show_prices: boolean; sales_from: string | null; sales_end: string | null; price_change_at: string | null; reduced_enabled: boolean; reduced_info: string | null; entry_note: string | null; venue: { name: string; hall: string; city: string; layout: { levels: { id: string; name: string; stage: [number, number, number, number]; stageLabel?: string }[]; seatRadius: number; generalAdmission?: boolean } }; categories: { code: string; name: string; price_grosze: number; next_price_grosze: number | null; reduced_price_grosze: number | null; color: string; sort: number }[] };
 
 export async function adminEvents(): Promise<AdminEvent[]> {
   await db().rpc("apply_price_changes");
   const { data, error } = await db()
     .from("events")
-    .select("id,slug,title,starts_at,sales_open,show_prices,sales_from,sales_end,price_change_at,venue:venues(name,hall,city,layout),categories:price_categories(code,name,price_grosze,next_price_grosze,color,sort)")
+    .select("id,slug,title,starts_at,sales_open,show_prices,sales_from,sales_end,price_change_at,reduced_enabled,reduced_info,entry_note,venue:venues(name,hall,city,layout),categories:price_categories(code,name,price_grosze,next_price_grosze,reduced_price_grosze,color,sort)")
     .order("starts_at");
   if (error) throw error;
   return (data as unknown as AdminEvent[]).map((e) => ({ ...e, categories: [...e.categories].sort((a, b) => a.sort - b.sort) }));

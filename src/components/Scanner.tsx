@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import jsQR from "jsqr";
 
-type Res = { result: string; section: string | null; row_label: string | null; number: number | null; used_at: string | null };
+type Res = { result: string; section: string | null; row_label: string | null; number: number | null; used_at: string | null; reduced?: boolean };
 const LABEL: Record<string, [string, string]> = {
   ok: ["WEJŚCIE OK", "#1f8a57"], used: ["BILET JUŻ UŻYTY", "#c8372d"], invalid: ["NIEPRAWIDŁOWY KOD", "#c8372d"],
   wrong_event: ["INNY KONCERT", "#b7791f"], void: ["BILET UNIEWAŻNIONY", "#c8372d"],
@@ -82,6 +82,7 @@ export default function Scanner({ loggedAs, events }: { loggedAs: string | null;
       <div style={{ background: color, color: "#fff", borderRadius: 14, padding: "22px 18px", margin: "14px 0", textAlign: "center" }} aria-live="assertive">
         <div className="disp" style={{ fontSize: 34 }}>{label}</div>
         {res?.section && <div style={{ fontSize: 18 }}>{res.section === "Wejściówka" ? "Bilet nienumerowany" : `${res.section}, rząd ${res.row_label}, miejsce ${res.number}`}</div>}
+        {res?.reduced && <div style={{ fontSize: 22, fontWeight: 800, background: "#f0b429", color: "#111", padding: "6px 14px", borderRadius: 8, margin: "8px 0" }}>BILET ULGOWY – sprawdź legitymację</div>}
         {res?.result === "used" && res.used_at && <div>Wejście o {new Date(res.used_at).toLocaleTimeString("pl-PL", { timeZone: "Europe/Warsaw" })}</div>}
       </div>
       {cam ? <video ref={video} playsInline muted style={{ width: "100%", borderRadius: 14, background: "#000" }} /> : null}

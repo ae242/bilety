@@ -5,7 +5,7 @@ import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import QRCode from "qrcode";
 import type { OrderView } from "./data";
-import { dateLong, isGa, time, zl } from "./format";
+import { DEFAULT_ENTRY_NOTE, dateLong, isGa, time, zl } from "./format";
 import { env } from "./env";
 
 const INK = rgb(0.08, 0.08, 0.09);
@@ -108,8 +108,9 @@ export async function ticketsPdf(order: OrderView): Promise<Uint8Array> {
     page.drawText(a1.text, { x: M + pad, y: y - (subtitle ? 106 : 98), size: a1.size, font: reg, color: rgb(0.8, 0.8, 0.82) });
 
     const ga = isGa(item.seat.section);
+    const reduced = item.ticket_type === "reduced";
     const cells: [string, string][] = ga
-      ? [["Bilet", item.price_grosze === 0 ? "Zaproszenie" : "Normalny"], ["Miejsce", "Nienumerowane"]]
+      ? [["Bilet", item.price_grosze === 0 ? "Zaproszenie" : reduced ? "Ulgowy" : "Normalny"], ["Miejsce", "Nienumerowane"]]
       : [["Sektor", item.seat.section], ["Rząd", item.seat.row_label], ["Miejsce", String(item.seat.number)]];
     const cw = leftW / cells.length, rowB = y - bandH - 66;
     cells.forEach(([k, val], c) => {
@@ -133,7 +134,7 @@ export async function ticketsPdf(order: OrderView): Promise<Uint8Array> {
     page.drawLine({ start: { x: buyX, y: rowB }, end: { x: buyX, y: y - cardH }, thickness: 1, color: LINE });
     page.drawText("Kategoria i cena", { x: M + 18, y: rowB - 18, size: 8.5, font: reg, color: MUTED });
     const price = item.price_grosze === 0 ? "Zaproszenie" : zl(item.price_grosze);
-    const yc = lines(page, [item.category_name], M + 18, rowB - 34, catW - 30, bold, 10.5, 2);
+    const yc = lines(page, [reduced && !ga ? `${item.category_name} · bilet ulgowy` : item.category_name], M + 18, rowB - 34, catW - 30, bold, 10.5, 2);
     page.drawText(price, { x: M + 18, y: yc - 4, size: 13, font: cond, color: ACCENT });
     page.drawText("Kupujący", { x: buyX + 16, y: rowB - 18, size: 8.5, font: reg, color: MUTED });
     lines(page, [order.full_name], buyX + 16, rowB - 34, leftW - catW - 28, bold, 10.5, 3);
@@ -157,7 +158,8 @@ export async function ticketsPdf(order: OrderView): Promise<Uint8Array> {
 
     const colW = (W - 30) / 2;
     const blocks: [string, string][] = [
-      ["Przed wejściem", "Drzwi otwieramy 30 minut przed koncertem. Kod QR wpuszcza jedną osobę i działa raz – nie publikuj zdjęcia biletu. Bilet możesz pokazać na telefonie albo wydrukowany."],
+      ["Przed wejściem", [ev.entry_note?.trim() || DEFAULT_ENTRY_NOTE,
+        reduced ? `Bilet ulgowy – przy wejściu okaż dokument uprawniający do ulgi${ev.reduced_info ? ` (${ev.reduced_info.trim()})` : ""}.` : ""].filter(Boolean).join("\n")],
       ["Zwroty i regulamin", `Zasady zwrotów i wymiany opisuje regulamin sprzedaży: ${env.siteUrl()}/regulamin. Pytania o zamówienie: ${org.supportEmail}.`],
       ["Organizator", `${org.name}\n${org.details}`],
       ["Miejsce", `${v.name}, ${v.hall}\n${[v.street, v.postal_code, v.city].filter(Boolean).join(", ")}`],

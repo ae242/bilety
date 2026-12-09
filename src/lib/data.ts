@@ -5,7 +5,7 @@ export type Venue = {
   id: string; slug: string; name: string; hall: string; street: string | null; postal_code: string | null; city: string;
   layout: { levels: { id: string; name: string; stage: [number, number, number, number]; stageLabel?: string }[]; seatRadius: number };
 };
-export type Category = { code: string; name: string; description: string | null; price_grosze: number; color: string; next_price_grosze?: number | null };
+export type Category = { code: string; name: string; description: string | null; price_grosze: number; color: string; next_price_grosze?: number | null; reduced_price_grosze?: number | null };
 export type EventFull = {
   id: string; slug: string; title: string; description: string | null; starts_at: string; doors_at: string | null;
   sales_open: boolean; sales_start?: string | null; max_per_order: number; hold_minutes: number; venue: Venue; categories: Category[];
@@ -21,6 +21,9 @@ export type EventFull = {
   price_change_at: string | null;
   /** Przełącznik „Sprzedaż otwarta” z panelu – bez uwzględnienia dat. */
   sales_switch: boolean;
+  /** Bilety ulgowe w sprzedaży online (ceny ulgowe w kategoriach) i kto ma do nich prawo. */
+  reduced_enabled: boolean;
+  reduced_info: string | null;
 };
 export type EventVenueLayout = Venue["layout"] & { generalAdmission?: boolean };
 export const isGaEvent = (e: EventFull) => !!(e.venue.layout as EventVenueLayout).generalAdmission;
@@ -44,7 +47,7 @@ export function priceChange(e: EventFull): { at: string; cats: { name: string; f
   return cats.length ? { at: e.price_change_at, cats } : null;
 }
 
-const SELECT = "id,slug,title,description,starts_at,doors_at,sales_open,show_prices,sales_start,sales_end,sales_from,price_change_at,series,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,next_price_grosze,color,sort)";
+const SELECT = "id,slug,title,description,starts_at,doors_at,sales_open,show_prices,sales_start,sales_end,sales_from,price_change_at,reduced_enabled,reduced_info,series,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,next_price_grosze,reduced_price_grosze,color,sort)";
 
 /** Wprowadza ceny, których termin zmiany minął (cena w bazie pozostaje jedynym źródłem). */
 async function applyPriceChanges() {
@@ -92,15 +95,16 @@ function sortCats(e: EventFull): EventFull {
     sales_switch: sw,
     sales_open: sw && !notYet,
     show_prices: !hidden,
-    categories: hidden ? cats.map((c) => ({ ...c, price_grosze: 0, next_price_grosze: null })) : cats,
+    categories: hidden ? cats.map((c) => ({ ...c, price_grosze: 0, next_price_grosze: null, reduced_price_grosze: null })) : cats,
+    reduced_enabled: !hidden && e.reduced_enabled === true && cats.some((c) => c.reduced_price_grosze != null),
   };
 }
 
 export type OrderView = {
   id: string; public_token: string; status: string; source?: string; email: string; full_name: string; total_grosze: number;
   provider: string | null; provider_payment_id: string | null; created_at: string; paid_at: string | null; emailed_at: string | null;
-  event: { slug: string; title: string; starts_at: string; doors_at: string | null; venue: Pick<Venue, "name" | "hall" | "street" | "postal_code" | "city"> };
-  items: { seat_id: number; category_name: string; price_grosze: number; seat: { section: string; row_label: string; number: number } }[];
+  event: { slug: string; title: string; starts_at: string; doors_at: string | null; entry_note?: string | null; reduced_info?: string | null; venue: Pick<Venue, "name" | "hall" | "street" | "postal_code" | "city"> };
+  items: { seat_id: number; category_name: string; price_grosze: number; ticket_type?: "normal" | "reduced"; seat: { section: string; row_label: string; number: number } }[];
   tickets: { id: string; code: string; seat_id: number; status: string }[];
 };
 
@@ -108,7 +112,7 @@ export async function getOrderByToken(token: string): Promise<OrderView | null> 
   if (!/^[0-9a-f]{64}$/.test(token)) return null;
   const { data, error } = await db()
     .from("orders")
-    .select("id,public_token,status,source,email,full_name,total_grosze,provider,provider_payment_id,created_at,paid_at,emailed_at,event:events(slug,title,starts_at,doors_at,venue:venues(name,hall,street,postal_code,city)),items:order_items(seat_id,category_name,price_grosze,seat:seats(section,row_label,number)),tickets(id,code,seat_id,status)")
+    .select("id,public_token,status,source,email,full_name,total_grosze,provider,provider_payment_id,created_at,paid_at,emailed_at,event:events(slug,title,starts_at,doors_at,entry_note,reduced_info,venue:venues(name,hall,street,postal_code,city)),items:order_items(seat_id,category_name,price_grosze,ticket_type,seat:seats(section,row_label,number)),tickets(id,code,seat_id,status)")
     .eq("public_token", token)
     .maybeSingle();
   if (error) throw error;

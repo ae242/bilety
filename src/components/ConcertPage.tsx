@@ -34,6 +34,7 @@ export default function ConcertPage({ e, c, jsonLd }: { e: EventFull; c: Concert
           <p className="ehero-venue">{e.venue.name} · {e.venue.street}, {e.venue.city}</p>
           <div className="chips">
             {e.show_prices && cat && <span>Przedsprzedaż {zl(cat.price_grosze)}</span>}
+            {e.reduced_enabled && cat?.reduced_price_grosze != null && <span>Ulgowy {zl(cat.reduced_price_grosze)}</span>}
             {door && c.doorPriceGrosze && <span>W dniu koncertu {zl(c.doorPriceGrosze)}</span>}
             <span>Bilety nienumerowane</span>
             {!e.sales_open && !ended && <span className="gold">{soonLabel(e)}</span>}
@@ -71,11 +72,13 @@ export default function ConcertPage({ e, c, jsonLd }: { e: EventFull; c: Concert
               soonNote={`${e.show_prices && cat ? `Cena w przedsprzedaży online: ${zl(cat.price_grosze)}, bez prowizji. ` : ""}Pytania i zamówienia grupowe: ${c.contact.info}.`}
               doorNote={door}
               soonTitle={notYet ? soonLabel(e) : undefined}
+              reduced={e.reduced_enabled && cat?.reduced_price_grosze != null ? { price: cat.reduced_price_grosze, info: e.reduced_info } : undefined}
             />
             <div className="about-card cp-side">
               <h3>Bilety w skrócie</h3>
               <dl>
                 <dt>Przedsprzedaż</dt><dd>{e.show_prices && cat ? `${zl(cat.price_grosze)} online, bez prowizji` : "cena wkrótce"}</dd>
+                {e.reduced_enabled && cat?.reduced_price_grosze != null && <><dt>Ulgowy</dt><dd>{zl(cat.reduced_price_grosze)} online{e.reduced_info ? ` (${e.reduced_info})` : ""}</dd></>}
                 {pc && pc.cats.map((x) => <Fragment key={x.name}><dt>Od {whenPl(pc.at)}</dt><dd>{zl(x.to)} online</dd></Fragment>)}
                 {notYet && <><dt>Sprzedaż online od</dt><dd>{whenPl(e.sales_from!)}</dd></>}
                 {c.doorPriceGrosze && <><dt>W dniu koncertu</dt><dd>{zl(c.doorPriceGrosze)} przy wejściu</dd></>}

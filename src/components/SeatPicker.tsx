@@ -4,9 +4,11 @@ import { abVariant, activeTheme, track } from "./track";
 import { dl } from "./Analytics";
 
 type Level = { id: string; name: string; stage: [number, number, number, number]; stageLabel?: string };
-type Cat = { code: string; name: string; description: string | null; price_grosze: number; color: string };
+type Cat = { code: string; name: string; description: string | null; price_grosze: number; color: string; reduced_price_grosze?: number | null };
 type Seat = { id: number; level: string; section: string; row: string; num: number; x: number; y: number; cat: string; free: boolean };
-type Props = { slug: string; title: string; maxPerOrder: number; levels: Level[]; seatRadius: number; categories: Cat[]; salesOpen: boolean; showPrices?: boolean; soonTitle?: string };
+type Props = { slug: string; title: string; maxPerOrder: number; levels: Level[]; seatRadius: number; categories: Cat[]; salesOpen: boolean; showPrices?: boolean; soonTitle?: string;
+  /** bilety ulgowe włączone (ceny ulgowe w kategoriach) i kto ma prawo do ulgi */
+  reducedEnabled?: boolean; reducedInfo?: string | null };
 
 const ERR: Record<string, string> = {
   SEATS_UNAVAILABLE: "Część wybranych miejsc właśnie ktoś zarezerwował. Plan sali jest odświeżony, wybierz inne.",
@@ -16,6 +18,7 @@ const ERR: Record<string, string> = {
   HOLD_LOCKED: "To zamówienie jest już w trakcie płatności.",
   PAYMENT_ERROR: "Nie udało się uruchomić płatności. Spróbuj ponownie za chwilę.",
   INVALID_INPUT: "Sprawdź dane w formularzu.",
+  REDUCED_UNAVAILABLE: "Bilety ulgowe nie są już dostępne w tej kategorii. Zmień rodzaj biletu.",
 };
 const zl = (g: number) => (g / 100).toLocaleString("pl-PL") + " zł";
 
@@ -23,6 +26,7 @@ export default function SeatPicker(p: Props) {
   const [seats, setSeats] = useState<Seat[]>([]);
   const [lvl, setLvl] = useState(p.levels[0].id);
   const [sel, setSel] = useState<number[]>([]);
+  const [redSeats, setRedSeats] = useState<number[]>([]); // miejsca kupowane jako ulgowe
   const [hold, setHold] = useState<{ id: string; exp: number } | null>(null);
   const [step, setStep] = useState<"select" | "form" | "pay">("select");
   const [msg, setMsg] = useState("");
@@ -110,7 +114,7 @@ export default function SeatPicker(p: Props) {
     dl("begin_checkout", { ecommerce: { currency: "PLN", value: total / 100, items: chosen.map((s) => ({ item_id: `${p.slug}-${s.id}`, item_name: p.title, item_category: cats[s.cat]?.name, price: (cats[s.cat]?.price_grosze ?? 0) / 100, quantity: 1 })) } });
     const r = await fetch("/api/orders", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ holdId: hold.id, fullName: f.get("name"), email: f.get("email"), phone: f.get("phone") || undefined, terms: f.get("terms") === "on", marketing: f.get("marketing") === "on", abVariant: abVariant(), theme: activeTheme() }),
+      body: JSON.stringify({ holdId: hold.id, fullName: f.get("name"), email: f.get("email"), phone: f.get("phone") || undefined, terms: f.get("terms") === "on", marketing: f.get("marketing") === "on", abVariant: abVariant(), theme: activeTheme(), reducedSeatIds: redSeats.filter((id) => sel.includes(id)) }),
     });
     const j = await r.json();
     if (!r.ok) { setBusy(false); setMsg(ERR[j.error] ?? "Coś poszło nie tak."); if (j.error === "HOLD_EXPIRED") { setHold(null); setStep("select"); load(); } return; }
@@ -129,7 +133,10 @@ export default function SeatPicker(p: Props) {
     return `${x0} ${y0} ${x1 - x0} ${y1 - y0}`;
   }, [list, level]);
   const chosen = sel.map((id) => byId.get(id)).filter(Boolean) as Seat[];
-  const total = chosen.reduce((t, s) => t + cats[s.cat].price_grosze, 0);
+  const redPrice = (s: Seat) => (p.reducedEnabled ? cats[s.cat]?.reduced_price_grosze ?? null : null);
+  const isRed = (s: Seat) => redSeats.includes(s.id) && redPrice(s) != null;
+  const seatPrice = (s: Seat) => (isRed(s) ? redPrice(s)! : cats[s.cat].price_grosze);
+  const total = chosen.reduce((t, s) => t + seatPrice(s), 0);
   const left = hold ? Math.max(0, Math.round((hold.exp - now) / 1000)) : 0;
   const prices = p.showPrices !== false;
   const desc = (s: Seat) => `${s.section} · rząd ${s.row} · miejsce ${s.num} · ${cats[s.cat]?.name}${prices ? ` · ${zl(cats[s.cat]?.price_grosze ?? 0)}` : ""}`;
@@ -259,11 +266,19 @@ export default function SeatPicker(p: Props) {
         {chosen.length ? (
           <ul className="cart">
             {chosen.map((s) => (
-              <li key={s.id}><div><b>{s.section}</b><br />rząd {s.row}, miejsce {s.num}</div><span className="p">{zl(cats[s.cat].price_grosze)}</span>
+              <li key={s.id}><div><b>{s.section}</b><br />rząd {s.row}, miejsce {s.num}
+                {redPrice(s) != null && (
+                  <select className="tt" aria-label={`Rodzaj biletu: ${s.section}, rząd ${s.row}, miejsce ${s.num}`} value={isRed(s) ? "reduced" : "normal"} disabled={busy}
+                    onChange={(e) => setRedSeats((r) => (e.target.value === "reduced" ? [...r.filter((x) => x !== s.id), s.id] : r.filter((x) => x !== s.id)))}>
+                    <option value="normal">Normalny · {zl(cats[s.cat].price_grosze)}</option>
+                    <option value="reduced">Ulgowy · {zl(redPrice(s)!)}</option>
+                  </select>
+                )}</div><span className="p">{zl(seatPrice(s))}</span>
                 {step === "select" && <button aria-label="Usuń miejsce" onClick={() => toggle(s.id)}>×</button>}</li>
             ))}
           </ul>
         ) : <p className="muted" style={{ fontSize: 14 }}>{touch ? "Dotknij" : "Kliknij"} wolne miejsca na planie. Możesz wybrać do {p.maxPerOrder}.</p>}
+        {p.reducedEnabled && chosen.some((s) => redPrice(s) != null) && <p className="note" style={{ margin: "4px 0 0" }}>Bilet ulgowy{p.reducedInfo ? `: ${p.reducedInfo}` : ""}. Przy wejściu okaż dokument uprawniający do ulgi.</p>}
         <div className="total"><span>{nTickets(chosen.length)}</span><span className="big">{zl(total)}</span></div>
 
         {step === "select" && <button className="btn block" disabled={!chosen.length || busy || !p.salesOpen} onClick={reserve}>{busy ? "Rezerwuję…" : "Rezerwuję i przechodzę dalej"}</button>}

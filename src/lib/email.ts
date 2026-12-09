@@ -16,7 +16,7 @@ export async function sendTicketsEmail(order: OrderView, to?: string): Promise<v
   const ev = order.event;
   const link = `${env.siteUrl()}/zamowienie/${order.public_token}`;
   const org = env.organizer();
-  const rows = order.items.map((i) => `<tr><td style="padding:8px 0;border-bottom:1px solid #ecebe6">${esc(seatLabel(i.seat))}<br><span style="color:#55555c;font-size:13px">${esc(i.category_name)}</span></td><td style="padding:8px 0;border-bottom:1px solid #ecebe6;text-align:right;white-space:nowrap">${zl(i.price_grosze)}</td></tr>`).join("");
+  const rows = order.items.map((i) => `<tr><td style="padding:8px 0;border-bottom:1px solid #ecebe6">${esc(seatLabel(i.seat))}<br><span style="color:#55555c;font-size:13px">${esc(i.category_name)}${i.ticket_type === "reduced" ? " · bilet ulgowy" : ""}</span></td><td style="padding:8px 0;border-bottom:1px solid #ecebe6;text-align:right;white-space:nowrap">${zl(i.price_grosze)}</td></tr>`).join("");
   const html = `<!doctype html><html lang="pl"><body style="margin:0;background:#efeee9;font-family:Arial,Helvetica,sans-serif;color:#141416">
 <div style="max-width:600px;margin:0 auto;padding:24px">
 <div style="background:#fff;border-radius:14px;overflow:hidden">

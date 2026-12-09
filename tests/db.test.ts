@@ -486,3 +486,33 @@ describe("okno sprzedaży i zaplanowana zmiana ceny", () => {
     await db.query(`update price_categories set price_grosze = 7900 where event_id=$1`, [id]);
   });
 });
+
+describe("bilety ulgowe", () => {
+  const R = "piotr-restecki-wroclaw-2027";
+  const rid = async () => (await db.query<{ id: string }>(`select id from events where slug=$1`, [R])).rows[0].id;
+  const holdGa = (qty: number) => db.query<{ hold_id: string; seat_ids: number[] }>(`select * from hold_ga($1,$2,null)`, [R, qty]).then((r) => r.rows[0]);
+
+  it("ulga wyłączona albo bez ceny ulgowej – odrzucone", async () => {
+    const id = await rid();
+    await db.query(`update events set sales_open = true, sales_from = null, sales_end = null, reduced_enabled = false where id=$1`, [id]);
+    const h = await holdGa(2);
+    expect(await err(db.query(`select * from create_order($1,'u@u.pl','U U',null,false,$2)`, [h.hold_id, [h.seat_ids[0]]]))).toContain("REDUCED_UNAVAILABLE");
+    await db.query(`update events set reduced_enabled = true where id=$1`, [id]);
+    await db.query(`update price_categories set reduced_price_grosze = null where event_id=$1`, [id]);
+    expect(await err(db.query(`select * from create_order($1,'u@u.pl','U U',null,false,$2)`, [h.hold_id, [h.seat_ids[0]]]))).toContain("REDUCED_UNAVAILABLE");
+  });
+
+  it("zamówienie z biletem ulgowym: cena ulgowa i typ w pozycji; obce miejsce odrzucone", async () => {
+    const id = await rid();
+    await db.query(`update events set reduced_enabled = true where id=$1`, [id]);
+    await db.query(`update price_categories set price_grosze = 7900, reduced_price_grosze = 5900 where event_id=$1`, [id]);
+    const h = await holdGa(2);
+    expect(await err(db.query(`select * from create_order($1,'u@u.pl','U U',null,false,$2)`, [h.hold_id, [999999]]))).toContain("REDUCED_UNAVAILABLE");
+    const o = (await db.query<{ id: string; total_grosze: number }>(`select * from create_order($1,'u@u.pl','U U',null,false,$2)`, [h.hold_id, [h.seat_ids[1]]])).rows[0];
+    expect(o.total_grosze).toBe(7900 + 5900);
+    const items = (await db.query<{ ticket_type: string; price_grosze: number }>(`select ticket_type, price_grosze from order_items where order_id=$1 order by price_grosze`, [o.id])).rows;
+    expect(items).toEqual([{ ticket_type: "reduced", price_grosze: 5900 }, { ticket_type: "normal", price_grosze: 7900 }]);
+    await db.query(`update events set sales_open = false, reduced_enabled = false, sales_end = '2027-02-21T00:00:00+01:00' where id=$1`, [id]);
+    await db.query(`update price_categories set reduced_price_grosze = null where event_id=$1`, [id]);
+  });
+});

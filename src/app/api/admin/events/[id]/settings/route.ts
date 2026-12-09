@@ -16,6 +16,12 @@ const B = z.object({
   /** zaplanowana zmiana cen: termin + nowe ceny kategorii (null = brak zmiany) */
   price_change_at: z.string().datetime({ offset: true }).nullable().optional(),
   next_prices: z.record(z.string().max(20), z.number().int().min(0).max(10_000_00).nullable()).optional(),
+  /** bilety ulgowe: włącznik, ceny ulgowe kategorii (null = brak ulgi), kto ma prawo do ulgi */
+  reduced_enabled: z.boolean().optional(),
+  reduced_prices: z.record(z.string().max(20), z.number().int().min(0).max(10_000_00).nullable()).optional(),
+  reduced_info: z.string().trim().max(200).nullable().optional(),
+  /** tekst „Przed wejściem” na bilecie (null/pusty = domyślny) */
+  entry_note: z.string().trim().max(600).nullable().optional(),
 });
 
 /** Ustawienia koncertu: sprzedaż otwarta/zamknięta, widoczność cen, cennik (tylko administrator). */
@@ -25,7 +31,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
   const p = B.safeParse(await body(req));
   if (!isId(id) || !p.success) return fail("INVALID_INPUT");
-  const { sales_open, show_prices, prices, sales_from, sales_end, price_change_at, next_prices } = p.data;
+  const { sales_open, show_prices, prices, sales_from, sales_end, price_change_at, next_prices, reduced_enabled, reduced_prices, reduced_info, entry_note } = p.data;
 
   const { data: before } = await db().from("events").select("starts_at,sales_open,show_prices,sales_from,sales_end,price_change_at,categories:price_categories(code,price_grosze,next_price_grosze)").eq("id", id).maybeSingle();
   if (!before) return fail("EVENT_NOT_FOUND", 404);
@@ -38,6 +44,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const nextAny = next_prices ? Object.values(next_prices).some((v) => v != null) : (before.categories as { next_price_grosze: number | null }[]).some((c) => c.next_price_grosze != null);
   if (change && !nextAny) return fail("PRICE_CHANGE_NO_PRICES");
   if (!change && next_prices && Object.values(next_prices).some((v) => v != null)) return fail("PRICE_CHANGE_NO_DATE");
+  if (reduced_enabled && reduced_prices && !Object.values(reduced_prices).some((v) => v != null)) return fail("REDUCED_NO_PRICES");
 
   if (prices) {
     const known = new Map((before.categories as { code: string; price_grosze: number }[]).map((c) => [c.code, c.price_grosze]));
@@ -56,7 +63,18 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       if (error) return fail("DB_ERROR", 500);
     }
   }
-  const dates: Record<string, string | null> = {};
+  if (reduced_prices) {
+    const codes = new Set((before.categories as { code: string }[]).map((c) => c.code));
+    for (const [code, price] of Object.entries(reduced_prices)) {
+      if (!codes.has(code)) return fail("INVALID_INPUT");
+      const { error } = await db().from("price_categories").update({ reduced_price_grosze: price }).eq("event_id", id).eq("code", code);
+      if (error) return fail("DB_ERROR", 500);
+    }
+  }
+  const dates: Record<string, string | boolean | null> = {};
+  if (reduced_enabled !== undefined) dates.reduced_enabled = reduced_enabled;
+  if (reduced_info !== undefined) dates.reduced_info = reduced_info || null;
+  if (entry_note !== undefined) dates.entry_note = entry_note || null;
   if (sales_from !== undefined) dates.sales_from = sales_from;
   if (sales_end !== undefined) dates.sales_end = sales_end;
   if (price_change_at !== undefined) dates.price_change_at = price_change_at;

@@ -19,6 +19,7 @@ export const ADMIN_ERRORS: Record<string, string> = {
   SALES_END_AFTER_CONCERT: "Koniec sprzedaży online nie może być po koncercie.",
   PRICE_CHANGE_NO_PRICES: "Podaj nowe ceny albo usuń datę zmiany ceny.",
   PRICE_CHANGE_NO_DATE: "Podaj, od kiedy mają obowiązywać nowe ceny.",
+  REDUCED_NO_PRICES: "Wpisz cenę ulgową co najmniej w jednej kategorii albo wyłącz bilety ulgowe.",
   UNAUTHORIZED: "Sesja wygasła. Zaloguj się ponownie.",
   FORBIDDEN: "Ta operacja wymaga roli administratora.",
   EMAIL_TAKEN: "Użytkownik z tym adresem już istnieje.",

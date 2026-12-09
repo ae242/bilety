@@ -4,7 +4,9 @@ import { abVariant, activeTheme, track } from "./track";
 import { dl } from "./Analytics";
 
 type Cat = { code: string; name: string; description: string | null; price_grosze: number; color: string };
-type Props = { slug: string; title: string; maxPerOrder: number; category: Cat; salesOpen: boolean; salesEnded: boolean; showPrices: boolean; soonNote: string; doorNote?: string; soonTitle?: string };
+type Props = { slug: string; title: string; maxPerOrder: number; category: Cat; salesOpen: boolean; salesEnded: boolean; showPrices: boolean; soonNote: string; doorNote?: string; soonTitle?: string;
+  /** bilety ulgowe: cena i kto ma prawo do ulgi (brak = tylko normalne) */
+  reduced?: { price: number; info: string | null } };
 
 const ERR: Record<string, string> = {
   SEATS_UNAVAILABLE: "Nie ma już tylu wolnych biletów. Wybierz mniejszą liczbę.",
@@ -14,6 +16,7 @@ const ERR: Record<string, string> = {
   HOLD_LOCKED: "To zamówienie jest już w trakcie płatności.",
   PAYMENT_ERROR: "Nie udało się uruchomić płatności. Spróbuj ponownie za chwilę.",
   INVALID_INPUT: "Sprawdź dane w formularzu.",
+  REDUCED_UNAVAILABLE: "Bilety ulgowe nie są już dostępne. Zmień rodzaj biletów.",
 };
 const zl = (g: number) => (g / 100).toLocaleString("pl-PL") + " zł";
 const nTickets = (n: number) => `${n} ${n === 1 ? "bilet" : [2, 3, 4].includes(n % 10) && (n < 10 || n > 20) ? "bilety" : "biletów"}`;
@@ -21,8 +24,9 @@ const nTickets = (n: number) => `${n} ${n === 1 ? "bilet" : [2, 3, 4].includes(n
 /** Zakup biletów nienumerowanych: wybór liczby, rezerwacja, dane, płatność. */
 export default function GaPicker(p: Props) {
   const [qty, setQty] = useState(2);
+  const [red, setRed] = useState(0); // ile z `qty` to bilety ulgowe
   const [free, setFree] = useState<number | null>(null);
-  const [hold, setHold] = useState<{ id: string; exp: number; qty: number } | null>(null);
+  const [hold, setHold] = useState<{ id: string; exp: number; qty: number; red?: number; seatIds?: number[] } | null>(null);
   const [step, setStep] = useState<"select" | "form" | "pay">("select");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -42,7 +46,7 @@ export default function GaPicker(p: Props) {
     load();
     try {
       const s = JSON.parse(sessionStorage.getItem(holdKey) ?? "null");
-      if (s && s.exp > Date.now()) { setHold(s); setQty(s.qty); setStep("form"); }
+      if (s && s.exp > Date.now()) { setHold(s); setQty(s.qty); setRed(s.red ?? 0); setStep("form"); }
     } catch {}
     const t = setInterval(load, 30000);
     return () => clearInterval(t);
@@ -66,6 +70,8 @@ export default function GaPicker(p: Props) {
   }, [now, hold, holdKey, load]);
 
   const max = Math.max(1, Math.min(p.maxPerOrder, free ?? p.maxPerOrder));
+  const rp = p.reduced?.price;
+  const sum = (n: number, r: number) => (n - (rp != null ? r : 0)) * price + (rp != null ? r * rp : 0);
   const items = (n: number) => [{ item_id: `${p.slug}-${p.category.code}`, item_name: p.title, item_category: p.category.name, price: price / 100, quantity: n }];
 
   async function reserve() {
@@ -74,10 +80,10 @@ export default function GaPicker(p: Props) {
     const j = await r.json();
     setBusy(false);
     if (!r.ok) { setMsg(ERR[j.error] ?? "Coś poszło nie tak. Spróbuj ponownie."); load(); return; }
-    const h = { id: j.holdId as string, exp: new Date(j.expiresAt).getTime(), qty };
+    const h = { id: j.holdId as string, exp: new Date(j.expiresAt).getTime(), qty, red: rp ? red : 0, seatIds: j.seatIds as number[] };
     setHold(h); setStep("form");
     track("hold");
-    dl("add_to_cart", { ecommerce: { currency: "PLN", value: (qty * price) / 100, items: items(qty) } });
+    dl("add_to_cart", { ecommerce: { currency: "PLN", value: sum(qty, red) / 100, items: items(qty) } });
     try { sessionStorage.setItem(holdKey, JSON.stringify(h)); } catch {}
   }
 
@@ -86,10 +92,10 @@ export default function GaPicker(p: Props) {
     if (!hold) return;
     const f = new FormData(e.currentTarget);
     setBusy(true); setMsg("");
-    dl("begin_checkout", { ecommerce: { currency: "PLN", value: (hold.qty * price) / 100, items: items(hold.qty) } });
+    dl("begin_checkout", { ecommerce: { currency: "PLN", value: sum(hold.qty, hold.red ?? 0) / 100, items: items(hold.qty) } });
     const r = await fetch("/api/orders", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ holdId: hold.id, fullName: f.get("name"), email: f.get("email"), phone: f.get("phone") || undefined, terms: f.get("terms") === "on", marketing: f.get("marketing") === "on", abVariant: abVariant(), theme: activeTheme() }),
+      body: JSON.stringify({ holdId: hold.id, fullName: f.get("name"), email: f.get("email"), phone: f.get("phone") || undefined, terms: f.get("terms") === "on", marketing: f.get("marketing") === "on", abVariant: abVariant(), theme: activeTheme(), reducedSeatIds: (hold.seatIds ?? []).slice(0, hold.red ?? 0) }),
     });
     const j = await r.json();
     if (!r.ok) { setBusy(false); setMsg(ERR[j.error] ?? "Coś poszło nie tak."); if (j.error === "HOLD_EXPIRED") { setHold(null); setStep("select"); load(); } return; }
@@ -99,6 +105,12 @@ export default function GaPicker(p: Props) {
   }
 
   const n = step === "select" ? qty : hold?.qty ?? qty;
+  const nr = step === "select" ? red : hold?.red ?? red;
+  const total = sum(n, nr);
+  const editable = step === "select";
+  // dwa liczniki: normalne i ulgowe (łącznie maks. `max`)
+  const setNorm = (v: number) => setQty(Math.max(red === 0 ? 1 : red, Math.min(red + Math.max(0, v), max)));
+  const setRedN = (v: number) => { const r = Math.max(0, Math.min(v, max - (qty - red))); setRed(r); setQty(qty - red + r || 1); };
   const left = hold ? Math.max(0, Math.round((hold.exp - now) / 1000)) : 0;
   const soldOut = free === 0;
 
@@ -123,13 +135,31 @@ export default function GaPicker(p: Props) {
       ) : <>
         {msg && <div className="msg" role="alert" style={{ marginTop: 12 }}>{msg}</div>}
         {hold && step === "form" && <div className="timer" role="timer">Bilety zarezerwowane jeszcze przez <b>{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</b></div>}
-        <div className="ga-qty" role="group" aria-label="Liczba biletów">
-          <button type="button" aria-label="Mniej biletów" disabled={step !== "select" || qty <= 1} onClick={() => setQty((q) => Math.max(1, q - 1))}>−</button>
-          <output aria-live="polite">{nTickets(n)}</output>
-          <button type="button" aria-label="Więcej biletów" disabled={step !== "select" || qty >= max} onClick={() => setQty((q) => Math.min(max, q + 1))}>+</button>
-        </div>
+        {rp == null ? (
+          <div className="ga-qty" role="group" aria-label="Liczba biletów">
+            <button type="button" aria-label="Mniej biletów" disabled={!editable || qty <= 1} onClick={() => setQty((q) => Math.max(1, q - 1))}>−</button>
+            <output aria-live="polite">{nTickets(n)}</output>
+            <button type="button" aria-label="Więcej biletów" disabled={!editable || qty >= max} onClick={() => setQty((q) => Math.min(max, q + 1))}>+</button>
+          </div>
+        ) : <>
+          <div className="ga-types">
+            <div className="ga-type"><div><b>Normalny</b>{p.showPrices && <span>{zl(price)}</span>}</div>
+              <div className="ga-qty sm" role="group" aria-label="Bilety normalne">
+                <button type="button" aria-label="Mniej biletów normalnych" disabled={!editable || n - nr <= 0 || (n - nr <= 1 && nr === 0)} onClick={() => setNorm(qty - red - 1)}>−</button>
+                <output aria-live="polite">{n - nr}</output>
+                <button type="button" aria-label="Więcej biletów normalnych" disabled={!editable || qty >= max} onClick={() => setNorm(qty - red + 1)}>+</button>
+              </div></div>
+            <div className="ga-type"><div><b>Ulgowy</b>{p.showPrices && <span>{zl(rp)}</span>}</div>
+              <div className="ga-qty sm" role="group" aria-label="Bilety ulgowe">
+                <button type="button" aria-label="Mniej biletów ulgowych" disabled={!editable || nr <= 0 || (nr <= 1 && n - nr === 0)} onClick={() => setRedN(red - 1)}>−</button>
+                <output aria-live="polite">{nr}</output>
+                <button type="button" aria-label="Więcej biletów ulgowych" disabled={!editable || qty >= max} onClick={() => setRedN(red + 1)}>+</button>
+              </div></div>
+          </div>
+          {p.reduced?.info && <p className="note" style={{ margin: "6px 0 0" }}>Bilet ulgowy: {p.reduced.info}. Przy wejściu okaż dokument uprawniający do ulgi.</p>}
+        </>}
         {free != null && free <= 30 && <p className="note" style={{ textAlign: "center", margin: "4px 0 0" }}>Zostało {nTickets(free)} online.</p>}
-        <div className="total"><span>Razem</span><span className="big">{zl(n * price)}</span></div>
+        <div className="total"><span>{rp != null ? nTickets(n) : "Razem"}</span><span className="big">{zl(total)}</span></div>
         {step === "select" && <button className="btn block" disabled={busy} onClick={reserve}>{busy ? "Rezerwuję…" : "Rezerwuję i przechodzę dalej"}</button>}
         {step !== "select" && (
           <form onSubmit={pay}>
@@ -138,9 +168,9 @@ export default function GaPicker(p: Props) {
             <label htmlFor="phone">Telefon (opcjonalnie)</label><input id="phone" name="phone" type="tel" autoComplete="tel" />
             <div className="check"><input id="terms" name="terms" type="checkbox" required /><label htmlFor="terms" style={{ margin: 0 }}>Akceptuję <a href="/regulamin" target="_blank">regulamin sprzedaży</a> i zapoznałem/am się z <a href="/polityka-prywatnosci" target="_blank">polityką prywatności</a>.</label></div>
             <div className="check"><input id="marketing" name="marketing" type="checkbox" /><label htmlFor="marketing" style={{ margin: 0 }}>Chcę dostawać informacje o kolejnych koncertach (opcjonalnie).</label></div>
-            <button className="btn block" disabled={busy}>{busy ? "Przechodzę do płatności…" : `Płacę ${zl(n * price)}`}</button>
+            <button className="btn block" disabled={busy}>{busy ? "Przechodzę do płatności…" : `Płacę ${zl(total)}`}</button>
             <p className="note">BLIK, przelew, karta, Apple Pay lub Google Pay na bezpiecznej stronie operatora płatności.</p>
-            <button type="button" className="btn ghost block" style={{ marginTop: 8 }} onClick={() => { setStep("select"); setMsg(""); }} disabled={busy}>Zmień liczbę biletów</button>
+            <button type="button" className="btn ghost block" style={{ marginTop: 8 }} onClick={() => { setStep("select"); setMsg(""); }} disabled={busy}>Zmień bilety</button>
           </form>
         )}
         <p className="note" style={{ marginTop: 10 }}>Bilety nienumerowane – na sali wolny wybór miejsca. Bilet PDF z kodem QR przyjdzie e-mailem.</p>
