@@ -54,6 +54,13 @@ export default function SeatPicker(p: Props) {
     const j = (await r.json()) as { seats: [number, string, string, string, number, number, number, string, number][] };
     setSeats(j.seats.map(([id, level, section, row, num, x, y, cat, free]) => ({ id, level, section, row, num, x, y, cat, free: !!free })));
   }, [p.slug]);
+  // odświeżanie: tylko lista zajętych miejsc (kilkaset bajtów zamiast całego planu)
+  const refresh = useCallback(async () => {
+    const r = await fetch(`/api/events/${p.slug}/seats?view=taken`);
+    if (!r.ok) return;
+    const taken = new Set(((await r.json()) as { taken: number[] }).taken);
+    setSeats((ss) => (ss.length ? ss.map((s) => (s.free === !taken.has(s.id) ? s : { ...s, free: !taken.has(s.id) })) : ss));
+  }, [p.slug]);
 
   useEffect(() => {
     load();
@@ -61,9 +68,13 @@ export default function SeatPicker(p: Props) {
       const s = JSON.parse(sessionStorage.getItem(holdKey) ?? "null");
       if (s && s.exp > Date.now()) { setHold({ id: s.id, exp: s.exp }); setSel(s.seats); setStep("form"); }
     } catch {}
-    const t = setInterval(load, 15000);
-    return () => clearInterval(t);
-  }, [load, holdKey]);
+    // gdy sprzedaż zamknięta – bez odświeżania; gdy otwarta – co 20 s i tylko przy widocznej karcie
+    if (!p.salesOpen) return;
+    const t = setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 20000);
+    const onVis = () => { if (document.visibilityState === "visible") refresh(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", onVis); };
+  }, [load, refresh, holdKey, p.salesOpen]);
 
   useEffect(() => {
     if (!hold) return;

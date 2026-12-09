@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { cdnImg } from "@/lib/imageLoader";
 import Link from "next/link";
 import { getEvents } from "@/lib/data";
 import { ALBUMS, ARTIST, BIO, FACTS, VENUES } from "@/lib/content";
@@ -85,7 +86,7 @@ export default async function Press() {
         <h2>Zdjęcia do pobrania</h2>
         <p className="small muted">Podpis: „Jesse Cook. Fot. materiały prasowe artysty”. Zdjęcia wyłącznie do publikacji związanych z koncertami.</p>
         <ul className="photos">
-          {PHOTOS.map((p) => <li key={p.file}><a href={p.file} download><Image src={p.file} alt="Jesse Cook z gitarą" width={360} height={240} sizes="200px" /><span>{p.label}</span></a></li>)}
+          {PHOTOS.map((p) => <li key={p.file}><a href={cdnImg(p.file)} download><Image src={p.file} alt="Jesse Cook z gitarą" width={360} height={240} sizes="200px" /><span>{p.label}</span></a></li>)}
         </ul>
 
         <h2>Artykuły do wykorzystania</h2>

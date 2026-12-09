@@ -36,10 +36,9 @@ export default function GaPicker(p: Props) {
   const open = p.salesOpen && !p.salesEnded;
 
   const load = useCallback(async () => {
-    const r = await fetch(`/api/events/${p.slug}/seats`, { cache: "no-store" });
+    const r = await fetch(`/api/events/${p.slug}/seats?view=count`);
     if (!r.ok) return;
-    const j = (await r.json()) as { seats: unknown[][] };
-    setFree(j.seats.filter((s) => s[8]).length);
+    setFree(((await r.json()) as { free: number }).free);
   }, [p.slug]);
 
   useEffect(() => {
@@ -48,9 +47,10 @@ export default function GaPicker(p: Props) {
       const s = JSON.parse(sessionStorage.getItem(holdKey) ?? "null");
       if (s && s.exp > Date.now()) { setHold(s); setQty(s.qty); setRed(s.red ?? 0); setStep("form"); }
     } catch {}
-    const t = setInterval(load, 30000);
+    if (!open) return; // sprzedaż zamknięta – bez odświeżania
+    const t = setInterval(() => { if (document.visibilityState === "visible") load(); }, 30000);
     return () => clearInterval(t);
-  }, [load, holdKey]);
+  }, [load, holdKey, open]);
 
   useEffect(() => {
     dl("view_item", { ecommerce: { currency: "PLN", value: price / 100, items: [{ item_id: `${p.slug}-${p.category.code}`, item_name: p.title, item_category: p.category.name, price: price / 100 }] } });
