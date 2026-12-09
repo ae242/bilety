@@ -17,3 +17,19 @@ export const AllocationFields = z.object({
   reported_revenue_grosze: z.coerce.number().int().min(0).max(1e10).default(0),
   notes: opt(4000),
 });
+
+/** Zmiana wybranych pól: brak pola = bez zmian (bez wartości domyślnych, które nadpisałyby rabat czy „opłacone”). */
+export const AllocationPatch = z.object({
+  name: AllocationFields.shape.name.optional(),
+  organization: AllocationFields.shape.organization,
+  nip: AllocationFields.shape.nip,
+  contact_name: AllocationFields.shape.contact_name,
+  contact_email: AllocationFields.shape.contact_email,
+  contact_phone: AllocationFields.shape.contact_phone,
+  option_until: AllocationFields.shape.option_until,
+  discount_pct: z.coerce.number().min(0).max(100).optional(),
+  payment_method: AllocationFields.shape.payment_method,
+  paid: z.boolean().optional(),
+  reported_revenue_grosze: z.coerce.number().int().min(0).max(1e10).optional(),
+  notes: AllocationFields.shape.notes,
+});

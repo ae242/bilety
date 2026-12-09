@@ -10,6 +10,7 @@ a{color:inherit}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px max(4vw,16px);max-width:1360px;margin:0 auto}
 .top a{text-decoration:none;font-family:var(--font-barlow);font-weight:600;font-size:22px}
 .note{font-size:13px;color:var(--mut)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .muted{color:var(--mut)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;border:0;background:var(--acc);color:var(--acc-on);font:600 16px var(--font-inter),sans-serif;cursor:pointer;text-decoration:none;transition:filter .15s,transform .15s}

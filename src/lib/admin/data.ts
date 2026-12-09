@@ -77,6 +77,12 @@ export async function getOrder(id: string): Promise<OrderDetail | null> {
   return data as unknown as OrderDetail | null;
 }
 
+/** Historia zmian zamówienia z dziennika panelu (najnowsze pierwsze). */
+export async function orderHistory(orderId: string) {
+  const { data } = await db().from("audit_log").select("at,user_email,action,details").eq("entity", "order").eq("entity_id", orderId).order("at", { ascending: false }).limit(100);
+  return (data ?? []) as { at: string; user_email: string | null; action: string; details: Record<string, unknown> | null }[];
+}
+
 export async function paymentEvents(orderId: string) {
   const { data } = await db().from("payment_events").select("provider,external_id,received_at,payload").eq("order_id", orderId).order("received_at");
   return (data ?? []) as { provider: string; external_id: string | null; received_at: string; payload: unknown }[];

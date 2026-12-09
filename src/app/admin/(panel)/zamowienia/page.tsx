@@ -25,7 +25,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
       </form>
       <div className="tbl-wrap">
         <table className="tbl">
-          <thead><tr><th>Nr</th><th>Data</th><th>Klient</th><th>Koncert</th><th className="r">Miejsc</th><th>Status</th><th className="r">Kwota</th></tr></thead>
+          <thead><tr><th>Nr</th><th>Data</th><th>Klient</th><th>Koncert</th><th className="r">Miejsc</th><th>Status</th><th className="r">Kwota</th><th><span className="sr">Akcje</span></th></tr></thead>
           <tbody>
             {res.rows.map((o) => (
               <tr key={o.id}>
@@ -36,9 +36,10 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
                 <td className="r">{o.items[0]?.count ?? 0}</td>
                 <td><span className={`badge b-${o.status}`}>{ORDER_STATUS[o.status] ?? o.status}</span></td>
                 <td className="r">{zl(o.total_grosze)}</td>
+                <td className="r"><Link className="btn sm ghost" href={`/admin/zamowienia/${o.id}`} aria-label={`${o.status === "paid" ? "Edytuj" : "Otwórz"} zamówienie ${o.ref}`}>{o.status === "paid" ? "Edytuj" : "Otwórz"}</Link></td>
               </tr>
             ))}
-            {!res.rows.length && <tr><td colSpan={7} className="empty">Brak zamówień.</td></tr>}
+            {!res.rows.length && <tr><td colSpan={8} className="empty">Brak zamówień.</td></tr>}
           </tbody>
         </table>
       </div>

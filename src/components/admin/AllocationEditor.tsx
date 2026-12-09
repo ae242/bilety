@@ -20,6 +20,7 @@ export default function AllocationEditor({ a, seatCount, emailReady }: { a: A; s
   const [ask, setAsk] = useState<null | "confirm" | "close">(null);
   const [sendEmail, setSendEmail] = useState(emailReady);
   const active = a.status === "active";
+  const confirmedGroup = a.kind === "group" && a.status === "confirmed";
 
   async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -30,11 +31,17 @@ export default function AllocationEditor({ a, seatCount, emailReady }: { a: A; s
     const r = await api(`/api/admin/allocations/${a.id}`, "PATCH", {
       name: g("name"), notes: g("notes") ?? null,
       ...(a.kind !== "blocked" ? { contact_name: g("contact_name"), contact_email: g("contact_email"), contact_phone: g("contact_phone") } : {}),
-      ...(a.kind === "group" ? { organization: g("organization"), nip: g("nip"), option_until: until ? new Date(until).toISOString() : null, discount_pct: Number(g("discount_pct") || 0), payment_method: g("payment_method"), paid: f.get("paid") === "on" } : {}),
+      ...(a.kind === "group" ? {
+        organization: g("organization"), nip: g("nip"), payment_method: g("payment_method"), paid: f.get("paid") === "on",
+        // Pola wyłączone w formularzu nie są wysyłane – serwer zostawia je bez zmian.
+        ...(f.has("option_until") ? { option_until: until ? new Date(until).toISOString() : null } : {}),
+        ...(f.has("discount_pct") ? { discount_pct: Number(String(g("discount_pct") || "0").replace(",", ".")) } : {}),
+      } : {}),
       ...(a.kind === "partner" ? { reported_revenue_grosze: Math.round(Number(String(g("reported_revenue") || "0").replace(",", ".")) * 100) } : {}),
     });
     setBusy(false);
-    setMsg(r.ok ? { t: "Zapisano.", ok: true } : { t: r.message });
+    const total = r.ok ? (r.data as { total?: number | null }).total : null;
+    setMsg(r.ok ? { t: total != null ? `Zapisano. Ceny biletów przeliczone – zamówienie grupy: ${(total / 100).toLocaleString("pl-PL", { minimumFractionDigits: total % 100 ? 2 : 0, maximumFractionDigits: 2 })} zł.` : "Zapisano.", ok: true } : { t: r.message });
     if (r.ok) router.refresh();
   }
 
@@ -62,6 +69,7 @@ export default function AllocationEditor({ a, seatCount, emailReady }: { a: A; s
         {a.order_id && <div className="row"><Link className="btn sm ghost" href={`/admin/zamowienia/${a.order_id}`}>Zamówienie z biletami</Link><a className="btn sm dark" href={`/api/admin/orders/${a.order_id}/pdf`}>Bilety PDF</a></div>}
       </div>
       {msg && <div className={`msg${msg.ok ? " ok" : ""}`} role="status">{msg.t}</div>}
+      {confirmedGroup && <p className="note" style={{ marginTop: 0 }}>Bilety są wystawione. Na planie sali możesz dodać wolne miejsca (od razu powstaną bilety) albo usunąć miejsca z grupy (bilety zostaną unieważnione). Zmiana rabatu przelicza ceny wszystkich biletów grupy – kody QR się nie zmieniają. Po zmianach wyślij bilety ponownie z zamówienia.</p>}
       <div className="form-grid">
         <div><label htmlFor="name">{a.kind === "partner" ? "Bileteria" : a.kind === "group" ? "Nazwa grupy" : "Powód blokady"}</label><input id="name" name="name" type="text" required defaultValue={a.name} /></div>
         {a.kind === "group" && <>
@@ -74,8 +82,8 @@ export default function AllocationEditor({ a, seatCount, emailReady }: { a: A; s
           <div><label htmlFor="contact_phone">Telefon</label><input id="contact_phone" name="contact_phone" type="tel" defaultValue={a.contact_phone ?? ""} /></div>
         </>}
         {a.kind === "group" && <>
-          <div><label htmlFor="option_until">Rezerwacja wstępna ważna do</label><input id="option_until" name="option_until" type="datetime-local" defaultValue={local(a.option_until)} disabled={!active} /></div>
-          <div><label htmlFor="discount_pct">Rabat % (100 = zaproszenia)</label><input id="discount_pct" name="discount_pct" type="number" min={0} max={100} step={0.5} defaultValue={a.discount_pct} disabled={!active} /></div>
+          {active && <div><label htmlFor="option_until">Rezerwacja wstępna ważna do</label><input id="option_until" name="option_until" type="datetime-local" defaultValue={local(a.option_until)} /></div>}
+          <div><label htmlFor="discount_pct">Rabat % (100 = zaproszenia)</label><input id="discount_pct" name="discount_pct" type="number" min={0} max={100} step={0.5} defaultValue={a.discount_pct} disabled={!(active || confirmedGroup)} /></div>
           <div><label htmlFor="payment_method">Forma płatności</label><select id="payment_method" name="payment_method" defaultValue={a.payment_method ?? ""}><option value="">—</option>{PAY.map((p) => <option key={p}>{p}</option>)}</select></div>
           <div className="check" style={{ alignSelf: "end" }}><input id="paid" name="paid" type="checkbox" defaultChecked={a.paid} /><label htmlFor="paid" style={{ margin: 0 }}>Grupa zapłaciła</label></div>
         </>}

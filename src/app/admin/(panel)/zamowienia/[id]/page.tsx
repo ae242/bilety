@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { currentAdmin } from "@/lib/admin/auth";
-import { getOrder, ORDER_STATUS, paymentEvents, SOURCE } from "@/lib/admin/data";
+import { adminEvents, getOrder, ORDER_STATUS, orderHistory, paymentEvents, SOURCE } from "@/lib/admin/data";
+import { emailConfigured } from "@/lib/email";
+import OrderItemsEditor from "@/components/admin/OrderItemsEditor";
 import { seatLabel, zl } from "@/lib/format";
 import { env } from "@/lib/env";
 import OrderActions from "@/components/admin/OrderActions";
@@ -9,12 +11,32 @@ import OrderActions from "@/components/admin/OrderActions";
 export const metadata = { title: "Zamówienie" };
 const fmt = (d: string | null) => (d ? new Date(d).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" }) : "—");
 const T: Record<string, string> = { valid: "ważny", used: "wykorzystany", void: "unieważniony" };
+const kwota = (g: unknown) => (typeof g === "number" ? zl(g) : "—");
+const n = (x: unknown) => (Array.isArray(x) ? x.length : 0);
+
+/** Wpis dziennika po ludzku. */
+function describe(action: string, d: Record<string, unknown> | null): string {
+  const x = d ?? {};
+  const r = (x.result ?? {}) as Record<string, unknown>;
+  switch (action) {
+    case "order_update": return "Poprawa danych klienta lub notatki";
+    case "order_resend": return `Bilety wysłane ponownie na ${x.to ?? "adres klienta"}`;
+    case "order_cancelled": return `Anulowanie całego zamówienia${x.reason ? ` – ${x.reason}` : ""}`;
+    case "order_refunded": return `Oznaczenie jako zwrócone${x.reason ? ` – ${x.reason}` : ""}`;
+    case "order_move_seat": return `Zamiana miejsca (bilet przeniesiony, nowy kod QR)${x.reprice ? `, cena ${kwota(x.old_price)} → ${kwota(x.new_price)}` : ""}`;
+    case "order_cancel_items": return `Anulowanie ${n(x.seatIds)} ${n(x.seatIds) === 1 ? "biletu" : "biletów"}${x.via === "group" ? " (z karty grupy)" : ""}, do zwrotu ${kwota(x.refund ?? r.refund)}${x.reason ? ` – ${x.reason}` : ""}`;
+    case "order_add_seats": return `Dodanie ${n(x.seatIds)} miejsc do grupy, nowe bilety`;
+    case "order_reprice": return `Zmiana rabatu grupy na ${x.discount_pct}% – nowa suma ${kwota(x.total)}`;
+    default: return action;
+  }
+}
 
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [o, me] = await Promise.all([getOrder(id), currentAdmin()]);
   if (!o) notFound();
-  const pays = await paymentEvents(o.id);
+  const [pays, history, events] = await Promise.all([paymentEvents(o.id), orderHistory(o.id), adminEvents()]);
+  const ev = events.find((e) => e.slug === o.event.slug)!;
   const ticketBySeat = new Map(o.tickets.filter((t) => t.status !== "void").map((t) => [t.seat_id, t]));
   const voided = o.tickets.filter((t) => t.status === "void").length;
   return (
@@ -50,22 +72,24 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         </section>
       </div>
       <h2 style={{ marginTop: 24 }}>Miejsca i bilety</h2>
-      <div className="tbl-wrap">
-        <table className="tbl">
-          <thead><tr><th>Miejsce</th><th>Kategoria</th><th>Bilet</th><th className="r">Cena</th></tr></thead>
-          <tbody>
-            {o.items.map((i) => {
-              const t = ticketBySeat.get(i.seat_id);
-              return <tr key={i.seat_id}><td>{seatLabel(i.seat)}</td><td>{i.category_name}</td><td>{t ? <>{T[t.status]}{t.used_at && <span className="sub">wejście {fmt(t.used_at)}{t.used_by ? ` · ${t.used_by}` : ""}</span>}</> : "—"}</td><td className="r">{zl(i.price_grosze)}</td></tr>;
-            })}
-            <tr><td colSpan={3}><b>Razem</b>{voided > 0 && <span className="sub">{voided} unieważnionych biletów</span>}</td><td className="r"><b>{zl(o.total_grosze)}</b></td></tr>
-          </tbody>
-        </table>
-      </div>
+      <OrderItemsEditor
+        order={{ id: o.id, ref: o.ref, status: o.status, email: o.email, total: o.total_grosze, group: o.source === "group" }}
+        items={o.items.map((i) => {
+          const t = ticketBySeat.get(i.seat_id);
+          return { seat_id: i.seat_id, label: seatLabel(i.seat), category: i.category_name, price: i.price_grosze, ticket: t ? T[t.status] : null, used: t?.status === "used", usedNote: t?.used_at ? `wejście ${fmt(t.used_at)}${t.used_by ? ` · ${t.used_by}` : ""}` : null };
+        })}
+        voided={voided} isAdmin={me?.role === "admin"} emailReady={emailConfigured()}
+        map={{ eventId: ev.id, levels: ev.venue.layout.levels, seatRadius: ev.venue.layout.seatRadius, categories: ev.categories }}
+      />
       {pays.length > 0 && <>
         <h2 style={{ marginTop: 24 }}>Historia płatności</h2>
         <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Czas</th><th>Bramka</th><th>Id płatności</th><th>Stan</th></tr></thead>
           <tbody>{pays.map((p, i) => <tr key={i}><td>{fmt(p.received_at)}</td><td>{p.provider}</td><td>{p.external_id}</td><td>{(p.payload as { outcome?: string; status?: string } | null)?.outcome ?? (p.payload as { status?: string } | null)?.status ?? "—"}</td></tr>)}</tbody></table></div>
+      </>}
+      {history.length > 0 && <>
+        <h2 style={{ marginTop: 24 }}>Historia zmian</h2>
+        <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Czas</th><th>Kto</th><th>Zmiana</th></tr></thead>
+          <tbody>{history.map((h, i) => <tr key={i}><td>{fmt(h.at)}</td><td>{h.user_email ?? "—"}</td><td>{describe(h.action, h.details)}</td></tr>)}</tbody></table></div>
       </>}
     </>
   );
