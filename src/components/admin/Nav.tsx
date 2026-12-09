@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const LINKS: ([string, string] | null)[] = [
-  ["/admin", "Pulpit"], ["/admin/plan", "Plan sprzedaży"], ["/admin/test-wygladu", "Test wyglądu"], ["/admin/zamowienia", "Zamówienia"], null,
+  ["/admin", "Pulpit"], ["/admin/plan", "Plan sprzedaży"], ["/admin/analityka", "Analityka"], ["/admin/test-wygladu", "Test wyglądu"], ["/admin/zamowienia", "Zamówienia"], null,
   ["/admin/grupy", "Rezerwacje grupowe"], ["/admin/pule", "Pule bileterii"], ["/admin/blokady", "Blokady"], null,
 ];
 
