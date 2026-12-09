@@ -3,7 +3,13 @@ import createMollieClient, { PaymentStatus, Locale } from "@mollie/api-client";
 import { env } from "../env";
 import type { PaymentProvider, PaymentOutcome } from "./types";
 
-const client = () => createMollieClient({ apiKey: env.mollieKey() });
+function client() {
+  const key = env.mollieKey();
+  // Diagnostyka bez ujawniania klucza: poprawny klucz to test_… albo live_… (30 znaków po prefiksie).
+  if (!/^(test|live)_[A-Za-z0-9]{30}$/.test(key))
+    console.error(`MOLLIE_API_KEY ma nieoczekiwany format: zaczyna się od „${key.slice(0, 5)}”, długość ${key.length}. Oczekiwany test_… lub live_… (35/35 znaków).`);
+  return createMollieClient({ apiKey: key });
+}
 
 function toOutcome(s: PaymentStatus): PaymentOutcome {
   if (s === PaymentStatus.paid) return "paid";
