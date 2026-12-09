@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   title: { absolute: "Aktualności – Jesse Cook w Polsce 2027" },
   description: "Zapowiedzi, poradniki dla widzów i teksty o muzyce przed koncertami Jessego Cooka we Wrocławiu (NFM) i w Warszawie (Filharmonia Narodowa).",
   alternates: { canonical: "/aktualnosci", types: { "application/rss+xml": "/rss.xml" } },
+  openGraph: { type: "website", url: "/aktualnosci", title: "Aktualności – Jesse Cook w Polsce 2027", locale: "pl_PL", siteName: "Jesse Cook w Polsce 2027", images: [{ url: "/img/jesse-cook-16x9.jpg", width: 1920, height: 1080, alt: "Jesse Cook z gitarą" }] },
+  twitter: { card: "summary_large_image", images: ["/img/jesse-cook-16x9.jpg"] },
 };
 
 

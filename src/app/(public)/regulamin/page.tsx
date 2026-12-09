@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Regulamin sprzedaży" };
+export const metadata: Metadata = { title: { absolute: "Regulamin sprzedaży biletów – Jesse Cook w Polsce 2027" }, description: "Zasady zakupu biletów online na koncerty Jessego Cooka we Wrocławiu (NFM) i w Warszawie (Filharmonia Narodowa) w 2027 roku.", alternates: { canonical: "/regulamin" } };
 
 export default function Regulamin() {
   return (

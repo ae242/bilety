@@ -73,7 +73,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <p className="eyebrow">Miejsce koncertu</p>
             <h2 className="sec-h">{e.venue.name}</h2>
             {v && <p className="lead">{v.about}</p>}
-            {v && <p>{v.access} <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.mapsQuery)}`} target="_blank" rel="noreferrer">Zobacz na mapie ↗</a></p>}
+            {v && <p>{v.access} <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.mapsQuery)}`} target="_blank" rel="noreferrer" aria-label={`Zobacz na mapie: ${e.venue.name} (otwiera Google Maps)`}>Zobacz na mapie ↗</a></p>}
             <h3 style={{ marginTop: 28 }}>O artyście</h3>
             <p>{ARTIST.short} <Link href="/#o-artyscie">Więcej o Jessem Cooku →</Link></p>
           </div>

@@ -322,6 +322,9 @@ dl.kv dd{margin:0;overflow-wrap:anywhere}
 .site-foot-in{max-width:1360px;margin:0 auto;padding:40px max(4vw,16px) 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;font-size:14px;color:var(--mut)}
 .site-foot-in b{color:var(--ink)}
 .site-foot .brand span{color:var(--ink)}
+.site-foot .brand small{color:var(--acc-ink)}
+.foot-links{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.foot-links a,.foot-links .linkbtn{display:inline-flex;align-items:center;min-height:32px}
 .site-foot-note{max-width:1360px;margin:0 auto;padding:8px max(4vw,16px) 30px;font-size:12.5px;color:var(--mut)}
 
 .ehero{background:var(--hero-bg);color:var(--cream);color-scheme:dark;position:relative;overflow:hidden}

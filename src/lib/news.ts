@@ -4,7 +4,7 @@
  */
 export type Block = { h: string } | { p: string } | { list: string[] };
 export type Article = {
-  slug: string; title: string; lead: string; published: string; updated?: string;
+  slug: string; title: string; /** Krótszy tytuł do wyników Google (do ~60 znaków), gdy title jest dłuższy. */ seoTitle?: string; lead: string; published: string; updated?: string;
   city?: "Wrocław" | "Warszawa"; event?: "jesse-cook-wroclaw-2027" | "jesse-cook-warszawa-2027";
   section: "Zapowiedzi" | "Poradnik widza" | "Muzyka"; keywords: string[]; body: Block[];
 };
@@ -13,6 +13,7 @@ export const ARTICLES: Article[] = [
   {
     slug: "jesse-cook-koncerty-w-polsce-2027-wroclaw-warszawa",
     title: "Jesse Cook wraca do Polski: koncerty we Wrocławiu 28 listopada i w Warszawie 1 grudnia 2027",
+    seoTitle: "Jesse Cook wraca do Polski: Wrocław 28.11 i Warszawa 1.12.2027",
     lead: "Kanadyjski mistrz nuevo flamenco, laureat nagrody Juno, zagra w Narodowym Forum Muzyki we Wrocławiu i w Filharmonii Narodowej w Warszawie. Sprzedaż biletów z wyborem miejsca ruszyła online.",
     published: "2026-12-08T22:30:00+01:00",
     section: "Zapowiedzi",
@@ -53,6 +54,7 @@ export const ARTICLES: Article[] = [
   {
     slug: "koncert-nfm-wroclaw-dojazd-parking-wejscie",
     title: "Koncert w NFM we Wrocławiu: dojazd, parking, wejście – praktyczny przewodnik",
+    seoTitle: "Koncert w NFM Wrocław: dojazd, parking, wejście",
     lead: "Wszystko, co warto wiedzieć przed koncertem Jessego Cooka w Narodowym Forum Muzyki: gdzie jest NFM, jak dojechać, gdzie zaparkować i o której przyjść.",
     published: "2026-12-08T22:20:00+01:00",
     city: "Wrocław", event: "jesse-cook-wroclaw-2027",

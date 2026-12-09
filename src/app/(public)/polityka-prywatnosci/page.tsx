@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Polityka prywatności" };
+export const metadata: Metadata = { title: { absolute: "Polityka prywatności – Jesse Cook w Polsce 2027" }, description: "Jak przetwarzamy dane osobowe przy sprzedaży biletów na koncerty Jessego Cooka w 2027 roku, w tym pliki cookie i statystyki.", alternates: { canonical: "/polityka-prywatnosci" } };
 
 export default function Privacy() {
   return (

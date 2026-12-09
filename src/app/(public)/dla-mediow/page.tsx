@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   title: { absolute: "Dla mediów – Jesse Cook w Polsce 2027: komunikat, zdjęcia, informacje" },
   description: "Biuro prasowe koncertów Jessego Cooka we Wrocławiu i Warszawie 2027: komunikat prasowy, notka do kalendarzy wydarzeń, zdjęcia do pobrania, fakty i kontakt z organizatorem.",
   alternates: { canonical: "/dla-mediow" },
+  openGraph: { type: "website", url: "/dla-mediow", title: "Dla mediów – Jesse Cook w Polsce 2027", locale: "pl_PL", siteName: "Jesse Cook w Polsce 2027", images: [{ url: "/img/jesse-cook-16x9.jpg", width: 1920, height: 1080, alt: "Jesse Cook z gitarą" }] },
+  twitter: { card: "summary_large_image", images: ["/img/jesse-cook-16x9.jpg"] },
 };
 
 const PHOTOS = [

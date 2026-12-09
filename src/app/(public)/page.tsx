@@ -59,7 +59,7 @@ export default async function Home() {
           </div>
           <div className="hero-txt">
             <p className="kicker">Nuevo flamenco · Kanada · trasa 2027</p>
-            <h1 id="hero-h" className="hero-h">Jesse Cook<span>w Polsce</span></h1>
+            <h1 id="hero-h" className="hero-h">Jesse Cook <span>w Polsce</span></h1>
             <p className="hero-lead">Gitarowy wirtuoz, laureat nagrody Juno, który łączy flamenco i rumbę z jazzem i muzyką świata. Dwa wieczory w dwóch najpiękniejszych salach koncertowych kraju.</p>
             <div className="tix">
               {events.map((e, i) => {
@@ -108,7 +108,7 @@ export default async function Home() {
                   <p className="venue-sub">{e.venue.hall} · {e.venue.street} · koncert {time(e.starts_at)}{e.doors_at ? `, wejście od ${time(e.doors_at)}` : ""}</p>
                   {isBirthday(e) && <p className="bday-line">28 listopada Jesse Cook kończy 63 lata – zagra dla Wrocławia w swoje urodziny.</p>}
                   {v && <p>{v.about}</p>}
-                  {v && <p className="muted small">{v.access} <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.mapsQuery)}`} target="_blank" rel="noreferrer">Mapa ↗</a></p>}
+                  {v && <p className="muted small">{v.access} <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.mapsQuery)}`} target="_blank" rel="noreferrer" aria-label={`Mapa: ${e.venue.name} (otwiera Google Maps)`}>Mapa ↗</a></p>}
                   <ul className="prices" aria-label="Ceny biletów">
                     {e.categories.map((c) => <li key={c.code}><i style={{ background: c.color }} />{c.name}<b>{zl(c.price_grosze)}</b></li>)}
                   </ul>

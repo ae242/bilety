@@ -42,7 +42,15 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           </div>
           <div>
             <b>Informacje</b>
-            <p><Link href="/regulamin">Regulamin sprzedaży</Link><br /><Link href="/polityka-prywatnosci">Polityka prywatności</Link><br /><Link href="/#faq">Najczęstsze pytania</Link><br /><Link href="/aktualnosci">Aktualności</Link><br /><Link href="/dla-mediow">Dla mediów</Link><br /><a href="/rss.xml">RSS</a><br /><ConsentLink /></p>
+            <ul className="foot-links">
+              <li><Link href="/regulamin">Regulamin sprzedaży</Link></li>
+              <li><Link href="/polityka-prywatnosci">Polityka prywatności</Link></li>
+              <li><Link href="/#faq">Najczęstsze pytania</Link></li>
+              <li><Link href="/aktualnosci">Aktualności</Link></li>
+              <li><Link href="/dla-mediow">Dla mediów</Link></li>
+              <li><a href="/rss.xml">RSS</a></li>
+              <li><ConsentLink /></li>
+            </ul>
           </div>
         </div>
         <p className="site-foot-note">Zdjęcie: materiały prasowe artysty.</p>

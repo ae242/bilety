@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const a = articleBySlug((await params).slug);
   if (!a) return {};
   return {
-    title: { absolute: a.title.length > 70 ? a.title : `${a.title} | Jesse Cook w Polsce` },
+    title: { absolute: a.seoTitle ?? (a.title.length > 45 ? a.title : `${a.title} | Jesse Cook w Polsce`) },
     description: a.lead.slice(0, 160),
     keywords: a.keywords,
     alternates: { canonical: `/aktualnosci/${a.slug}` },
