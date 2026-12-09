@@ -94,4 +94,4 @@ export const VENUES: Record<string, VenueInfo> = {
 };
 
 export const EN_SUMMARY =
-  "Jesse Cook, the Juno Award–winning Canadian nuevo flamenco guitarist, plays two concerts in Poland in 2027: Wrocław, National Forum of Music (NFM), Main Hall – Sunday 28 November 2027 (the artist's birthday), and Warsaw, National Philharmonic, Concert Hall – Wednesday 1 December 2027. Official tickets with seat selection are sold online at bilety.elfandango.pl; e-tickets (PDF with QR code) are delivered by e-mail.";
+  "Jesse Cook, the Juno Award–winning Canadian nuevo flamenco guitarist, plays two concerts in Poland in 2027: Wrocław, National Forum of Music (NFM), Main Hall – Sunday 28 November 2027 (the artist's birthday), and Warsaw, National Philharmonic, Concert Hall – Wednesday 1 December 2027. Official tickets with seat selection are sold only online at bilety.elfandango.pl (ticket sales open soon; prices will be announced at launch); e-tickets (PDF with QR code) are delivered by e-mail.";

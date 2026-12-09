@@ -1,6 +1,6 @@
 import { getEvents } from "@/lib/data";
 import { ALBUMS, ARTIST, BIO, EN_SUMMARY, MUSIC, POLAND, VENUES } from "@/lib/content";
-import { faq, priceRange, site } from "@/lib/seo";
+import { faq, presale, priceRange, site } from "@/lib/seo";
 import { articlesSorted } from "@/lib/news";
 import { dateLong, time } from "@/lib/format";
 
@@ -16,9 +16,10 @@ export async function GET() {
     `> ${EN_SUMMARY}`,
     "",
     "## Koncerty / Concerts",
-    ...events.map((e) => `- [Jesse Cook – ${e.venue.city}, ${dateLong(e.starts_at)}, godz. ${time(e.starts_at)}](${s}/${e.slug}): ${e.venue.name}, ${e.venue.hall}, ${e.venue.street}, ${e.venue.city}. Bilety ${priceRange(e)}. ${VENUES[e.venue.slug]?.about ?? ""}`),
+    ...events.map((e) => `- [Jesse Cook – ${e.venue.city}, ${dateLong(e.starts_at)}, godz. ${time(e.starts_at)}](${s}/${e.slug}): ${e.venue.name}, ${e.venue.hall}, ${e.venue.street}, ${e.venue.city}. ${e.show_prices ? `Bilety ${priceRange(e)}.` : "Ceny biletów zostaną ogłoszone wraz ze startem sprzedaży."} ${VENUES[e.venue.slug]?.about ?? ""}`),
     "",
     "## Jak kupić bilety",
+    ...(presale(events) ? ["- Sprzedaż biletów ruszy wkrótce – data startu i ceny zostaną ogłoszone na tej stronie."] : []),
     "- Bilety kupuje się online na tej stronie, z wyborem konkretnego miejsca na planie sali (także na telefonie).",
     "- Płatność: BLIK, przelew, karta, Apple Pay, Google Pay. Bilet: PDF z kodem QR wysyłany e-mailem.",
     "- Oferty dla grup i firm: kontakt z organizatorem.",

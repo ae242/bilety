@@ -45,7 +45,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         </figure>
         {a.body.map((b, i) => "h" in b ? <h2 key={i}>{b.h}</h2> : "p" in b ? <p key={i}>{b.p}</p> : <ul key={i}>{b.list.map((li) => <li key={li}>{li}</li>)}</ul>)}
         <div className="article-cta">
-          {a.event ? <Link href={`/${a.event}`} className="btn">Kup bilety – {a.city}</Link> : <>
+          {a.event ? <Link href={`/${a.event}`} className="btn">Koncert – {a.city}: bilety i plan sali</Link> : <>
             <Link href="/jesse-cook-wroclaw-2027" className="btn">Bilety – Wrocław 28.11</Link>
             <Link href="/jesse-cook-warszawa-2027" className="btn">Bilety – Warszawa 1.12</Link>
           </>}

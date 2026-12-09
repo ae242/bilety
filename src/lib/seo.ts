@@ -74,7 +74,7 @@ export function artist() {
 
 type Avail = { total: number; free: number; byCat: Record<string, { total: number; free: number }> };
 const availUrl = (free: number, total: number, open: boolean) =>
-  !open ? "https://schema.org/PreOrder" : free === 0 ? "https://schema.org/SoldOut" : free / Math.max(1, total) < 0.1 ? "https://schema.org/LimitedAvailability" : "https://schema.org/InStock";
+  !open ? "https://schema.org/PreSale" : free === 0 ? "https://schema.org/SoldOut" : free / Math.max(1, total) < 0.1 ? "https://schema.org/LimitedAvailability" : "https://schema.org/InStock";
 
 export function musicEvent(e: EventFull, a: Avail) {
   const url = `${site()}/${e.slug}`;
@@ -105,7 +105,8 @@ export function musicEvent(e: EventFull, a: Avail) {
     },
     performer: { "@id": id("jesse-cook") },
     organizer: { "@id": id("organizer") },
-    offers: {
+    // Ceny ukryte („sprzedaż wkrótce”): sama oferta bez kwot – link do strony i informacja o przedsprzedaży.
+    offers: !e.show_prices ? { "@type": "Offer", url, availability: availUrl(a.free, a.total, e.sales_open), ...(e.sales_start ? { validFrom } : {}), category: "primary" } : {
       "@type": "AggregateOffer",
       url,
       priceCurrency: "PLN",
@@ -140,16 +141,22 @@ export function concertsSentence(events: EventFull[]): string {
 }
 
 export function priceRange(e: EventFull): string {
+  if (!e.show_prices) return "– ceny ogłosimy wraz ze startem sprzedaży";
   const p = e.categories.map((c) => c.price_grosze / 100);
   return `od ${Math.min(...p)} do ${Math.max(...p)} zł`;
 }
+
+/** Czy na stronie obowiązuje tryb „sprzedaż wkrótce” (zamknięta sprzedaż albo ukryte ceny). */
+export const presale = (events: EventFull[]) => events.some((e) => !e.sales_open || !e.show_prices);
 
 export function faq(events: EventFull[]): { q: string; a: string }[] {
   const wro = events.find((e) => e.venue.city === "Wrocław");
   const support = process.env.SUPPORT_EMAIL;
   return [
-    { q: "Kiedy i gdzie Jesse Cook zagra w Polsce w 2027 roku?", a: `Jesse Cook da w 2027 roku dwa koncerty w Polsce: ${concertsSentence(events)}. Bilety są dostępne online na bilety.elfandango.pl.` },
-    { q: "Ile kosztują bilety na koncert Jessego Cooka?", a: events.map((e) => `${e.venue.city}: ${priceRange(e)} (${e.categories.map((c) => `${c.name} ${c.price_grosze / 100} zł`).join(", ")})`).join(". ") + ". Cena zależy od strefy na sali, widocznej w kolorach na planie." },
+    { q: "Kiedy i gdzie Jesse Cook zagra w Polsce w 2027 roku?", a: `Jesse Cook da w 2027 roku dwa koncerty w Polsce: ${concertsSentence(events)}. ${presale(events) ? "Sprzedaż biletów ruszy wkrótce na bilety.elfandango.pl." : "Bilety są dostępne online na bilety.elfandango.pl."}` },
+    events.every((e) => e.show_prices)
+      ? { q: "Ile kosztują bilety na koncert Jessego Cooka?", a: events.map((e) => `${e.venue.city}: ${priceRange(e)} (${e.categories.map((c) => `${c.name} ${c.price_grosze / 100} zł`).join(", ")})`).join(". ") + ". Cena zależy od strefy na sali, widocznej w kolorach na planie." }
+      : { q: "Kiedy ruszy sprzedaż biletów i ile będą kosztować?", a: "Sprzedaż biletów ruszy wkrótce – wyłącznie online na bilety.elfandango.pl, z wyborem miejsca na planie sali. Ceny ogłosimy razem ze startem sprzedaży; będą zależeć od strefy na sali." },
     { q: "Czy mogę sam wybrać miejsce na sali?", a: "Tak. Na stronie koncertu wybierasz konkretne miejsca na interaktywnym planie sali (także na telefonie). Wybrane miejsca rezerwujemy dla Ciebie na 10 minut, abyś spokojnie uzupełnił dane i zapłacił." },
     { q: "W jakiej formie dostanę bilet?", a: "Po opłaceniu zamówienia bilety w PDF z indywidualnym kodem QR przychodzą e-mailem. Możesz je wydrukować albo pokazać na telefonie przy wejściu. Każdy kod wpuszcza jedną osobę i działa jeden raz." },
     { q: "Jakie są formy płatności?", a: "Płatność online przez bezpiecznego operatora płatności: BLIK, szybki przelew, karta płatnicza, Apple Pay i Google Pay." },

@@ -6,7 +6,7 @@ import { dl } from "./Analytics";
 type Level = { id: string; name: string; stage: [number, number, number, number]; stageLabel?: string };
 type Cat = { code: string; name: string; description: string | null; price_grosze: number; color: string };
 type Seat = { id: number; level: string; section: string; row: string; num: number; x: number; y: number; cat: string; free: boolean };
-type Props = { slug: string; title: string; maxPerOrder: number; levels: Level[]; seatRadius: number; categories: Cat[]; salesOpen: boolean };
+type Props = { slug: string; title: string; maxPerOrder: number; levels: Level[]; seatRadius: number; categories: Cat[]; salesOpen: boolean; showPrices?: boolean };
 
 const ERR: Record<string, string> = {
   SEATS_UNAVAILABLE: "Część wybranych miejsc właśnie ktoś zarezerwował. Plan sali jest odświeżony, wybierz inne.",
@@ -80,6 +80,7 @@ export default function SeatPicker(p: Props) {
   function toggle(id: number) {
     const s = byId.get(id);
     if (!s || step !== "select" || !isFree(s)) return;
+    if (!p.salesOpen) { setMsg("Sprzedaż biletów ruszy wkrótce – wtedy wybierzesz tu miejsca."); return; }
     setMsg("");
     setSel((cur) => cur.includes(id) ? cur.filter((x) => x !== id) : cur.length >= p.maxPerOrder ? (setMsg(`Możesz wybrać maksymalnie ${p.maxPerOrder} miejsc.`), cur) : [...cur, id]);
   }
@@ -130,7 +131,8 @@ export default function SeatPicker(p: Props) {
   const chosen = sel.map((id) => byId.get(id)).filter(Boolean) as Seat[];
   const total = chosen.reduce((t, s) => t + cats[s.cat].price_grosze, 0);
   const left = hold ? Math.max(0, Math.round((hold.exp - now) / 1000)) : 0;
-  const desc = (s: Seat) => `${s.section} · rząd ${s.row} · miejsce ${s.num} · ${cats[s.cat]?.name} · ${zl(cats[s.cat]?.price_grosze ?? 0)}`;
+  const prices = p.showPrices !== false;
+  const desc = (s: Seat) => `${s.section} · rząd ${s.row} · miejsce ${s.num} · ${cats[s.cat]?.name}${prices ? ` · ${zl(cats[s.cat]?.price_grosze ?? 0)}` : ""}`;
 
   useEffect(() => { setTouch(matchMedia("(pointer: coarse)").matches); }, []);
   useEffect(() => {
@@ -237,9 +239,9 @@ export default function SeatPicker(p: Props) {
           </svg>
         </div>
         </div>
-        <p className="note hint">{hover || (touch ? "Dotknij plan, żeby przybliżyć, potem dotknij wolne miejsce. Możesz też rozsunąć dwa palce." : "Najedź na miejsce, aby zobaczyć rząd, numer i cenę.")}</p>
+        <p className="note hint">{hover || (touch ? "Dotknij plan, żeby przybliżyć, potem dotknij wolne miejsce. Możesz też rozsunąć dwa palce." : (prices ? "Najedź na miejsce, aby zobaczyć rząd, numer i cenę." : "Najedź na miejsce, aby zobaczyć rząd i numer."))}</p>
         <div className="legend">
-          {p.categories.map((c) => <span key={c.code}><i className="dot" style={{ background: c.color }} />{c.name} · {zl(c.price_grosze)}</span>)}
+          {p.categories.map((c) => <span key={c.code}><i className="dot" style={{ background: c.color }} />{c.name}{prices ? ` · ${zl(c.price_grosze)}` : ""}</span>)}
           <span><i className="dot" style={{ background: "var(--taken)" }} />zajęte</span>
         </div>
       </section>
@@ -248,7 +250,12 @@ export default function SeatPicker(p: Props) {
         <h2>{step === "select" ? "Twoje miejsca" : "Dane do biletów"}</h2>
         {hold && step !== "select" && <p className="note">Miejsca czekają na Ciebie jeszcze <span className="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span></p>}
         {msg && <div className="msg">{msg}</div>}
-        {!p.salesOpen && <div className="msg">Sprzedaż jeszcze się nie rozpoczęła.</div>}
+        {!p.salesOpen ? (
+          <div className="soon-box">
+            <p><b>Sprzedaż biletów ruszy wkrótce.</b></p>
+            <p>Już teraz możesz obejrzeć plan sali i strefy. {prices ? "" : "Ceny ogłosimy razem ze startem sprzedaży. "}Bilety będą dostępne wyłącznie online, na tej stronie, z wyborem miejsca.</p>
+          </div>
+        ) : <>
         {chosen.length ? (
           <ul className="cart">
             {chosen.map((s) => (
@@ -260,6 +267,7 @@ export default function SeatPicker(p: Props) {
         <div className="total"><span>{nTickets(chosen.length)}</span><span className="big">{zl(total)}</span></div>
 
         {step === "select" && <button className="btn block" disabled={!chosen.length || busy || !p.salesOpen} onClick={reserve}>{busy ? "Rezerwuję…" : "Rezerwuję i przechodzę dalej"}</button>}
+        </>}
 
         {step !== "select" && (
           <form onSubmit={pay}>

@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const e = await getEvent((await params).slug);
   if (!e) return {};
   const title = `Jesse Cook ${city(e.venue.city)} ${short(e.starts_at)} – bilety | ${e.venue.name}`;
-  const description = `Koncert Jessego Cooka ${city(e.venue.city)}: ${short(e.starts_at)}, godz. ${time(e.starts_at)}, ${e.venue.name}. Bilety ${priceRange(e)}, wybór miejsca na planie sali, e-bilet QR.`;
+  const description = `Koncert Jessego Cooka ${city(e.venue.city)}: ${short(e.starts_at)}, godz. ${time(e.starts_at)}, ${e.venue.name}. ${!e.sales_open || !e.show_prices ? "Sprzedaż biletów ruszy wkrótce – " : `Bilety ${priceRange(e)}, `}wybór miejsca na planie sali, e-bilet QR.`;
   return {
     title: { absolute: title }, description, alternates: { canonical: `/${e.slug}` },
     openGraph: { type: "website", locale: "pl_PL", title, description, url: `/${e.slug}`, images: [{ url: "/img/jesse-cook-16x9.jpg", width: 1920, height: 1080, alt: "Jesse Cook z gitarą flamenco" }] },
@@ -53,8 +53,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <p className="ehero-date">{dateLong(e.starts_at)} · godz. {time(e.starts_at)}{e.doors_at ? ` · wejście od ${time(e.doors_at)}` : ""}</p>
             <p className="ehero-venue">{e.venue.name}, {e.venue.hall} · {e.venue.street}, {e.venue.city}</p>
             <div className="chips">
-              <span>Bilety {priceRange(e)}</span>
-              <span>{avail.free} wolnych miejsc</span>
+              {e.sales_open && e.show_prices ? <><span>Bilety {priceRange(e)}</span><span>{avail.free} wolnych miejsc</span></> : <span className="gold">Sprzedaż biletów ruszy wkrótce</span>}
               {birthday && <span className="gold">W dniu urodzin artysty</span>}
             </div>
           </div>
@@ -63,8 +62,9 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       </section>
 
       <div className="wrap" id="wybor-miejsc">
-        <h2 className="pick-h">Wybierz miejsca na planie sali</h2>
-        <SeatPicker slug={e.slug} title={e.title} maxPerOrder={e.max_per_order} levels={e.venue.layout.levels} seatRadius={e.venue.layout.seatRadius} categories={e.categories} salesOpen={e.sales_open} />
+        <h2 className="pick-h">{e.sales_open ? "Wybierz miejsca na planie sali" : "Plan sali"}</h2>
+        {!e.sales_open && <p className="soon-note" style={{ marginTop: 0 }}>Sprzedaż biletów ruszy wkrótce – wtedy wybierzesz tu miejsca.{e.show_prices ? "" : " Ceny ogłosimy razem ze startem sprzedaży."}</p>}
+        <SeatPicker slug={e.slug} title={e.title} maxPerOrder={e.max_per_order} levels={e.venue.layout.levels} seatRadius={e.venue.layout.seatRadius} categories={e.categories} salesOpen={e.sales_open} showPrices={e.show_prices} />
       </div>
 
       <section className="sec">

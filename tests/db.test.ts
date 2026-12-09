@@ -391,3 +391,15 @@ describe("test A/B wyglądu", () => {
     expect(r.find((x) => x.variant === "light")!.visitors).toBe(1);
   });
 });
+
+describe("tryb „sprzedaż wkrótce”", () => {
+  it("zamknięta sprzedaż blokuje rezerwacje; przełącznik w panelu otwiera ją i pokazuje ceny", async () => {
+    const id = (await db.query<{ id: string }>(`select id from events where slug=$1`, [W])).rows[0].id;
+    const f = (o: boolean | null, s: boolean | null) => db.query<{ j: { sales_open: boolean; show_prices: boolean } }>(`select admin_set_event_flags($1,$2,$3) j`, [id, o, s]).then((r) => r.rows[0].j);
+    expect(await f(false, false)).toEqual({ sales_open: false, show_prices: false });
+    expect(await err(hold(W, await seatIds(W, 1)))).toContain("SALES_CLOSED");
+    expect(await f(null, true)).toEqual({ sales_open: false, show_prices: true });
+    expect(await f(true, null)).toEqual({ sales_open: true, show_prices: true });
+    expect(await err(hold(W, await seatIds(W, 1)))).toBe("none");
+  });
+});

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getEvents } from "@/lib/data";
 import { ALBUMS, ARTIST, BIO, FACTS, VENUES } from "@/lib/content";
 import { articlesSorted } from "@/lib/news";
-import { breadcrumbs, jsonLdScript, organization, priceRange, site } from "@/lib/seo";
+import { breadcrumbs, jsonLdScript, organization, presale, priceRange, site } from "@/lib/seo";
 import { dateLong, time } from "@/lib/format";
 import { env } from "@/lib/env";
 
@@ -27,8 +27,9 @@ const PHOTOS = [
 export default async function Press() {
   const events = await getEvents();
   const org = env.organizer();
+  const soon = presale(events);
   const support = process.env.SUPPORT_EMAIL;
-  const short = `Jesse Cook – kanadyjski mistrz nuevo flamenco, laureat nagrody Juno – zagra w Polsce: ${events.map((e) => `${e.venue.city}, ${e.venue.name} (${dateLong(e.starts_at)}, ${time(e.starts_at)})`).join(" oraz ")}. Bilety ${events[0] ? priceRange(events[0]) : ""}: ${site().replace("https://", "")}.`;
+  const short = `Jesse Cook – kanadyjski mistrz nuevo flamenco, laureat nagrody Juno – zagra w Polsce: ${events.map((e) => `${e.venue.city}, ${e.venue.name} (${dateLong(e.starts_at)}, ${time(e.starts_at)})`).join(" oraz ")}. ${soon ? `Sprzedaż biletów ruszy wkrótce: ${site().replace("https://", "")}.` : `Bilety ${events[0] ? priceRange(events[0]) : ""}: ${site().replace("https://", "")}.`}`;
   const graph = [organization(), breadcrumbs([{ name: "Jesse Cook w Polsce 2027", url: `${site()}/` }, { name: "Dla mediów", url: `${site()}/dla-mediow` }])];
 
   return (
@@ -52,7 +53,7 @@ export default async function Press() {
                 <td>{e.venue.city}</td>
                 <td>{dateLong(e.starts_at)}, {time(e.starts_at)}{e.doors_at ? <span className="sub">wejście od {time(e.doors_at)}</span> : null}</td>
                 <td>{e.venue.name}, {e.venue.hall}<span className="sub">{e.venue.street}</span></td>
-                <td>{priceRange(e)}</td>
+                <td>{e.show_prices ? priceRange(e) : "ceny wkrótce"}{!e.sales_open && <span className="sub">sprzedaż ruszy wkrótce</span>}</td>
                 <td><Link href={`/${e.slug}`}>{site().replace("https://", "")}/{e.slug}</Link></td>
               </tr>
             ))}</tbody>
@@ -66,7 +67,7 @@ export default async function Press() {
           <p>Pod koniec 2027 roku kanadyjski gitarzysta da w Polsce dwa koncerty: {events.map((e) => `${dateLong(e.starts_at)} w ${e.venue.name} (${e.venue.city})`).join(", a ")}. Wrocławski występ przypada dokładnie w dniu 63. urodzin artysty.</p>
           <p>{BIO[2]}</p>
           <p>{BIO[3]}</p>
-          <p>Bilety w cenach {events[0] ? priceRange(events[0]) : ""} są dostępne na {site().replace("https://", "")} z wyborem miejsca na planie sali. Organizator: {org.name}.</p>
+          <p>{soon ? <>Sprzedaż biletów ruszy wkrótce na {site().replace("https://", "")} – z wyborem miejsca na planie sali; ceny zostaną ogłoszone wraz ze startem sprzedaży.</> : <>Bilety w cenach {events[0] ? priceRange(events[0]) : ""} są dostępne na {site().replace("https://", "")} z wyborem miejsca na planie sali.</>} Organizator: {org.name}.</p>
         </div>
 
         <h2>Fakty w skrócie</h2>

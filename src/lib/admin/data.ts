@@ -9,12 +9,12 @@ export type Stats = {
   sales_by_day: { day: string; tickets: number; revenue: number }[];
 };
 
-export type AdminEvent = { id: string; slug: string; title: string; starts_at: string; sales_open: boolean; venue: { name: string; hall: string; city: string; layout: { levels: { id: string; name: string; stage: [number, number, number, number]; stageLabel?: string }[]; seatRadius: number } }; categories: { code: string; name: string; price_grosze: number; color: string; sort: number }[] };
+export type AdminEvent = { id: string; slug: string; title: string; starts_at: string; sales_open: boolean; show_prices: boolean; venue: { name: string; hall: string; city: string; layout: { levels: { id: string; name: string; stage: [number, number, number, number]; stageLabel?: string }[]; seatRadius: number } }; categories: { code: string; name: string; price_grosze: number; color: string; sort: number }[] };
 
 export async function adminEvents(): Promise<AdminEvent[]> {
   const { data, error } = await db()
     .from("events")
-    .select("id,slug,title,starts_at,sales_open,venue:venues(name,hall,city,layout),categories:price_categories(code,name,price_grosze,color,sort)")
+    .select("id,slug,title,starts_at,sales_open,show_prices,venue:venues(name,hall,city,layout),categories:price_categories(code,name,price_grosze,color,sort)")
     .order("starts_at");
   if (error) throw error;
   return (data as unknown as AdminEvent[]).map((e) => ({ ...e, categories: [...e.categories].sort((a, b) => a.sort - b.sort) }));

@@ -9,12 +9,14 @@ export type Category = { code: string; name: string; description: string | null;
 export type EventFull = {
   id: string; slug: string; title: string; description: string | null; starts_at: string; doors_at: string | null;
   sales_open: boolean; sales_start?: string | null; max_per_order: number; hold_minutes: number; venue: Venue; categories: Category[];
+  /** false = ceny ukryte („sprzedaż wkrótce”): price_grosze w kategoriach jest wtedy 0 i nie trafia na stronę. */
+  show_prices: boolean;
 };
 
 export async function getEvents(): Promise<EventFull[]> {
   const { data, error } = await db()
     .from("events")
-    .select("id,slug,title,description,starts_at,doors_at,sales_open,sales_start,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,color,sort)")
+    .select("id,slug,title,description,starts_at,doors_at,sales_open,show_prices,sales_start,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,color,sort)")
     .order("starts_at");
   if (error) throw error;
   return (data as unknown as EventFull[]).map(sortCats);
@@ -23,7 +25,7 @@ export async function getEvents(): Promise<EventFull[]> {
 export async function getEvent(slug: string): Promise<EventFull | null> {
   const { data, error } = await db()
     .from("events")
-    .select("id,slug,title,description,starts_at,doors_at,sales_open,sales_start,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,color,sort)")
+    .select("id,slug,title,description,starts_at,doors_at,sales_open,show_prices,sales_start,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,color,sort)")
     .eq("slug", slug)
     .maybeSingle();
   if (error) throw error;
@@ -31,7 +33,9 @@ export async function getEvent(slug: string): Promise<EventFull | null> {
 }
 
 function sortCats(e: EventFull): EventFull {
-  return { ...e, categories: [...e.categories].sort((a, b) => ((a as { sort?: number }).sort ?? 0) - ((b as { sort?: number }).sort ?? 0)) };
+  const cats = [...e.categories].sort((a, b) => ((a as { sort?: number }).sort ?? 0) - ((b as { sort?: number }).sort ?? 0));
+  // Ukryte ceny nie wychodzą z serwera (ani w HTML, ani w danych dla przeglądarki).
+  return { ...e, show_prices: e.show_prices !== false, categories: e.show_prices === false ? cats.map((c) => ({ ...c, price_grosze: 0 })) : cats };
 }
 
 export type OrderView = {

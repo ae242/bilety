@@ -6,6 +6,7 @@ export const ADMIN_ERRORS: Record<string, string> = {
   NO_SEATS: "Najpierw zaznacz miejsca.",
   CONTACT_REQUIRED: "Uzupełnij imię i nazwisko oraz e-mail osoby kontaktowej – na ten adres trafią bilety.",
   ORDER_NOT_CANCELLABLE: "Anulować można tylko opłacone zamówienie (albo konflikt). Oczekujące wygaśnie samo.",
+  EVENT_NOT_FOUND: "Nie ma takiego koncertu.",
   ORDER_NOT_FOUND: "Nie ma takiego zamówienia.",
   ALLOCATION_HAS_ORDER: "Tej pozycji nie można usunąć – ma wystawione bilety (zamówienie zostaje w rozliczeniach). Możesz ją tylko zamknąć.",
   ALLOCATION_HAS_SALES: "Nie można usunąć puli, w której bileteria sprzedała miejsca – ta sprzedaż jest potrzebna w rozliczeniu. Zamknij pulę, aby zwrócić niesprzedane miejsca.",

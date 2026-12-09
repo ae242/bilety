@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { adminEvents, eventStats, ORDER_STATUS, SOURCE, type Stats } from "@/lib/admin/data";
 import { SEAT_STATES } from "@/lib/admin/states";
 import { dateLong, time, zl } from "@/lib/format";
+import { currentAdmin } from "@/lib/admin/auth";
+import EventSettings from "@/components/admin/EventSettings";
 
 export const metadata = { title: "Pulpit" };
 
@@ -13,7 +15,7 @@ function counts(s: Stats): Record<string, number> {
 }
 
 export default async function Dashboard() {
-  const events = await adminEvents();
+  const [events, me] = await Promise.all([adminEvents(), currentAdmin()]);
   const stats = await Promise.all(events.map((e) => eventStats(e.id)));
   const [{ data: recent }, { data: expiring }] = await Promise.all([
     db().from("orders").select("id,ref,status,source,full_name,total_grosze,created_at,event:events(venue:venues(city))").order("created_at", { ascending: false }).limit(8),
@@ -39,8 +41,12 @@ export default async function Dashboard() {
             <section key={e.id} className="card">
               <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
                 <div><h2 style={{ margin: 0 }}>{e.venue.city}</h2><div className="note">{dateLong(e.starts_at)}, {time(e.starts_at)} · {e.venue.name}</div></div>
-                <span className={`badge ${e.sales_open ? "b-paid" : "b-cancelled"}`}>{e.sales_open ? "sprzedaż otwarta" : "sprzedaż zamknięta"}</span>
+                <div className="row" style={{ justifyContent: "flex-end" }}>
+                  <span className={`badge ${e.sales_open ? "b-paid" : "b-cancelled"}`}>{e.sales_open ? "sprzedaż otwarta" : "sprzedaż zamknięta"}</span>
+                  {!e.show_prices && <span className="badge">ceny ukryte</span>}
+                </div>
               </div>
+              {me?.role === "admin" && <div style={{ margin: "10px 0" }}><EventSettings eventId={e.id} city={e.venue.city} salesOpen={e.sales_open} showPrices={e.show_prices} categories={e.categories} /></div>}
               <div className="meter" role="img" aria-label={`Sprzedane ${sold} z ${s.capacity}`}>
                 {SEAT_STATES.map((st) => c[st.key] > 0 && <i key={st.key} title={`${st.label}: ${c[st.key]}`} style={{ width: `${(c[st.key] / s.capacity) * 100}%`, background: st.color }} />)}
               </div>

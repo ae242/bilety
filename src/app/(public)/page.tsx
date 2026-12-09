@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { availability, getEvents, type EventFull } from "@/lib/data";
 import { ALBUMS, ARTIST, BIO, EN_SUMMARY, FACTS, MUSIC, POLAND, VENUES } from "@/lib/content";
-import { artist, breadcrumbs, faq, faqPage, jsonLdScript, musicEvent, organization, site, website } from "@/lib/seo";
+import { artist, breadcrumbs, faq, faqPage, jsonLdScript, musicEvent, organization, presale, site, website } from "@/lib/seo";
 import { TZ, time, zl } from "@/lib/format";
 import { articlesSorted } from "@/lib/news";
 
@@ -29,6 +29,8 @@ const fmtWeek = (iso: string) => new Intl.DateTimeFormat("pl-PL", { timeZone: TZ
 const isBirthday = (e: EventFull) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, month: "2-digit", day: "2-digit" }).format(new Date(e.starts_at)) === ARTIST.birthDate.slice(5);
 const minPrice = (e: EventFull) => Math.min(...e.categories.map((c) => c.price_grosze));
 
+const SOON = { label: "Sprzedaż wkrótce", cls: "soon" };
+
 function stock(free: number, total: number) {
   if (free === 0) return { label: "Wyprzedane", cls: "out" };
   const r = free / Math.max(1, total);
@@ -39,6 +41,7 @@ function stock(free: number, total: number) {
 
 export default async function Home() {
   const events = await getEvents();
+  const soon = presale(events);
   const avail = await Promise.all(events.map((e) => availability(e.slug)));
   const qa = faq(events);
   const graph = [
@@ -63,23 +66,23 @@ export default async function Home() {
             <p className="hero-lead">Gitarowy wirtuoz, laureat nagrody Juno, który łączy flamenco i rumbę z jazzem i muzyką świata. Dwa wieczory w dwóch najpiękniejszych salach koncertowych kraju.</p>
             <div className="tix">
               {events.map((e, i) => {
-                const s = stock(avail[i].free, avail[i].total);
+                const s = e.sales_open ? stock(avail[i].free, avail[i].total) : SOON;
                 return (
                   <Link key={e.slug} href={`/${e.slug}`} className="tix-card">
                     <div className="tix-date">{fmtDay(e.starts_at)}<small>{new Date(e.starts_at).getFullYear()}</small></div>
                     <div className="tix-body">
                       <b>{e.venue.city}</b>
                       <span>{e.venue.name}</span>
-                      <span className="tix-meta">{fmtWeek(e.starts_at).split(",")[0]}, godz. {time(e.starts_at)} · od {zl(minPrice(e))}</span>
+                      <span className="tix-meta">{fmtWeek(e.starts_at).split(",")[0]}, godz. {time(e.starts_at)}{e.show_prices ? ` · od ${zl(minPrice(e))}` : ""}</span>
                       {isBirthday(e) && <span className="tix-bday">W dniu urodzin artysty</span>}
                     </div>
                     <span className={`tix-stock ${s.cls}`}>{s.label}</span>
-                    <span className="tix-cta">Wybierz miejsca →</span>
+                    <span className="tix-cta">{e.sales_open ? "Wybierz miejsca →" : "Szczegóły koncertu →"}</span>
                   </Link>
                 );
               })}
             </div>
-            <p className="hero-note">Oficjalna sprzedaż · wybór miejsca na planie sali · e-bilet z kodem QR na e-mail</p>
+            <p className="hero-note">{soon ? "Sprzedaż biletów ruszy wkrótce · wybór miejsca na planie sali · e-bilet z kodem QR na e-mail" : "Oficjalna sprzedaż · wybór miejsca na planie sali · e-bilet z kodem QR na e-mail"}</p>
           </div>
         </div>
       </section>
@@ -97,7 +100,7 @@ export default async function Home() {
           <div className="venues">
             {events.map((e, i) => {
               const v = VENUES[e.venue.slug];
-              const s = stock(avail[i].free, avail[i].total);
+              const s = e.sales_open ? stock(avail[i].free, avail[i].total) : SOON;
               return (
                 <article key={e.slug} className="venue">
                   <div className="venue-head">
@@ -109,10 +112,12 @@ export default async function Home() {
                   {isBirthday(e) && <p className="bday-line">28 listopada Jesse Cook kończy 63 lata – zagra dla Wrocławia w swoje urodziny.</p>}
                   {v && <p>{v.about}</p>}
                   {v && <p className="muted small">{v.access} <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.mapsQuery)}`} target="_blank" rel="noreferrer" aria-label={`Mapa: ${e.venue.name} (otwiera Google Maps)`}>Mapa ↗</a></p>}
-                  <ul className="prices" aria-label="Ceny biletów">
-                    {e.categories.map((c) => <li key={c.code}><i style={{ background: c.color }} />{c.name}<b>{zl(c.price_grosze)}</b></li>)}
-                  </ul>
-                  <Link href={`/${e.slug}`} className="btn block">Kup bilety – {e.venue.city}</Link>
+                  {e.show_prices
+                    ? <ul className="prices" aria-label="Ceny biletów">
+                        {e.categories.map((c) => <li key={c.code}><i style={{ background: c.color }} />{c.name}<b>{zl(c.price_grosze)}</b></li>)}
+                      </ul>
+                    : <p className="soon-note">Ceny biletów ogłosimy wraz ze startem sprzedaży.</p>}
+                  <Link href={`/${e.slug}`} className={`btn block${e.sales_open ? "" : " ghost"}`}>{e.sales_open ? `Kup bilety – ${e.venue.city}` : `Szczegóły koncertu – ${e.venue.city}`}</Link>
                 </article>
               );
             })}
