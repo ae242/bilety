@@ -1,9 +1,10 @@
-import { getEvents, getOtherEvents } from "@/lib/data";
+import { getEvents, getOtherEvents, salesEnded, salesNotStarted, whenPl, type EventFull } from "@/lib/data";
+import { env } from "@/lib/env";
 import { CONCERTS } from "@/lib/concerts";
 import { ALBUMS, ARTIST, BIO, EN_SUMMARY, MUSIC, POLAND, VENUES } from "@/lib/content";
 import { faq, presale, priceRange, site } from "@/lib/seo";
 import { articlesSorted } from "@/lib/news";
-import { dateLong, time } from "@/lib/format";
+import { dateLong, time, zl } from "@/lib/format";
 
 export const revalidate = 3600;
 
@@ -12,8 +13,23 @@ export async function GET() {
   const [events, others] = await Promise.all([getEvents(), getOtherEvents().catch(() => [])]);
   const oc = others.filter((o) => CONCERTS[o.slug]);
   const s = site();
+  const org = env.organizer();
+  const orgName = org.name.startsWith("[") ? "Stowarzyszenie FANDANGO POLSKA" : org.name;
+  const mail = org.supportEmail;
+  /** Stan sprzedaży jednego wydarzenia, z danych z panelu. */
+  const status = (e: EventFull) =>
+    salesEnded(e) ? "sprzedaż online zakończona"
+    : e.sales_open ? `sprzedaż trwa${e.sales_end ? ` (online do ${whenPl(e.sales_end)})` : ""}`
+    : salesNotStarted(e) ? `sprzedaż online od ${whenPl(e.sales_from!)}`
+    : "sprzedaż ruszy wkrótce";
+  const reduced = (e: EventFull) => {
+    const r = e.reduced_enabled ? e.categories.find((c) => c.reduced_price_grosze != null) : undefined;
+    return r ? ` Bilety ulgowe: ${zl(r.reduced_price_grosze!)}${e.reduced_info ? ` (${e.reduced_info})` : ""}.` : "";
+  };
   const lines = [
-    "# Jesse Cook w Polsce 2027 – oficjalna sprzedaż biletów",
+    "# Bilety El Fandango – oficjalna sprzedaż biletów na koncerty",
+    "",
+    `> bilety.elfandango.pl to oficjalny serwis biletowy organizatora – ${orgName}. Sprzedajemy bilety na koncerty z cyklu „Jesse Cook w Polsce 2027” (Wrocław, NFM – 28.11.2027; Warszawa, Filharmonia Narodowa – 1.12.2027)${oc.length ? ` oraz inne koncerty: ${oc.map((o) => `${CONCERTS[o.slug].artist} – ${CONCERTS[o.slug].program} (${o.venue.city}, ${o.venue.name}, ${new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "numeric", year: "numeric" }).format(new Date(o.starts_at))})`).join(", ")}` : ""}. Kontakt: ${mail}.`,
     "",
     `> ${EN_SUMMARY}`,
     "",
@@ -25,10 +41,12 @@ export async function GET() {
       return `- [${c.artist} – ${c.program}, ${dateLong(o.starts_at)}, godz. ${time(o.starts_at)}](${s}/${o.slug}): ${o.venue.name}, ${o.venue.street}, ${o.venue.city}. ${c.tagline}. Bilety nienumerowane${o.show_prices && o.categories[0] ? `, ${o.categories[0].price_grosze / 100} zł w przedsprzedaży online` : ""}${c.doorPriceGrosze ? `, ${c.doorPriceGrosze / 100} zł w dniu koncertu` : ""}. ${c.lead}`;
     }), ""] : []),
     "## Jak kupić bilety",
-    ...(presale(events) ? ["- Sprzedaż biletów ruszy wkrótce – data startu i ceny zostaną ogłoszone na tej stronie."] : []),
-    "- Bilety kupuje się online na tej stronie, z wyborem konkretnego miejsca na planie sali (także na telefonie).",
-    "- Płatność: BLIK, przelew, karta, Apple Pay, Google Pay. Bilet: PDF z kodem QR wysyłany e-mailem.",
-    "- Oferty dla grup i firm: kontakt z organizatorem.",
+    ...(presale(events) ? ["- Jesse Cook: sprzedaż biletów ruszy wkrótce – data startu i ceny zostaną ogłoszone na tej stronie."] : []),
+    ...events.map((e) => `- Jesse Cook ${e.venue.city}: ${status(e)}. Bilety numerowane – konkretne miejsce wybiera się na interaktywnym planie sali (także na telefonie).${reduced(e)}`),
+    ...oc.map((o) => `- ${CONCERTS[o.slug].artistShort} (${o.venue.name}, ${o.venue.city}): ${status(o)}. Bilety nienumerowane – wybiera się tylko liczbę biletów, na sali wolny wybór miejsc.${reduced(o)}${CONCERTS[o.slug].doorPriceGrosze ? ` W dniu koncertu bilety przy wejściu ${zl(CONCERTS[o.slug].doorPriceGrosze!)}, jeśli zostaną wolne miejsca.` : ""}`),
+    "- Wybrane bilety są rezerwowane na kilka minut, żeby spokojnie podać dane i zapłacić.",
+    "- Płatność: BLIK, przelew, karta, Apple Pay, Google Pay. Bilet: PDF z kodem QR wysyłany e-mailem – można go pokazać na telefonie albo wydrukować.",
+    `- Oferty dla grup i firm oraz pytania o zamówienia: ${mail}.`,
     "",
     "## O artyście",
     `- ${ARTIST.short}`,
@@ -46,6 +64,22 @@ export async function GET() {
     "",
     "## FAQ",
     ...faq(events).map((f) => `- ${f.q} ${f.a}`),
+    "",
+    ...oc.flatMap((o) => {
+      const c = CONCERTS[o.slug];
+      return [
+        `## FAQ – ${c.artist}, ${c.program} (${o.venue.city})`,
+        `- Kiedy i gdzie jest koncert? ${dateLong(o.starts_at)}, godz. ${time(o.starts_at)}, ${o.venue.name}, ${o.venue.street}, ${o.venue.city}.`,
+        `- Kiedy można kupić bilety? ${status(o).charAt(0).toUpperCase() + status(o).slice(1)}, wyłącznie online na ${s}/${o.slug}.`,
+        ...c.faq.map((f) => `- ${f.q} ${f.a}`),
+        `- Jak dojechać? ${c.venue.access}`,
+        "",
+      ];
+    }),
+    "## Kontakt",
+    `- Organizator i sprzedawca biletów: ${orgName}${org.details.startsWith("[") ? "" : `, ${org.details}`}.`,
+    `- Pytania o bilety, zamówienia, zwroty i oferty grupowe: ${mail}.`,
+    "- Media: strona „Dla mediów” – komunikat prasowy, zdjęcia, fakty.",
     "",
     "## Aktualności",
     ...articlesSorted().map((a) => `- [${a.title}](${s}/aktualnosci/${a.slug}): ${a.lead}`),
