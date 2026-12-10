@@ -59,8 +59,9 @@ async function api(method: "GET" | "POST" | "PUT", path: string, body?: unknown)
 const pl = (value: string) => ({ defaultValue: { language: "pl-PL", value } });
 const safeId = (s: string) => s.replace(/[^A-Za-z0-9._-]/g, "_");
 
-function classBody(c: NonNullable<ReturnType<typeof cfg>>, o: OrderView, id: string) {
-  const ev = o.event;
+type Ev = Pick<OrderView["event"], "slug" | "title" | "starts_at" | "doors_at" | "venue">;
+
+function classBody(ev: Ev, id: string) {
   const site = env.siteUrl();
   return {
     id,
@@ -77,16 +78,24 @@ function classBody(c: NonNullable<ReturnType<typeof cfg>>, o: OrderView, id: str
   };
 }
 
+/** Klasa biletu (= koncert) w Google Wallet – tworzona, jeśli jej nie ma. Zwraca jej id. */
+export async function ensureClass(ev: Ev): Promise<string> {
+  const c = cfg();
+  if (!c) throw new Error("GOOGLE_WALLET_NOT_CONFIGURED");
+  const classId = `${c.issuer}.${safeId(ev.slug)}`;
+  const cls = await api("GET", `eventTicketClass/${classId}`);
+  if (cls.status === 404) {
+    const r = await api("POST", "eventTicketClass", classBody(ev, classId));
+    if (r.status >= 300 && r.status !== 409) throw new Error(`Google Wallet: klasa ${r.status} ${JSON.stringify(r.json).slice(0, 300)}`);
+  } else if (cls.status >= 300) throw new Error(`Google Wallet: klasa ${cls.status} ${JSON.stringify(cls.json).slice(0, 300)}`);
+  return classId;
+}
+
 /** Link „Zapisz w Portfelu Google” dla wszystkich ważnych biletów zamówienia. */
 export async function googleWalletLink(o: OrderView): Promise<string> {
   const c = cfg();
   if (!c) throw new Error("GOOGLE_WALLET_NOT_CONFIGURED");
-  const classId = `${c.issuer}.${safeId(o.event.slug)}`;
-  const cls = await api("GET", `eventTicketClass/${classId}`);
-  if (cls.status === 404) {
-    const r = await api("POST", "eventTicketClass", classBody(c, o, classId));
-    if (r.status >= 300 && r.status !== 409) throw new Error(`Google Wallet: klasa ${r.status} ${JSON.stringify(r.json).slice(0, 300)}`);
-  } else if (cls.status >= 300) throw new Error(`Google Wallet: klasa ${cls.status} ${JSON.stringify(cls.json).slice(0, 300)}`);
+  const classId = await ensureClass(o.event);
 
   const end = new Date(new Date(o.event.starts_at).getTime() + 6 * 3600_000).toISOString();
   const bySeat = new Map(o.items.map((i) => [i.seat_id, i]));
