@@ -138,7 +138,7 @@ export async function issueOrderDoc(orderId: string): Promise<IssuedDoc | null> 
         customer: { id: customerId },
         items: [...lines.values()].map((l) => ({ name: l.name, unit: "szt", vatRate: cfg.vatRate, price: (l.price / 100).toFixed(2), quantity: String(l.quantity) })),
         payment: { method: cfg.paymentMethod, termDate: date },
-        printNotes: `Zamówienie ${o.id.slice(0, 8).toUpperCase()} · bilety.elfandango.pl · zapłacono online`,
+        printNotes: [`Zamówienie ${o.id.slice(0, 8).toUpperCase()}`, type === "par" ? [o.full_name, o.email].filter(Boolean).join(", ") : null, "bilety.elfandango.pl · zapłacono online"].filter(Boolean).join(" · ").slice(0, 500),
       });
       id = Number(doc.id);
       if (!id) throw new FirminoError(`Firmino nie zwróciło id dokumentu: ${JSON.stringify(doc).slice(0, 200)}`);
