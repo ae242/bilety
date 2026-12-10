@@ -192,7 +192,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         <section className="card">
           <h2>Jak czytać te dane</h2>
           <ul className="note" style={{ paddingLeft: 18, marginTop: 0, lineHeight: 1.6 }}>
-            <li>GA4 liczy tylko osoby, które kliknęły „Akceptuję” w banerze zgody, więc liczby są niższe niż w systemie biletowym. Do rozliczeń używaj zakładek Zamówienia i Plan sprzedaży.</li>
+            <li>GA4 liczy tylko osoby, które kliknęły „Akceptuję statystyki” w banerze zgody, więc liczby są niższe niż w systemie biletowym. Do rozliczeń używaj zakładek Zamówienia i Plan sprzedaży.</li>
             <li>Dane w GA4 pojawiają się z opóźnieniem do kilku godzin; „teraz na stronie” jest na żywo.</li>
             <li>Strzałki ▲▼ porównują z poprzednim okresem tej samej długości.</li>
             <li>Konwersja wariantu = kupujący ÷ osoby, które obejrzały koncert.</li>

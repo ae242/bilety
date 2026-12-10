@@ -41,7 +41,7 @@ export default function Analytics({ policyHref = "/polityka-prywatnosci" }: { po
 
   function decide(granted: boolean) {
     const v = granted ? "granted" : "denied";
-    gtag("consent", "update", { analytics_storage: v, ad_storage: v, ad_user_data: v, ad_personalization: v });
+    gtag("consent", "update", { analytics_storage: v, ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
     try { localStorage.setItem(KEY, v); } catch {}
     dl(granted ? "consent_granted" : "consent_denied");
     setAsk(false);
@@ -50,7 +50,7 @@ export default function Analytics({ policyHref = "/polityka-prywatnosci" }: { po
   const init = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
 var c=null;try{c=localStorage.getItem("${KEY}")}catch(e){}
 gtag("consent","default",{analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",wait_for_update:500});
-if(c==="granted")gtag("consent","update",{analytics_storage:"granted",ad_storage:"granted",ad_user_data:"granted",ad_personalization:"granted"});
+if(c==="granted")gtag("consent","update",{analytics_storage:"granted"});
 try{var ab=document.documentElement.dataset.ab,th=document.documentElement.dataset.theme;dataLayer.push({site_theme:th||null,ab_variant:ab||null});}catch(e){}
 dataLayer.push({"gtm.start":new Date().getTime(),event:"gtm.js"});`;
 
@@ -61,10 +61,10 @@ dataLayer.push({"gtm.start":new Date().getTime(),event:"gtm.js"});`;
       <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style={{ display: "none", visibility: "hidden" }} title="GTM" /></noscript>
       {ask && (
         <div className="consent" role="dialog" aria-live="polite" aria-label="Zgoda na pliki cookie">
-          <p>Używamy plików cookie Google Analytics, żeby mierzyć ruch i ulepszać sprzedaż biletów. Możesz się zgodzić albo odmówić – strona działa tak samo. <Link href={policyHref}>Polityka prywatności</Link></p>
+          <p><b>Twoja prywatność.</b> Pliki cookie niezbędne zapewniają działanie strony i sprzedaży biletów. Za Twoją zgodą używamy też plików cookie Google Analytics do statystyk ruchu – bez reklam. Strona działa tak samo bez zgody, a decyzję zmienisz w „Ustawieniach cookies” w stopce. <Link href={policyHref}>Polityka prywatności</Link></p>
           <div className="row">
-            <button className="btn sm ghost" onClick={() => decide(false)}>Odrzucam</button>
-            <button className="btn sm" onClick={() => decide(true)}>Akceptuję</button>
+            <button className="btn sm ghost" onClick={() => decide(false)}>Odrzucam statystyki</button>
+            <button className="btn sm" onClick={() => decide(true)}>Akceptuję statystyki</button>
           </div>
         </div>
       )}

@@ -1,4 +1,5 @@
 "use client";
+import CheckoutConsents from "./CheckoutConsents";
 import InvoiceFields, { invoiceFromForm } from "@/components/InvoiceFields";
 import { useCallback, useEffect, useState } from "react";
 import { abVariant, activeTheme, track } from "./track";
@@ -204,9 +205,8 @@ export default function GaPicker(p: Props) {
             <label htmlFor="email">E-mail na bilety</label><input id="email" name="email" type="email" required autoComplete="email" />
             <label htmlFor="phone">Telefon (opcjonalnie)</label><input id="phone" name="phone" type="tel" autoComplete="tel" />
             <InvoiceFields />
-            <div className="check"><input id="terms" name="terms" type="checkbox" required /><label htmlFor="terms" style={{ margin: 0 }}>Akceptuję <a href="/regulamin" target="_blank">regulamin sprzedaży</a> i zapoznałem/am się z <a href="/polityka-prywatnosci" target="_blank">polityką prywatności</a>.</label></div>
-            <div className="check"><input id="marketing" name="marketing" type="checkbox" /><label htmlFor="marketing" style={{ margin: 0 }}>Chcę dostawać informacje o kolejnych koncertach (opcjonalnie).</label></div>
-            <button className="btn block" disabled={busy || rehold}>{busy ? "Przechodzę do płatności…" : rehold ? "Aktualizuję rezerwację…" : `Płacę ${zl(total)}`}</button>
+            <CheckoutConsents />
+            <button className="btn block" disabled={busy || rehold}>{busy ? "Przechodzę do płatności…" : rehold ? "Aktualizuję rezerwację…" : `Kupuję i płacę ${zl(total)}`}</button>
             <p className="note">BLIK, przelew, karta, Apple Pay lub Google Pay na bezpiecznej stronie operatora płatności.</p>
             <button type="button" className="btn ghost block" style={{ marginTop: 8 }} onClick={() => { setStep("select"); setMsg(""); }} disabled={busy}>Zmień bilety</button>
           </form>
