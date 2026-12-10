@@ -60,6 +60,10 @@ export function person(p: Person) {
     worksFor: { "@id": id("organizer") },
     knowsAbout: p.knowsAbout,
     ...(p.email ? { email: p.email } : {}),
+    ...(p.image ? { image: { "@type": "ImageObject", url: `${site()}${p.image.src}`, width: p.image.w, height: p.image.h, caption: p.image.alt } } : {}),
+    ...(p.alumniOf ? { alumniOf: p.alumniOf.map((name) => ({ "@type": "CollegeOrUniversity", name })) } : {}),
+    ...(p.roles ? { affiliation: p.roles.map((r) => ({ "@type": "Organization", name: r.org })) } : {}),
+    homeLocation: { "@type": "Place", name: "Wrocław" },
   };
 }
 

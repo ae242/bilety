@@ -17,6 +17,11 @@ export const ORG_FACTS = {
 export type Person = {
   slug: string; name: string; role: string; jobTitle: string; short: string; bio: string[];
   email?: string; phone?: string; knowsAbout: string[];
+  image?: { src: string; w: number; h: number; alt: string; credit: string };
+  roles?: { title: string; org: string; since: string }[];
+  experience?: { title: string; years?: string; text: string }[];
+  education?: string[];
+  alumniOf?: string[];
 };
 
 export const PEOPLE: Record<string, Person> = {
@@ -24,17 +29,35 @@ export const PEOPLE: Record<string, Person> = {
     slug: "katarzyna-krzysztyniak",
     name: "Katarzyna Krzysztyniak",
     role: "Prezeska Stowarzyszenia FANDANGO POLSKA",
-    jobTitle: "Prezeska stowarzyszenia, dyrektorka zarządzająca Festiwalu Flamenco Miasto Krasnali",
-    short: "Prezeska Stowarzyszenia FANDANGO POLSKA i dyrektorka zarządzająca Festiwalu Flamenco Miasto Krasnali we Wrocławiu. Promotorka i organizatorka koncertów.",
+    jobTitle: "Prezeska Stowarzyszenia FANDANGO POLSKA, producentka i dyrektorka wydarzeń muzycznych",
+    short: "Producentka i dyrektorka wydarzeń muzycznych z ponad 20-letnim doświadczeniem: Guitar Masters, Gitarowy Rekord Świata, Festiwal Flamenco Miasto Krasnali. Prezeska Stowarzyszenia FANDANGO POLSKA.",
     bio: [
-      "Katarzyna Krzysztyniak jest prezeską Stowarzyszenia FANDANGO POLSKA i dyrektorką zarządzającą Festiwalu Flamenco Miasto Krasnali (Ciudad de Duendes) we Wrocławiu.",
-      "Jest promotorką i organizatorką wielu wydarzeń muzycznych: od comiesięcznego cyklu Wieczory Flamenco, przez koncerty festiwalowe w Narodowym Forum Muzyki, po koncerty Jessego Cooka w Polsce w 2027 roku.",
-      "Na tej stronie pisze o koncertach, które organizuje stowarzyszenie, i odpowiada za kontakt z mediami.",
+      "Katarzyna Krzysztyniak od ponad 20 lat organizuje międzynarodowe festiwale, koncerty i produkcje kulturalne. Jest prezeską Stowarzyszenia FANDANGO POLSKA (od 2021 roku), dyrektorką zarządzającą Festiwalu Flamenco Miasto Krasnali (Ciudad de Duendes) we Wrocławiu oraz założycielką agencji KA – International Art Management (od 2009 roku).",
+      "Przez ponad dekadę (2005–2016) kierowała jako dyrektorka zarządzająca i wykonawcza Guitar Masters – międzynarodowym konkursem i festiwalem gitarowym we Wrocławiu z koncertami, kursami mistrzowskimi, programem edukacyjnym i międzynarodowym jury. Współtworzyła też Gitarowy Rekord Świata – wielkie wydarzenie plenerowe z tysiącami uczestników.",
+      "Współpracowała z artystami z Hiszpanii, Austrii, Kanady i innych krajów – m.in. z Jessem Cookiem, Steve’em Vaiem i zespołem Giulia y los Tellarini. Odpowiada za cały cykl wydarzenia: od koncepcji i budżetu, przez umowy z artystami, logistykę tras i współpracę z instytucjami, po konferencje prasowe i kontakt z mediami.",
+      "Jest absolwentką Akademii Muzycznej we Wrocławiu (magisterium z teorii muzyki). Na tej stronie pisze o koncertach, które organizuje stowarzyszenie.",
     ],
     email: "kasia@elfandango.pl",
     phone: "+48 793 355 877",
-    knowsAbout: ["flamenco", "organizacja koncertów", "muzyka gitarowa", "kultura hiszpańska"],
+    knowsAbout: ["flamenco", "muzyka gitarowa", "organizacja koncertów i festiwali", "produkcja wydarzeń międzynarodowych", "teoria muzyki", "kultura hiszpańska"],
+    image: { src: "/img/katarzyna-krzysztyniak.jpg", w: 600, h: 750, alt: "Katarzyna Krzysztyniak na scenie, przy mikrofonie, w świetle reflektora", credit: "fot. Wolna Twórczość" },
+    roles: [
+      { title: "Prezeska", org: "Stowarzyszenie FANDANGO POLSKA", since: "2021" },
+      { title: "Założycielka i szefowa", org: "KA – International Art Management", since: "2009" },
+    ],
+    experience: [
+      { title: "Guitar Masters – międzynarodowy konkurs i festiwal gitarowy", years: "2005–2016", text: "Dyrektorka zarządzająca i wykonawcza: wielodniowy festiwal w wielu salach – konkurs, koncerty, kursy mistrzowskie, program edukacyjny, międzynarodowe jury i artyści, tysiące widzów." },
+      { title: "Gitarowy Rekord Świata", text: "Koordynacja scen i artystów, zespołów produkcyjnych, bezpieczeństwa, współpracy z władzami i mediami przy wielkim wydarzeniu plenerowym z tysiącami uczestników." },
+      { title: "Festiwal Flamenco Miasto Krasnali", years: "od 2023", text: "Dyrektorka zarządzająca kolejnych edycji: współpraca z artystami z Hiszpanii i innych krajów, budżet, partnerzy i sponsorzy, komunikacja z mediami." },
+      { title: "Jesse Cook w Polsce", years: "2027", text: "Organizacja koncertów Jessego Cooka w Narodowym Forum Muzyki we Wrocławiu i w Filharmonii Narodowej w Warszawie." },
+    ],
+    education: [
+      "Akademia Muzyczna we Wrocławiu – studia magisterskie, teoria muzyki",
+      "Uniwersytet Ekonomiczny we Wrocławiu / IBM GSDC – studia podyplomowe Team Leader",
+    ],
+    alumniOf: ["Akademia Muzyczna im. Karola Lipińskiego we Wrocławiu", "Uniwersytet Ekonomiczny we Wrocławiu"],
   },
+
 };
 
 export const DEFAULT_AUTHOR = "katarzyna-krzysztyniak";
