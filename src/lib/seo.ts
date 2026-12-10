@@ -1,3 +1,4 @@
+import { CONTACT } from "@/lib/contact";
 import "server-only";
 import type { EventFull } from "./data";
 import { ALBUMS, ARTIST, BIO, EN_SUMMARY, MUSIC, VENUES } from "./content";
@@ -27,7 +28,10 @@ export function organization() {
     name: org.name,
     url: site(),
     logo: { "@type": "ImageObject", url: `${site()}/icon.png`, width: 512, height: 512 },
-    ...(process.env.SUPPORT_EMAIL ? { email: process.env.SUPPORT_EMAIL } : {}),
+    email: CONTACT.email,
+    telephone: CONTACT.phone,
+    address: { "@type": "PostalAddress", streetAddress: CONTACT.street, postalCode: CONTACT.postalCode, addressLocality: CONTACT.city, addressCountry: CONTACT.country },
+    contactPoint: { "@type": "ContactPoint", contactType: "customer service", telephone: CONTACT.phone, email: CONTACT.email, availableLanguage: ["pl", "en"], areaServed: "PL" },
     ...(/NIP\s*(\d{10})/.test(org.details) ? { taxID: org.details.match(/NIP\s*(\d{10})/)![1] } : {}),
     identifier: [...org.details.matchAll(/(KRS|REGON)\s*(\d+)/g)].map((m) => ({ "@type": "PropertyValue", propertyID: m[1], value: m[2] })),
   };

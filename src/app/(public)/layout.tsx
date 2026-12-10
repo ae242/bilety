@@ -4,6 +4,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import AbTracker from "@/components/AbTracker";
 import Analytics, { ConsentLink } from "@/components/Analytics";
 import { env } from "@/lib/env";
+import { CONTACT } from "@/lib/contact";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   const org = env.organizer();
@@ -45,7 +46,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
               <Image className="on-light" src="/img/fandango-logo-czarne.png" alt="" width={400} height={400} sizes="96px" />
               <Image className="on-dark" src="/img/fandango-logo-kolor.png" alt="" width={400} height={400} sizes="96px" />
             </span>
-            <p>{org.name}<br />{org.details}{process.env.SUPPORT_EMAIL ? <><br /><a href={`mailto:${process.env.SUPPORT_EMAIL}`}>{process.env.SUPPORT_EMAIL}</a></> : null}</p>
+            <p>{org.name}<br />{CONTACT.street}, {CONTACT.postalCode} {CONTACT.city}<br />tel. <a href={CONTACT.phoneHref}>{CONTACT.phone}</a><br /><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a><br /><span className="small">{org.details}</span></p>
           </div>
           <div>
             <b>Informacje</b>
@@ -56,6 +57,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
               <li><Link href="/#inne-koncerty">Inne koncerty</Link></li>
               <li><Link href="/aktualnosci">Aktualności</Link></li>
               <li><Link href="/dla-mediow">Dla mediów</Link></li>
+              <li><Link href="/kontakt">Kontakt</Link></li>
               <li><a href="/rss.xml">RSS</a></li>
               <li><ConsentLink /></li>
             </ul>

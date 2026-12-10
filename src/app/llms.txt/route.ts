@@ -1,5 +1,6 @@
 import { getEvents, getOtherEvents, salesEnded, salesNotStarted, whenPl, type EventFull } from "@/lib/data";
 import { env } from "@/lib/env";
+import { CONTACT, contactAddress } from "@/lib/contact";
 import { CONCERTS } from "@/lib/concerts";
 import { ALBUMS, ARTIST, BIO, EN_SUMMARY, MUSIC, POLAND, VENUES } from "@/lib/content";
 import { faq, presale, priceRange, site } from "@/lib/seo";
@@ -77,9 +78,10 @@ export async function GET() {
       ];
     }),
     "## Kontakt",
-    `- Organizator i sprzedawca biletów: ${orgName}${org.details.startsWith("[") ? "" : `, ${org.details}`}.`,
+    `- Organizator i sprzedawca biletów: ${CONTACT.name}, ${contactAddress}${org.details.startsWith("[") ? "" : ` (${org.details})`}.`,
+    `- Telefon: ${CONTACT.phone}. E-mail: ${CONTACT.email}.`,
     `- Pytania o bilety, zamówienia, zwroty i oferty grupowe: ${mail}.`,
-    "- Media: strona „Dla mediów” – komunikat prasowy, zdjęcia, fakty.",
+    `- Strona kontaktowa: ${s}/kontakt. Media: ${s}/dla-mediow – komunikat prasowy, zdjęcia, fakty.`,
     "",
     "## Aktualności",
     ...articlesSorted().map((a) => `- [${a.title}](${s}/aktualnosci/${a.slug}): ${a.lead}`),
@@ -91,6 +93,7 @@ export async function GET() {
     `- [Aktualności](${s}/aktualnosci)`,
     `- [Dla mediów – komunikat, zdjęcia, fakty](${s}/dla-mediow)`,
     `- [RSS](${s}/rss.xml)`,
+    `- [Kontakt](${s}/kontakt)`,
     `- [Regulamin sprzedaży](${s}/regulamin)`,
   ];
   return new Response(lines.join("\n") + "\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
