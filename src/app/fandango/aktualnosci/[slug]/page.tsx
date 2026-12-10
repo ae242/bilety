@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { liveArticle, liveArticles } from "@/lib/articles";
 import { articleImage, articleUrl } from "@/lib/news";
 import { BILETY, FD_SITE } from "@/lib/fandango";
@@ -32,12 +32,13 @@ const fmt = (iso: string) => new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, da
 export default async function FdArticle({ params }: { params: Promise<{ slug: string }> }) {
   const a = await liveArticle((await params).slug);
   if (!a) notFound();
+  if (a.home !== "fandango") permanentRedirect(articleUrl(a, site()));
   const author = PEOPLE[a.author ?? "katarzyna-krzysztyniak"];
-  const more = (await liveArticles()).filter((x) => x.slug !== a.slug).slice(0, 3);
+  const more = (await liveArticles("fandango")).filter((x) => x.slug !== a.slug).slice(0, 3);
   const ctas = a.ctaLinks ?? (a.event ? [{ href: `/${a.event}`, label: a.cta ?? "Bilety" }] : [{ href: "/jesse-cook-wroclaw-2027", label: "Jesse Cook – Wrocław 28.11" }, { href: "/jesse-cook-warszawa-2027", label: "Jesse Cook – Warszawa 1.12" }]);
   return (
     <FdShell>
-      {a.home === "fandango" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([newsArticle(a)]) }} />}
+      {<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([newsArticle(a)]) }} />}
       <article className="fd-wrap fd-article article">
         <p className="fd-kicker"><a href={`${FD_SITE}/aktualnosci`}>Aktualności</a> · {a.section}{a.city ? ` · ${a.city}` : ""}</p>
         <h1>{a.title}</h1>

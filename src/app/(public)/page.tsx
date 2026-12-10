@@ -215,7 +215,7 @@ export default async function Home() {
           <p className="eyebrow">Aktualności</p>
           <h2 className="sec-h">Przed koncertem warto przeczytać</h2>
           <div className="news-grid">
-            {(await liveArticles()).slice(0, 3).map((a) => (
+            {(await liveArticles("bilety")).slice(0, 3).map((a) => (
               <article key={a.slug} className="news-card">
                 <p className="news-meta">{a.section}{a.city ? ` · ${a.city}` : ""}</p>
                 <h3><Link href={`/aktualnosci/${a.slug}`}>{a.title}</Link></h3>

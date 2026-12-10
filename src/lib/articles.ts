@@ -23,7 +23,8 @@ export async function getSchedule(): Promise<ScheduleRow[]> {
 const toArticle = (d: Draft, publishAt: string): Article => ({ ...d, published: new Date(publishAt).toISOString().replace(/\.\d{3}Z$/, "Z") });
 
 /** Wszystkie artykuły widoczne publicznie teraz (stałe + zatwierdzone szkice po terminie), od najnowszego. */
-export async function liveArticles(now = new Date()): Promise<Article[]> {
+/** site: tylko artykuły, których jedyną (kanoniczną) stroną jest bilety.elfandango.pl albo elfandango.pl. */
+export async function liveArticles(site?: "bilety" | "fandango", now = new Date()): Promise<Article[]> {
   let rows: ScheduleRow[] = [];
   try { rows = await getSchedule(); } catch { rows = []; }
   const bySlug = new Map(rows.map((r) => [r.slug, r]));
@@ -31,7 +32,7 @@ export async function liveArticles(now = new Date()): Promise<Article[]> {
     const r = bySlug.get(d.slug);
     return r?.status === "approved" && r.publish_at && new Date(r.publish_at) <= now ? [toArticle(d, r.publish_at)] : [];
   });
-  return [...ARTICLES, ...fromDrafts].sort((a, b) => b.published.localeCompare(a.published));
+  return [...ARTICLES, ...fromDrafts].filter((a) => !site || (a.home ?? "bilety") === site).sort((a, b) => b.published.localeCompare(a.published));
 }
 
 export async function liveArticle(slug: string): Promise<Article | undefined> {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ARTICLES, articleAuthor, articleImage, articleUrl, type Article } from "@/lib/news";
 import { liveArticle, liveArticles } from "@/lib/articles";
 import ArticleBody from "@/components/news/ArticleBody";
@@ -51,7 +51,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const a = await liveArticle((await params).slug);
   if (!a) notFound();
-  const more = (await liveArticles()).filter((x) => x.slug !== a.slug).slice(0, 3);
+  if (a.home === "fandango") permanentRedirect(articleUrl(a, site()));
+  const more = (await liveArticles("bilety")).filter((x) => x.slug !== a.slug).slice(0, 3);
   const { events, modified } = await live(a);
   const author = PEOPLE[articleAuthor(a)];
   const graph = [organization(), newsArticle(a, modified), breadcrumbs([{ name: "Jesse Cook w Polsce 2027", url: `${site()}/` }, { name: "Aktualności", url: `${site()}/aktualnosci` }, { name: a.title, url: `${site()}/aktualnosci/${a.slug}` }])];

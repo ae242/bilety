@@ -19,6 +19,7 @@ const SRC = {
 
 export const RESTEK_FINGERSTYLE: Draft = {
   no: 7,
+  home: "fandango",
   slug: "fingerstyle-co-to-jest-jak-grac-melodia-bas-rytm-restecki",
   title: "Jeden gitarzysta, trzy instrumenty naraz. Na czym polega fingerstyle i jak Restek uczy go młodych gitarzystów",
   seoTitle: "Fingerstyle – co to jest? Melodia, bas i rytm na jednej gitarze",
@@ -113,6 +114,7 @@ export const RESTEK_SCENA: Draft = {
 
 export const RESTEK_REKORD: Draft = {
   no: 13,
+  home: "fandango",
   slug: "gitarowy-rekord-swiata-wroclaw-hey-joe-restecki",
   title: "8122 gitary i „Hey Joe” na Rynku. Gitarowy Rekord Świata w liczbach – Restek grał w nim kilka razy",
   seoTitle: "Gitarowy Rekord Świata we Wrocławiu w liczbach",
@@ -192,6 +194,7 @@ export const RESTEK_MLECZARNIA: Draft = {
 
 export const RESTEK_GITARA_HARFOWA: Draft = {
   no: 17,
+  home: "fandango",
   slug: "gitara-harfowa-co-to-jest-historia-michael-hedges",
   title: "Gitara harfowa: instrument z XVIII wieku, który wrócił dzięki Michaelowi Hedgesowi. Teraz zabrzmi w Mleczarni",
   seoTitle: "Gitara harfowa – co to jest i skąd się wzięła",

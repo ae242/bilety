@@ -91,7 +91,7 @@ export default async function Press() {
         </ul>
 
         <h2>Artykuły do wykorzystania</h2>
-        <ul>{(await liveArticles()).map((a) => <li key={a.slug}><Link href={`/aktualnosci/${a.slug}`}>{a.title}</Link></li>)}</ul>
+        <ul>{(await liveArticles("bilety")).map((a) => <li key={a.slug}><Link href={`/aktualnosci/${a.slug}`}>{a.title}</Link></li>)}</ul>
         <p className="small">Kanał RSS z aktualnościami: <a href="/rss.xml">{site().replace("https://", "")}/rss.xml</a></p>
 
         <h2>Kontakt dla mediów</h2>

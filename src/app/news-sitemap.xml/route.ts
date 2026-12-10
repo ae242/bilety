@@ -10,7 +10,7 @@ export const revalidate = 300;
 
 export async function GET() {
   const s = site();
-  const urls = (await liveArticles()).filter((a) => a.home !== "fandango").map((a) => `<url>
+  const urls = (await liveArticles("bilety")).map((a) => `<url>
 <loc>${s}/aktualnosci/${a.slug}</loc>
 <news:news>
 <news:publication><news:name>Jesse Cook w Polsce</news:name><news:language>pl</news:language></news:publication>

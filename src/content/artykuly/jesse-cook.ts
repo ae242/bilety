@@ -10,6 +10,7 @@ const SRC = {
 
 export const COOK_ARLES: Draft = {
   no: 2,
+  home: "fandango",
   slug: "jesse-cook-arles-gipsy-kings-nicolas-reyes-dziecinstwo",
   title: "Sąsiadem jego ojca był wokalista Gipsy Kings. Tak nastoletni Jesse Cook odkrył rumbę flamenca",
   seoTitle: "Jesse Cook, Arles i Gipsy Kings: skąd wzięła się jego rumba",
@@ -45,6 +46,7 @@ export const COOK_ARLES: Draft = {
 
 export const COOK_NIE_FLAMENCO: Draft = {
   no: 4,
+  home: "fandango",
   slug: "jesse-cook-nie-gram-flamenco-paco-de-lucia-rumba",
   title: "„Ja nie gram flamenco”. Czytelnicy uznali go za drugiego po Paco de Lucíi, a Jesse Cook odrzuca tę etykietę",
   seoTitle: "Jesse Cook: „Ja nie gram flamenco”. Co więc gra?",

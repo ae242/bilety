@@ -11,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [events, others] = await Promise.all([getEvents(), getOtherEvents().catch(() => [])]);
   const now = new Date();
   const img = [`${site}/img/jesse-cook-1x1.jpg`];
-  const news = (await liveArticles()).filter((a) => a.home !== "fandango");
+  const news = (await liveArticles("bilety"));
   return [
     { url: `${site}/`, lastModified: now, changeFrequency: "daily", priority: 1, images: img },
     ...events.map((e) => ({ url: `${site}/${e.slug}`, lastModified: now, changeFrequency: "daily" as const, priority: 0.9, images: img })),

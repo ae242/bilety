@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const day = (s: string) => new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, day: "numeric", month: "long", year: "numeric" }).format(new Date(s));
 
 export default async function FdNews() {
-  const list = await liveArticles();
+  const list = await liveArticles("fandango");
   return (
     <FdShell>
       <section className="fd-sec">
@@ -25,6 +25,7 @@ export default async function FdNews() {
             <h1 className="fd-h1">Z <em>bliska</em></h1>
             <p className="fd-muted">Rozmowy, historie artystów i poradniki przed koncertami.</p>
           </header>
+          {list.length === 0 && <p className="fd-muted">Pierwsze artykuły pojawią się tu już wkrótce.</p>}
           <ul className="fd-news-list">
             {list.map((a) => {
               const img = articleImage(a);

@@ -86,7 +86,7 @@ export async function GET() {
     `- Strona kontaktowa: ${s}/kontakt. Media: ${s}/dla-mediow – komunikat prasowy, zdjęcia, fakty.`,
     "",
     "## Aktualności",
-    ...(await liveArticles()).map((a) => `- [${a.title}](${s}/aktualnosci/${a.slug}): ${a.lead}`),
+    ...(await liveArticles("bilety")).map((a) => `- [${a.title}](${s}/aktualnosci/${a.slug}): ${a.lead}`),
     "",
     "## Strony",
     `- [Strona główna](${s}/)`,

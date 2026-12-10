@@ -10,7 +10,7 @@ export const revalidate = 300;
 
 export async function GET() {
   const s = site();
-  const items = (await liveArticles()).map((a) => `<item>
+  const items = (await liveArticles("bilety")).map((a) => `<item>
 <title>${esc(a.title)}</title>
 <link>${s}/aktualnosci/${a.slug}</link>
 <guid isPermaLink="true">${s}/aktualnosci/${a.slug}</guid>
@@ -27,7 +27,7 @@ export async function GET() {
 <atom:link href="${s}/rss.xml" rel="self" type="application/rss+xml"/>
 <description>Zapowiedzi i poradniki przed koncertami Jessego Cooka we Wrocławiu i Warszawie.</description>
 <language>pl</language>
-<lastBuildDate>${new Date((await liveArticles())[0]?.published ?? Date.now()).toUTCString()}</lastBuildDate>
+<lastBuildDate>${new Date((await liveArticles("bilety"))[0]?.published ?? Date.now()).toUTCString()}</lastBuildDate>
 ${items}
 </channel>
 </rss>`;

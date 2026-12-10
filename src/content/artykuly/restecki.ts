@@ -92,6 +92,7 @@ export const RESTEK_INSTRUMENTY: Draft = {
 
 export const RESTEK_HANDPAN: Draft = {
   no: 6,
+  home: "fandango",
   slug: "handpan-co-to-za-instrument-historia-hang",
   title: "Handpan: instrument, który wygląda jak UFO. Skąd się wziął i dlaczego tak hipnotyzuje",
   seoTitle: "Handpan – co to za instrument? Historia i brzmienie",

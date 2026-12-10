@@ -23,7 +23,7 @@ export default async function Artykuly() {
   return (
     <>
       <h1>Artykuły do publikacji</h1>
-      <p className="note">Artykuł pojawi się na bilety.elfandango.pl i elfandango.pl dopiero po zatwierdzeniu. „Zatwierdź” wybiera najbliższy wolny termin: codziennie ok. {slots} (z losowym przesunięciem o kilka minut). Przed zatwierdzeniem otwórz podgląd i sprawdź fakty, cytaty i podpisy zdjęć.</p>
+      <p className="note">Każdy artykuł ukazuje się tylko na jednej stronie – bilety.elfandango.pl albo elfandango.pl (podane przy tytule) – i dopiero po zatwierdzeniu. „Zatwierdź” wybiera najbliższy wolny termin: codziennie ok. {slots} (z losowym przesunięciem o kilka minut). Przed zatwierdzeniem otwórz podgląd i sprawdź fakty, cytaty i podpisy zdjęć.</p>
       {err && <div className="msg" role="alert">Nie udało się wczytać harmonogramu: {err}</div>}
       <div className="art-queue">
         {list.map(({ draft: d, row, state }) => {
@@ -32,7 +32,7 @@ export default async function Artykuly() {
             <section key={d.slug} className="card art-item">
               <Image src={img.src} alt="" width={240} height={135} sizes="240px" />
               <div>
-                <p className="note"><span className={`badge ${state}`}>{LABEL[state]}</span>{row?.publish_at ? <> · {state === "published" ? "opublikowano" : "publikacja"} {when(row.publish_at)}</> : null} · nr {d.no} · {d.home === "fandango" ? "elfandango.pl" : "bilety.elfandango.pl"} (kanoniczny)</p>
+                <p className="note"><span className={`badge ${state}`}>{LABEL[state]}</span>{row?.publish_at ? <> · {state === "published" ? "opublikowano" : "publikacja"} {when(row.publish_at)}</> : null} · nr {d.no} · <b>{d.home === "fandango" ? "elfandango.pl" : "bilety.elfandango.pl"}</b></p>
                 <h2 style={{ fontSize: 19, margin: "4px 0" }}><Link href={`/admin/artykuly/${d.slug}`}>{d.title}</Link></h2>
                 <p className="note" style={{ margin: "0 0 10px" }}>{d.lead}</p>
                 <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>

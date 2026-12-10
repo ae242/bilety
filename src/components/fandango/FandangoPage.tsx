@@ -50,7 +50,7 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
   ].slice(0, 3);
   const now = new Date().toISOString();
   const next = concerts[0];
-  const news = (await liveArticles()).slice(0, 3);
+  const news = (await liveArticles("fandango")).slice(0, 3);
   const day = (x: string) => new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, day: "numeric", month: "long" }).format(new Date(x));
 
   return (

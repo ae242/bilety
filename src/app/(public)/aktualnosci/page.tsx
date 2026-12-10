@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 export default async function News() {
-  const list = (await liveArticles());
+  const list = (await liveArticles("bilety"));
   const graph = [
     organization(),
     { "@type": "CollectionPage", "@id": `${site()}/aktualnosci#page`, url: `${site()}/aktualnosci`, name: "Aktualności – Jesse Cook w Polsce 2027", inLanguage: "pl-PL",

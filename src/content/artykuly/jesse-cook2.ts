@@ -54,6 +54,7 @@ export const COOK_NFM_2018: Draft = {
 
 export const COOK_PANDEMIA: Draft = {
   no: 10,
+  home: "fandango",
   slug: "jesse-cook-tormenta-libre-pandemia-pekla-gitara",
   title: "Uderzał tak mocno, że pękła mu gitara. Tak w pandemii powstała „Tormenta” – jeden z ulubionych utworów fanów Jessego Cooka",
   seoTitle: "Jesse Cook: „Tormenta”, pęknięta gitara i album „Libre”",
@@ -157,6 +158,7 @@ export const COOK_WYWIADY: Draft = {
 
 export const COOK_LICZBY: Draft = {
   no: 19,
+  home: "fandango",
   slug: "jesse-cook-w-liczbach-plyty-nagrody-streamy",
   title: "900 milionów odtworzeń, Juno i 500 płyt, które zniknęły w jeden dzień. Jesse Cook w liczbach",
   seoTitle: "Jesse Cook w liczbach: płyty, nagrody, odtworzenia",
