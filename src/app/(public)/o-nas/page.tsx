@@ -15,9 +15,8 @@ const social = (u: string) => (u.includes("facebook") ? "Facebook" : u.includes(
 
 export default function ONas() {
   const kasia = PEOPLE["katarzyna-krzysztyniak"];
-  const borja = PEOPLE["borja-soto"];
   const graph = [
-    organization(), person(kasia), person(borja),
+    organization(), person(kasia),
     { "@type": "AboutPage", "@id": `${site()}/o-nas#page`, url: `${site()}/o-nas`, name: "O nas – Stowarzyszenie FANDANGO POLSKA", inLanguage: "pl-PL", about: { "@id": `${site()}/#organizer` }, mainEntity: { "@id": `${site()}/#organizer` } },
     breadcrumbs([{ name: "Strona główna", url: `${site()}/` }, { name: "O nas", url: `${site()}/o-nas` }]),
   ];
@@ -38,8 +37,6 @@ export default function ONas() {
       <h2>Zespół</h2>
       <h3><Link href={`/autor/${kasia.slug}`}>{kasia.name}</Link></h3>
       <p><i>{kasia.jobTitle}.</i> {kasia.bio[0]}</p>
-      <h3>{borja.name}</h3>
-      <p><i>{borja.jobTitle}.</i> {borja.short}</p>
 
       <h2>Wsparcie i współpraca</h2>
       <p>Nasze wydarzenia wspierali i współtworzyli m.in.: {PARTNERS.join(", ")}.</p>
