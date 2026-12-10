@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db, dbErrorCode } from "@/lib/db";
 import { provider } from "@/lib/payments";
+import { nipValid } from "@/lib/format";
 
 const Body = z.object({
   holdId: z.string().uuid(),
@@ -14,11 +15,22 @@ const Body = z.object({
   theme: z.enum(["light", "pantone", "dark"]).nullish(),
   /** miejsca z rezerwacji kupowane jako bilety ulgowe (cenę i prawo do ulgi sprawdza baza) */
   reducedSeatIds: z.array(z.number().int().positive()).max(20).optional(),
+  /** faktura na firmę zamiast paragonu */
+  invoice: z.object({
+    nip: z.string().trim().max(20).refine(nipValid, "NIP_INVALID"),
+    name: z.string().trim().min(2).max(300),
+    street: z.string().trim().max(200).optional(),
+    postcode: z.string().trim().max(12).optional(),
+    city: z.string().trim().min(2).max(100),
+  }).nullish(),
 });
 
 export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "INVALID_INPUT" }, { status: 400 });
+  if (!parsed.success) {
+    const nipBad = parsed.error.issues.some((i) => i.message === "NIP_INVALID");
+    return NextResponse.json({ error: nipBad ? "NIP_INVALID" : "INVALID_INPUT" }, { status: 400 });
+  }
   const b = parsed.data;
 
   const { data: order, error } = await db().rpc("create_order", {
@@ -27,6 +39,13 @@ export async function POST(req: Request) {
   });
   if (error) return NextResponse.json({ error: dbErrorCode(error) }, { status: 409 });
   const o = order as { id: string; public_token: string; email: string; total_grosze: number; expires_at: string; event_id: string };
+  if (b.invoice) {
+    const { error: ie } = await db().rpc("set_order_invoice", { p_order_id: o.id, p_nip: b.invoice.nip, p_name: b.invoice.name, p_street: b.invoice.street ?? "", p_postcode: b.invoice.postcode ?? "", p_city: b.invoice.city });
+    if (ie) {
+      await db().rpc("mark_order_failed", { p_order_id: o.id, p_status: "cancelled" });
+      return NextResponse.json({ error: dbErrorCode(ie) }, { status: 400 });
+    }
+  }
   if (b.abVariant || b.theme) await db().from("orders").update({ ab_variant: b.abVariant ?? null, theme: b.theme ?? null }).eq("id", o.id);
 
   const [{ data: items }, { data: ev }] = await Promise.all([

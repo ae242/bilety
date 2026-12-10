@@ -1,4 +1,5 @@
 "use client";
+import InvoiceFields, { invoiceFromForm } from "@/components/InvoiceFields";
 import { useCallback, useEffect, useState } from "react";
 import { abVariant, activeTheme, track } from "./track";
 import { dl } from "./Analytics";
@@ -99,7 +100,7 @@ export default function GaPicker(p: Props) {
     dl("begin_checkout", { ecommerce: { currency: "PLN", value: sum(hold.qty, hold.red ?? 0) / 100, items: items(hold.qty) } });
     const r = await fetch("/api/orders", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ holdId: hold.id, fullName: f.get("name"), email: f.get("email"), phone: f.get("phone") || undefined, terms: f.get("terms") === "on", marketing: f.get("marketing") === "on", abVariant: abVariant(), theme: activeTheme(), reducedSeatIds: (hold.seatIds ?? []).slice(0, hold.red ?? 0) }),
+      body: JSON.stringify({ holdId: hold.id, fullName: f.get("name"), email: f.get("email"), phone: f.get("phone") || undefined, invoice: invoiceFromForm(f), terms: f.get("terms") === "on", marketing: f.get("marketing") === "on", abVariant: abVariant(), theme: activeTheme(), reducedSeatIds: (hold.seatIds ?? []).slice(0, hold.red ?? 0) }),
     });
     const j = await r.json();
     if (!r.ok) { setBusy(false); setMsg(ERR[j.error] ?? "Coś poszło nie tak."); if (j.error === "HOLD_EXPIRED") { setHold(null); setStep("select"); load(); } return; }
@@ -172,6 +173,7 @@ export default function GaPicker(p: Props) {
             <label htmlFor="name">Imię i nazwisko</label><input id="name" name="name" type="text" required minLength={3} autoComplete="name" />
             <label htmlFor="email">E-mail na bilety</label><input id="email" name="email" type="email" required autoComplete="email" />
             <label htmlFor="phone">Telefon (opcjonalnie)</label><input id="phone" name="phone" type="tel" autoComplete="tel" />
+            <InvoiceFields />
             <div className="check"><input id="terms" name="terms" type="checkbox" required /><label htmlFor="terms" style={{ margin: 0 }}>Akceptuję <a href="/regulamin" target="_blank">regulamin sprzedaży</a> i zapoznałem/am się z <a href="/polityka-prywatnosci" target="_blank">polityką prywatności</a>.</label></div>
             <div className="check"><input id="marketing" name="marketing" type="checkbox" /><label htmlFor="marketing" style={{ margin: 0 }}>Chcę dostawać informacje o kolejnych koncertach (opcjonalnie).</label></div>
             <button className="btn block" disabled={busy}>{busy ? "Przechodzę do płatności…" : `Płacę ${zl(total)}`}</button>

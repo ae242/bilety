@@ -3,6 +3,7 @@ import { db } from "./db";
 import { provider, type PaymentOutcome } from "./payments";
 import { getOrderById } from "./data";
 import { sendTicketsEmail } from "./email";
+import { issueOrderDoc, type IssuedDoc } from "./firmino";
 
 /**
  * Jedno miejsce, w którym stan płatności zmienia zamówienie. Wołane z webhooków
@@ -16,9 +17,13 @@ export async function applyOutcome(orderId: string, outcome: PaymentOutcome): Pr
     if (data === "paid") {
       const order = await getOrderById(orderId);
       if (order) {
+        // paragon/faktura z Firmino – błąd nie wstrzymuje biletów (dokument dośle zadanie dzienne albo panel)
+        let doc: IssuedDoc | null = null;
+        try { doc = await issueOrderDoc(orderId); } catch (e) { console.error("Firmino: dokument nie powstał", orderId, (e as Error).message); }
         try {
-          await sendTicketsEmail(order);
-          await db().from("orders").update({ emailed_at: new Date().toISOString() }).eq("id", orderId);
+          await sendTicketsEmail(order, undefined, doc);
+          const now = new Date().toISOString();
+          await db().from("orders").update({ emailed_at: now, ...(doc ? { doc_emailed_at: now } : {}) }).eq("id", orderId);
         } catch (e) {
           console.error("Wysyłka biletów nie powiodła się", orderId, e);
         }

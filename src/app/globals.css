@@ -536,3 +536,6 @@ body:has(.mbar) .consent{bottom:96px}
 .seat:not(.taken):hover{stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
 @keyframes lensgrow{from{transform:scale(.6)}to{transform:scale(1)}}
 .lens .seat{stroke:var(--hall);stroke-width:1;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:lensgrow .12s ease-out}
+.inv{margin:6px 0 4px}.inv-fields{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0 4px}
+.inv-nip{display:flex;gap:8px}.inv-nip input{flex:1}
+.inv-row{display:grid;grid-template-columns:130px 1fr;gap:10px}

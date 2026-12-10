@@ -31,7 +31,17 @@ export const ERRORS: Record<string, string> = {
   EVENT_NOT_FOUND: "Nie znaleźliśmy tego koncertu.",
   PAYMENT_ERROR: "Nie udało się uruchomić płatności. Spróbuj ponownie za chwilę.",
   INVALID_INPUT: "Sprawdź dane w formularzu.",
+  NIP_INVALID: "Ten NIP jest niepoprawny – sprawdź cyfry.",
+  INVOICE_DATA_MISSING: "Do faktury podaj nazwę firmy i miejscowość.",
 };
 
 /** Domyślny tekst „Przed wejściem” na bilecie PDF (w panelu można go zmienić dla koncertu). */
 export const DEFAULT_ENTRY_NOTE = "Drzwi otwieramy 30 minut przed koncertem. Kod QR wpuszcza jedną osobę i działa raz – nie publikuj zdjęcia biletu. Bilet możesz pokazać na telefonie albo wydrukowany.";
+
+/** NIP: 10 cyfr z poprawną cyfrą kontrolną (myślniki i spacje są pomijane). */
+export function nipValid(nip: string): boolean {
+  const d = nip.replace(/\D/g, "");
+  if (d.length !== 10) return false;
+  const w = [6, 5, 7, 2, 3, 4, 5, 6, 7];
+  return w.reduce((t, x, i) => t + x * +d[i], 0) % 11 === +d[9];
+}

@@ -19,6 +19,17 @@ export const env = {
   emailFrom: () => process.env.EMAIL_FROM ?? "Bilety El Fandango <bilety@elfandango.pl>",
   scannerPin: () => req("SCANNER_PIN"),
   scannerSecret: () => req("SCANNER_SECRET"),
+  /** Firmino (paragony/faktury). Bez loginu i hasła dokumenty nie są wystawiane – sprzedaż działa dalej. */
+  firmino: () => {
+    const clean = (v?: string) => v?.trim().replace(/^["']|["']$/g, "").trim() || undefined;
+    const login = clean(process.env.FIRMINO_LOGIN), password = clean(process.env.FIRMINO_PASSWORD);
+    return login && password ? {
+      login, password,
+      vatRate: clean(process.env.FIRMINO_VAT_RATE) ?? "8",
+      retailCustomerId: clean(process.env.FIRMINO_RETAIL_CUSTOMER_ID),
+      paymentMethod: clean(process.env.FIRMINO_PAYMENT_METHOD) ?? "electro",
+    } : null;
+  },
   organizer: () => ({
     name: process.env.ORGANIZER_NAME ?? "[NAZWA ORGANIZATORA]",
     details: process.env.ORGANIZER_DETAILS ?? "[ADRES ORGANIZATORA] · NIP [NIP]",

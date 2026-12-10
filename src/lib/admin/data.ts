@@ -62,6 +62,8 @@ export type OrderDetail = {
   id: string; ref: string; public_token: string; status: string; source: string; email: string; full_name: string; phone: string | null;
   marketing_consent: boolean; total_grosze: number; provider: string | null; provider_payment_id: string | null; created_at: string;
   paid_at: string | null; emailed_at: string | null; cancelled_at: string | null; expires_at: string; admin_note: string | null; allocation_id: string | null;
+  invoice_requested: boolean; buyer_nip: string | null; buyer_name: string | null; buyer_street: string | null; buyer_postcode: string | null; buyer_city: string | null;
+  doc_type: "par" | "fas" | null; doc_status: string; doc_number: string | null; doc_error: string | null; doc_attempts: number; doc_issued_at: string | null; doc_emailed_at: string | null; doc_firmino_id: number | null;
   event: { slug: string; title: string; starts_at: string; venue: { city: string; name: string } };
   items: { seat_id: number; category_name: string; price_grosze: number; seat: { section: string; row_label: string; number: number } }[];
   tickets: { id: string; seat_id: number; status: string; used_at: string | null; used_by: string | null }[];
@@ -71,7 +73,7 @@ export async function getOrder(id: string): Promise<OrderDetail | null> {
   if (!/^[0-9a-f-]{36}$/.test(id)) return null;
   const { data, error } = await db()
     .from("orders")
-    .select("id,ref,public_token,status,source,email,full_name,phone,marketing_consent,total_grosze,provider,provider_payment_id,created_at,paid_at,emailed_at,cancelled_at,expires_at,admin_note,allocation_id,event:events(slug,title,starts_at,venue:venues(city,name)),items:order_items(seat_id,category_name,price_grosze,seat:seats(section,row_label,number)),tickets(id,seat_id,status,used_at,used_by)")
+    .select("id,ref,public_token,status,source,email,full_name,phone,marketing_consent,total_grosze,provider,provider_payment_id,created_at,paid_at,emailed_at,cancelled_at,expires_at,admin_note,allocation_id,invoice_requested,buyer_nip,buyer_name,buyer_street,buyer_postcode,buyer_city,doc_type,doc_status,doc_number,doc_error,doc_attempts,doc_issued_at,doc_emailed_at,doc_firmino_id,event:events(slug,title,starts_at,venue:venues(city,name)),items:order_items(seat_id,category_name,price_grosze,seat:seats(section,row_label,number)),tickets(id,seat_id,status,used_at,used_by)")
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;

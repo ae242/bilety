@@ -558,3 +558,49 @@ describe("data aktualizacji informacji o wydarzeniu", () => {
     await db.query(`update price_categories set price_grosze = price_grosze - 100 where event_id = (select id from events where slug=$1)`, [R]);
   });
 });
+
+describe("paragony i faktury (Firmino)", () => {
+  const W2 = "jesse-cook-warszawa-2027";
+  const newOrder = async () => {
+    const [s] = await seatIds(W2, 1);
+    return (await db.query<{ id: string }>(`select * from create_order($1,'f@f.pl','F F')`, [await hold(W2, [s])])).rows[0].id;
+  };
+  const claim = async (id: string) => (await db.query<{ r: string }>(`select claim_order_doc($1) r`, [id])).rows[0].r;
+  const err = (p: Promise<unknown>) => p.then(() => "", (e: Error) => e.message);
+
+  it("NIP: cyfra kontrolna", async () => {
+    const v = async (n: string) => (await db.query<{ v: boolean }>(`select nip_valid($1) v`, [n])).rows[0].v;
+    expect(await v("5260250274")).toBe(true);
+    expect(await v("5260250275")).toBe(false);
+    expect(await v("123")).toBe(false);
+  });
+
+  it("dane do faktury tylko przed opłaceniem; zły NIP odrzucony", async () => {
+    const id = await newOrder();
+    expect(await err(db.query(`select set_order_invoice($1,'111-111-11-12','Firma','','','Wrocław')`, [id]))).toContain("NIP_INVALID");
+    await db.query(`select set_order_invoice($1,'526-025-02-74','Firma sp. z o.o.','ul. Prosta 1','00-001','Warszawa')`, [id]);
+    const o = (await db.query<{ buyer_nip: string; invoice_requested: boolean }>(`select buyer_nip, invoice_requested from orders where id=$1`, [id])).rows[0];
+    expect(o).toEqual({ buyer_nip: "5260250274", invoice_requested: true });
+    await db.query(`select mark_order_paid($1)`, [id]);
+    expect(await err(db.query(`select set_order_invoice($1,'5260250274','X','','','Y')`, [id]))).toContain("ORDER_NOT_PENDING");
+  });
+
+  it("claim: raz 'claimed', potem 'busy'; po wystawieniu 'done'; typ par/fas", async () => {
+    const a = await newOrder();
+    expect(await claim(a)).toBe("skip"); // nieopłacone
+    await db.query(`select mark_order_paid($1)`, [a]);
+    expect(await claim(a)).toBe("claimed");
+    expect(await claim(a)).toBe("busy");
+    expect((await db.query<{ doc_type: string }>(`select doc_type from orders where id=$1`, [a])).rows[0].doc_type).toBe("par");
+    await db.query(`update orders set doc_claimed_at = now() - interval '20 minutes' where id=$1`, [a]);
+    expect(await claim(a)).toBe("claimed"); // zawieszone – przejęte
+    await db.query(`update orders set doc_status='issued' where id=$1`, [a]);
+    expect(await claim(a)).toBe("done");
+
+    const b = await newOrder();
+    await db.query(`select set_order_invoice($1,'5260250274','Firma','','','Warszawa')`, [b]);
+    await db.query(`select mark_order_paid($1)`, [b]);
+    expect(await claim(b)).toBe("claimed");
+    expect((await db.query<{ doc_type: string; doc_attempts: number }>(`select doc_type, doc_attempts from orders where id=$1`, [b])).rows[0]).toEqual({ doc_type: "fas", doc_attempts: 1 });
+  });
+});

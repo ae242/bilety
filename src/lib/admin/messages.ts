@@ -32,6 +32,8 @@ export const ADMIN_ERRORS: Record<string, string> = {
   SETUP_DONE: "Pierwsze konto już istnieje. Zaloguj się.",
   SETUP_DISABLED: "Konfiguracja jest wyłączona (brak ADMIN_SETUP_TOKEN w Vercelu).",
   ORDER_NOT_PAID: "Bilety są dostępne tylko dla opłaconych zamówień.",
+  FIRMINO_NOT_CONFIGURED: "Firmino nie jest podłączone – dodaj FIRMINO_LOGIN i FIRMINO_PASSWORD w Vercelu.",
+  DOC_NOT_AVAILABLE: "Dokument nie dotyczy tego zamówienia albo właśnie jest wystawiany – spróbuj za chwilę.",
   BAD_ORIGIN: "Odrzucono żądanie z innej strony.",
   DB_ERROR: "Błąd bazy danych. Spróbuj ponownie.",
   EMAIL_NOT_CONFIGURED: "Wysyłka e-maili nie jest jeszcze skonfigurowana (brak RESEND_API_KEY).",

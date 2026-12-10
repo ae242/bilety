@@ -9,7 +9,10 @@ import { seatLabel, zl } from "@/lib/format";
 import { env } from "@/lib/env";
 import OrderActions from "@/components/admin/OrderActions";
 
+import DocActions from "@/components/admin/DocActions";
+
 export const metadata = { title: "Zamówienie" };
+const DOC_STATUS: Record<string, string> = { none: "jeszcze nie wystawiony", pending: "wystawianie w toku", issued: "wystawiony", error: "błąd – spróbuj ponownie", skipped: "nie dotyczy (zamówienie grupowe / 0 zł)" };
 const fmt = (d: string | null) => (d ? new Date(d).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" }) : "—");
 const T: Record<string, string> = { valid: "ważny", used: "wykorzystany", void: "unieważniony" };
 const kwota = (g: unknown) => (typeof g === "number" ? zl(g) : "—");
@@ -27,6 +30,7 @@ function describe(action: string, d: Record<string, unknown> | null): string {
     case "order_move_seat": return `Zamiana miejsca (bilet przeniesiony, nowy kod QR)${x.reprice ? `, cena ${kwota(x.old_price)} → ${kwota(x.new_price)}` : ""}`;
     case "order_cancel_items": return `Anulowanie ${n(x.seatIds)} ${n(x.seatIds) === 1 ? "biletu" : "biletów"}${x.via === "group" ? " (z karty grupy)" : ""}, do zwrotu ${kwota(x.refund ?? r.refund)}${x.reason ? ` – ${x.reason}` : ""}`;
     case "order_add_seats": return `Dodanie ${n(x.seatIds)} miejsc do grupy, nowe bilety`;
+    case "order_document": return `${x.type === "fas" ? "Faktura" : "Paragon"} ${x.number ?? ""} wysłany klientowi`;
     case "order_reprice": return `Zmiana rabatu grupy na ${x.discount_pct}% – nowa suma ${kwota(x.total)}`;
     default: return action;
   }
@@ -67,6 +71,16 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             <dt>Link klienta</dt><dd><a href={`${env.siteUrl()}/zamowienie/${o.public_token}`} target="_blank" rel="noreferrer">strona zamówienia ↗</a></dd>
           </dl>
           {o.admin_note && <p className="msg" style={{ marginTop: 12 }}><b>Notatka:</b> {o.admin_note}</p>}
+          <h2 style={{ marginTop: 18 }}>{o.invoice_requested ? "Faktura (Firmino)" : "Paragon (Firmino)"}</h2>
+          <dl className="kv">
+            {o.invoice_requested && <><dt>Nabywca</dt><dd>{o.buyer_name}<br />NIP {o.buyer_nip}<br />{[o.buyer_street, [o.buyer_postcode, o.buyer_city].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</dd></>}
+            <dt>Stan</dt><dd>{DOC_STATUS[o.doc_status] ?? o.doc_status}{o.doc_number ? ` · nr ${o.doc_number}` : ""}{o.doc_attempts > 1 ? ` · prób: ${o.doc_attempts}` : ""}</dd>
+            {o.doc_issued_at && <><dt>Wystawiony</dt><dd>{fmt(o.doc_issued_at)}</dd></>}
+            {o.doc_emailed_at && <><dt>Wysłany klientowi</dt><dd>{fmt(o.doc_emailed_at)}</dd></>}
+            {o.doc_error && o.doc_status === "error" && <><dt>Błąd</dt><dd className="small">{o.doc_error}</dd></>}
+          </dl>
+          {o.status === "paid" && o.doc_status !== "skipped" && <DocActions id={o.id} issued={o.doc_status === "issued"} />}
+          {o.invoice_requested && o.doc_status === "issued" && <p className="small muted">Fakturę wyślij do KSeF w Firmino („Wyślij do KSeF” albo zbiorczo z bufora na koniec dnia).</p>}
         </section>
         <section className="card">
           <h2>Działania</h2>
