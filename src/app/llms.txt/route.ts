@@ -1,4 +1,5 @@
-import { getEvents, getOtherEvents, salesEnded, salesNotStarted, whenPl, type EventFull } from "@/lib/data";
+import { getEvents, getOtherEvents, salesStatus, type EventFull } from "@/lib/data";
+import { HISTORY, ORG_FACTS, PEOPLE } from "@/lib/org";
 import { env } from "@/lib/env";
 import { CONTACT, contactAddress } from "@/lib/contact";
 import { CONCERTS } from "@/lib/concerts";
@@ -17,12 +18,7 @@ export async function GET() {
   const org = env.organizer();
   const orgName = org.name.startsWith("[") ? "Stowarzyszenie FANDANGO POLSKA" : org.name;
   const mail = org.supportEmail;
-  /** Stan sprzedaży jednego wydarzenia, z danych z panelu. */
-  const status = (e: EventFull) =>
-    salesEnded(e) ? "sprzedaż online zakończona"
-    : e.sales_open ? `sprzedaż trwa${e.sales_end ? ` (online do ${whenPl(e.sales_end)})` : ""}`
-    : salesNotStarted(e) ? `sprzedaż online od ${whenPl(e.sales_from!)}`
-    : "sprzedaż ruszy wkrótce";
+  const status = salesStatus;
   const reduced = (e: EventFull) => {
     const r = e.reduced_enabled ? e.categories.find((c) => c.reduced_price_grosze != null) : undefined;
     return r ? ` Bilety ulgowe: ${zl(r.reduced_price_grosze!)}${e.reduced_info ? ` (${e.reduced_info})` : ""}.` : "";
@@ -77,6 +73,11 @@ export async function GET() {
         "",
       ];
     }),
+    "## O organizatorze",
+    `- ${CONTACT.name} – wrocławskie stowarzyszenie kulturalne wpisane do KRS w 2021 roku (KRS ${ORG_FACTS.krs}). ${ORG_FACTS.mission}`,
+    ...HISTORY.map((h) => `- ${h.year} – ${h.title}: ${h.text}`),
+    `- Prezeska: ${PEOPLE["katarzyna-krzysztyniak"].name} (${s}/autor/katarzyna-krzysztyniak). Dyrektor artystyczny festiwalu: ${PEOPLE["borja-soto"].name}. Więcej: ${s}/o-nas`,
+    "",
     "## Kontakt",
     `- Organizator i sprzedawca biletów: ${CONTACT.name}, ${contactAddress}${org.details.startsWith("[") ? "" : ` (${org.details})`}.`,
     `- Telefon: ${CONTACT.phone}. E-mail: ${CONTACT.email}.`,
@@ -93,6 +94,7 @@ export async function GET() {
     `- [Aktualności](${s}/aktualnosci)`,
     `- [Dla mediów – komunikat, zdjęcia, fakty](${s}/dla-mediow)`,
     `- [RSS](${s}/rss.xml)`,
+    `- [O nas – Stowarzyszenie FANDANGO POLSKA](${s}/o-nas)`,
     `- [Kontakt](${s}/kontakt)`,
     `- [Regulamin sprzedaży](${s}/regulamin)`,
   ];

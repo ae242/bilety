@@ -24,6 +24,8 @@ export type EventFull = {
   /** Bilety ulgowe w sprzedaży online (ceny ulgowe w kategoriach) i kto ma do nich prawo. */
   reduced_enabled: boolean;
   reduced_info: string | null;
+  /** Ostatnia zmiana informacji ważnych dla kupujących (sprzedaż, ceny, ulgi) – z wyzwalacza w bazie. */
+  info_updated_at?: string | null;
 };
 export type EventVenueLayout = Venue["layout"] & { generalAdmission?: boolean };
 export const isGaEvent = (e: EventFull) => !!(e.venue.layout as EventVenueLayout).generalAdmission;
@@ -47,7 +49,7 @@ export function priceChange(e: EventFull): { at: string; cats: { name: string; f
   return cats.length ? { at: e.price_change_at, cats } : null;
 }
 
-const SELECT = "id,slug,title,description,starts_at,doors_at,sales_open,show_prices,sales_start,sales_end,sales_from,price_change_at,reduced_enabled,reduced_info,series,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,next_price_grosze,reduced_price_grosze,color,sort)";
+const SELECT = "id,slug,title,description,starts_at,doors_at,sales_open,show_prices,sales_start,sales_end,sales_from,price_change_at,reduced_enabled,reduced_info,info_updated_at,series,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,next_price_grosze,reduced_price_grosze,color,sort)";
 
 /** Wprowadza ceny, których termin zmiany minął (cena w bazie pozostaje jedynym źródłem). */
 async function applyPriceChanges() {
@@ -138,4 +140,20 @@ export async function availability(slug: string): Promise<{ total: number; free:
     if (r[8]) { c.free++; free++; }
   }
   return { total: rows.length, free, byCat };
+}
+
+/** Stan sprzedaży jednym zdaniem (llms.txt, artykuły). */
+export function salesStatus(e: EventFull): string {
+  if (salesEnded(e)) return "sprzedaż online zakończona";
+  if (e.sales_open) return `sprzedaż trwa${e.sales_end ? ` (online do ${fmtWhen(e.sales_end)})` : ""}`;
+  if (salesNotStarted(e)) return `sprzedaż online od ${fmtWhen(e.sales_from!)}`;
+  return "sprzedaż ruszy wkrótce";
+}
+
+/** Kiedy ostatnio zmieniło się coś ważnego dla kupujących: zmiana w panelu, start sprzedaży albo nowa cena (te dwa – gdy minęły). */
+export function infoChangedAt(e: EventFull): string | null {
+  const now = Date.now();
+  const c = [e.info_updated_at, e.sales_switch && e.sales_from && new Date(e.sales_from).getTime() <= now ? e.sales_from : null, e.price_change_at && new Date(e.price_change_at).getTime() <= now ? e.price_change_at : null]
+    .filter((x): x is string => !!x).map((x) => new Date(x).getTime());
+  return c.length ? new Date(Math.max(...c)).toISOString() : null;
 }

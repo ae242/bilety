@@ -539,3 +539,22 @@ describe("bilety ulgowe", () => {
     await db.query(`update price_categories set reduced_price_grosze = null where event_id=$1`, [id]);
   });
 });
+
+describe("data aktualizacji informacji o wydarzeniu", () => {
+  const R = "piotr-restecki-wroclaw-2027";
+  const at = async () => (await db.query<{ info_updated_at: string | null }>(`select info_updated_at from events where slug=$1`, [R])).rows[0].info_updated_at;
+
+  it("zmiana sprzedaży lub ceny ustawia info_updated_at, inne pola nie", async () => {
+    await db.query(`update events set info_updated_at = null where slug=$1`, [R]);
+    await db.query(`update events set description = coalesce(description,'') || ' ' where slug=$1`, [R]);
+    expect(await at()).toBeNull();
+    await db.query(`update events set sales_open = not sales_open where slug=$1`, [R]);
+    expect(await at()).not.toBeNull();
+    await db.query(`update events set sales_open = not sales_open where slug=$1`, [R]);
+    await db.query(`update events set info_updated_at = null where slug=$1`, [R]);
+    expect(await at()).toBeNull();
+    await db.query(`update price_categories set price_grosze = price_grosze + 100 where event_id = (select id from events where slug=$1)`, [R]);
+    expect(await at()).not.toBeNull();
+    await db.query(`update price_categories set price_grosze = price_grosze - 100 where event_id = (select id from events where slug=$1)`, [R]);
+  });
+});

@@ -57,6 +57,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
               <li><Link href="/#inne-koncerty">Inne koncerty</Link></li>
               <li><Link href="/aktualnosci">Aktualności</Link></li>
               <li><Link href="/dla-mediow">Dla mediów</Link></li>
+              <li><Link href="/o-nas">O nas</Link></li>
               <li><Link href="/kontakt">Kontakt</Link></li>
               <li><a href="/rss.xml">RSS</a></li>
               <li><ConsentLink /></li>

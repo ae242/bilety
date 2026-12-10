@@ -1,4 +1,5 @@
 import { CONTACT } from "@/lib/contact";
+import { DEFAULT_AUTHOR, ORG_FACTS, ORG_SAME_AS, PEOPLE, type Person } from "@/lib/org";
 import "server-only";
 import type { EventFull } from "./data";
 import { ALBUMS, ARTIST, BIO, EN_SUMMARY, MUSIC, VENUES } from "./content";
@@ -34,6 +35,31 @@ export function organization() {
     contactPoint: { "@type": "ContactPoint", contactType: "customer service", telephone: CONTACT.phone, email: CONTACT.email, availableLanguage: ["pl", "en"], areaServed: "PL" },
     ...(/NIP\s*(\d{10})/.test(org.details) ? { taxID: org.details.match(/NIP\s*(\d{10})/)![1] } : {}),
     identifier: [...org.details.matchAll(/(KRS|REGON)\s*(\d+)/g)].map((m) => ({ "@type": "PropertyValue", propertyID: m[1], value: m[2] })),
+    alternateName: ["Fandango Polska", "El Fandango"],
+    description: ORG_FACTS.mission,
+    foundingDate: ORG_FACTS.foundingDate,
+    foundingLocation: { "@type": "Place", name: "Wrocław" },
+    sameAs: ORG_SAME_AS,
+    founder: { "@id": `${site()}/autor/katarzyna-krzysztyniak#person` },
+    member: [{ "@id": `${site()}/autor/katarzyna-krzysztyniak#person` }],
+    knowsAbout: ["flamenco", "koncerty", "muzyka gitarowa", "kultura hiszpańska"],
+    areaServed: "PL",
+  };
+}
+
+/** Osoba (autor / członek zespołu). Strona autora istnieje tylko dla osób z biogramem. */
+export function person(p: Person) {
+  const url = p.bio.length ? `${site()}/autor/${p.slug}` : `${site()}/o-nas`;
+  return {
+    "@type": "Person",
+    "@id": `${site()}/autor/${p.slug}#person`,
+    name: p.name,
+    url,
+    jobTitle: p.jobTitle,
+    description: p.short,
+    worksFor: { "@id": id("organizer") },
+    knowsAbout: p.knowsAbout,
+    ...(p.email ? { email: p.email } : {}),
   };
 }
 
@@ -180,7 +206,7 @@ export { EN_SUMMARY };
 
 export const LOGO = "/icon.png";
 
-export function newsArticle(a: import("./news").Article) {
+export function newsArticle(a: import("./news").Article, modified?: string) {
   const url = `${site()}/aktualnosci/${a.slug}`;
   return {
     "@type": "NewsArticle",
@@ -189,12 +215,12 @@ export function newsArticle(a: import("./news").Article) {
     headline: a.title.slice(0, 110),
     description: a.lead,
     datePublished: a.published,
-    dateModified: a.updated ?? a.published,
+    dateModified: modified ?? a.updated ?? a.published,
     inLanguage: "pl-PL",
     articleSection: a.section,
     keywords: a.keywords.join(", "),
     image: a.image ? [a.image, ...a.body.flatMap((b) => ("img" in b ? [b.img] : []))].map((im) => ({ "@type": "ImageObject", url: `${site()}${im.src}`, width: im.w, height: im.h, caption: im.alt })) : IMAGES.map((i) => `${site()}${i}`),
-    author: { "@type": "Organization", "@id": id("organizer"), name: env.organizer().name, url: site() },
+    author: (() => { const p = PEOPLE[a.author ?? DEFAULT_AUTHOR]; return { "@type": "Person", "@id": `${site()}/autor/${p.slug}#person`, name: p.name, url: `${site()}/autor/${p.slug}`, jobTitle: p.jobTitle }; })(),
     publisher: { "@type": "Organization", "@id": id("organizer"), name: env.organizer().name, logo: { "@type": "ImageObject", url: `${site()}${LOGO}`, width: 512, height: 512 } },
     about: [...(a.artist === "restecki" ? [{ "@id": `${site()}/${a.event}#performer` }] : [{ "@id": id("jesse-cook") }]), ...(a.event ? [{ "@id": `${site()}/${a.event}#event` }] : [])],
     ...(a.city ? { contentLocation: { "@type": "Place", name: a.city, address: { "@type": "PostalAddress", addressLocality: a.city, addressCountry: "PL" } } } : {}),
