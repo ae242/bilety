@@ -17,7 +17,7 @@ export default function NewsletterForm({ policy }: { policy: string }) {
     setSt("err");
     setMsg(r?.status === 400 ? "Sprawdź adres e-mail i zaznacz zgodę." : "Nie udało się zapisać. Spróbuj za chwilę albo napisz do nas.");
   }
-  if (st === "ok") return <p className="fd-nl-ok" role="status">Dziękujemy! Sprawdź skrzynkę i potwierdź zapis w wiadomości od nas.</p>;
+  if (st === "ok") return <p className="fd-nl-ok" role="status">Prawie gotowe! Wysłaliśmy Ci e-mail „Potwierdź zapis do newslettera Fandango Polska” – kliknij w nim przycisk, żeby dołączyć do listy. Nie widzisz go? Zajrzyj do spamu lub ofert.</p>;
   return (
     <form className="fd-nl" onSubmit={send}>
       <div className="fd-nl-row">

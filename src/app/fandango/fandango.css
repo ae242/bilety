@@ -336,3 +336,7 @@ html.fd-lock .fd-top{backdrop-filter:none;background:transparent}
 .fd-nl-consent input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--gold)}
 .fd-nl-err{color:var(--red);font-weight:600;margin:10px 0 0}
 .fd-nl-ok{font:600 20px/1.4 var(--font-inter);color:var(--gold);padding:18px 22px;border:1px solid var(--gold);border-radius:18px;margin:0}
+.fd-done{min-height:100svh;max-width:720px;margin:0 auto;padding:60px 24px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.fd-done .fd-brand{margin-bottom:40px}
+.fd-done h1{font-size:clamp(44px,7vw,80px);text-transform:uppercase;margin-bottom:12px}
+.fd-done h1 em{text-transform:none}

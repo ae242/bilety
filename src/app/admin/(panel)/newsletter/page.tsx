@@ -29,7 +29,7 @@ export default async function Newsletter() {
           <ol>
             <li>W MailerLite: <b>Integracje → API → Generuj nowy token</b> (nazwa np. „bilety”).</li>
             <li>W Vercel (projekt bilety → Settings → Environment Variables) dodaj zmienną <code>MAILERLITE_API_KEY</code> z tym tokenem i zrób ponowne wdrożenie.</li>
-            <li>W MailerLite: <b>Subskrybenci → Ustawienia → Double opt-in</b> – włącz potwierdzenie zapisu także dla API i integracji.</li>
+            <li>W MailerLite: <b>Account settings → Subscribe settings</b> – wyłącz „Double opt-in for API and integrations” (potwierdzenie po polsku wysyła nasz system).</li>
           </ol>
           <p className="note">Do tego czasu formularz na stronie pokazuje błąd, a zgody z zakupów są tylko zapisane w zamówieniach ({consents ?? 0} opłaconych zamówień ze zgodą).</p>
         </section>

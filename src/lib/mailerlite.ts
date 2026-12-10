@@ -48,12 +48,14 @@ export async function groupId(name: string): Promise<string> {
 }
 
 /**
- * Dodaje (albo uzupełnia) subskrybenta i przypisuje go do grupy.
- * Potwierdzenie zapisu (double opt-in) wysyła MailerLite – trzeba je włączyć w MailerLite dla API.
+ * Dodaje (albo uzupełnia) subskrybenta jako aktywnego i przypisuje go do grupy.
+ * Potwierdzenie zapisu z formularza robimy sami (lib/newsletter.ts), więc w MailerLite double opt-in dla API jest wyłączony.
+ * Ponowny zapis (np. po wypisaniu) wymaga nowej zgody – z formularza z potwierdzeniem albo z zamówienia.
  */
-export async function subscribe(p: { email: string; name?: string | null; group: string; ip?: string | null; source: string }) {
+export async function subscribe(p: { email: string; name?: string | null; group: string; ip?: string | null; source: string; optedInAt?: Date }) {
   const gid = await groupId(p.group);
-  const now = new Date().toISOString().replace("T", " ").slice(0, 19);
+  const fmt = (d: Date) => d.toISOString().replace("T", " ").slice(0, 19);
+  const now = fmt(new Date());
   return call<{ data: MlSubscriber }>("/subscribers", {
     method: "POST",
     body: JSON.stringify({
@@ -61,7 +63,9 @@ export async function subscribe(p: { email: string; name?: string | null; group:
       fields: { ...(p.name ? { name: p.name } : {}) },
       groups: [gid],
       ...(p.ip ? { ip_address: p.ip, optin_ip: p.ip } : {}),
-      subscribed_at: now,
+      status: "active",
+      subscribed_at: fmt(p.optedInAt ?? new Date()),
+      opted_in_at: now,
     }),
   });
 }
