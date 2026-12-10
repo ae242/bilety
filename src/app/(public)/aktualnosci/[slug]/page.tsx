@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ARTICLES, articleBySlug, articlesSorted } from "@/lib/news";
+import { ARTICLES, articleBySlug, articleImage, articlesSorted } from "@/lib/news";
 import { breadcrumbs, jsonLdScript, newsArticle, organization, site } from "@/lib/seo";
 import { TZ } from "@/lib/format";
 
@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: a.lead.slice(0, 160),
     keywords: a.keywords,
     alternates: { canonical: `/aktualnosci/${a.slug}` },
-    openGraph: { type: "article", locale: "pl_PL", title: a.title, description: a.lead, url: `/aktualnosci/${a.slug}`, publishedTime: a.published, modifiedTime: a.updated ?? a.published, section: a.section, tags: a.keywords, images: [{ url: "/img/jesse-cook-16x9.jpg", width: 1920, height: 1080, alt: "Jesse Cook z gitarą" }] },
-    twitter: { card: "summary_large_image", title: a.title, description: a.lead, images: ["/img/jesse-cook-16x9.jpg"] },
+    openGraph: { type: "article", locale: "pl_PL", title: a.title, description: a.lead, url: `/aktualnosci/${a.slug}`, publishedTime: a.published, modifiedTime: a.updated ?? a.published, section: a.section, tags: a.keywords, images: [{ url: articleImage(a).src, width: articleImage(a).w, height: articleImage(a).h, alt: articleImage(a).alt }] },
+    twitter: { card: "summary_large_image", title: a.title, description: a.lead, images: [articleImage(a).src] },
     robots: { "max-image-preview": "large", "max-snippet": -1 },
   };
 }
@@ -28,6 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const a = articleBySlug((await params).slug);
   if (!a) notFound();
+  const img = articleImage(a);
   const more = articlesSorted().filter((x) => x.slug !== a.slug).slice(0, 3);
   const graph = [organization(), newsArticle(a), breadcrumbs([{ name: "Jesse Cook w Polsce 2027", url: `${site()}/` }, { name: "Aktualności", url: `${site()}/aktualnosci` }, { name: a.title, url: `${site()}/aktualnosci/${a.slug}` }])];
   return (
@@ -40,12 +41,12 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         <p className="news-meta">Opublikowano <time dateTime={a.published}>{fmt(a.published)}</time>{a.updated ? <> · aktualizacja <time dateTime={a.updated}>{fmt(a.updated)}</time></> : null}</p>
         <p className="lead">{a.lead}</p>
         <figure className="article-fig">
-          <Image src="/img/jesse-cook-16x9.jpg" alt="Jesse Cook z gitarą flamenco" width={1920} height={1080} sizes="(max-width: 860px) 100vw, 820px" priority />
-          <figcaption>Jesse Cook. Fot. materiały prasowe artysty.</figcaption>
+          <Image src={img.src} alt={img.alt} width={img.w} height={img.h} sizes="(max-width: 860px) 100vw, 820px" priority />
+          <figcaption>{img.caption}</figcaption>
         </figure>
         {a.body.map((b, i) => "h" in b ? <h2 key={i}>{b.h}</h2> : "p" in b ? <p key={i}>{b.p}</p> : <ul key={i}>{b.list.map((li) => <li key={li}>{li}</li>)}</ul>)}
         <div className="article-cta">
-          {a.event ? <Link href={`/${a.event}`} className="btn">Koncert – {a.city}: bilety i plan sali</Link> : <>
+          {a.event ? <Link href={`/${a.event}`} className="btn">{a.cta ?? `Koncert – ${a.city}: bilety i plan sali`}</Link> : <>
             <Link href="/jesse-cook-wroclaw-2027" className="btn">Bilety – Wrocław 28.11</Link>
             <Link href="/jesse-cook-warszawa-2027" className="btn">Bilety – Warszawa 1.12</Link>
           </>}

@@ -5,11 +5,45 @@
 export type Block = { h: string } | { p: string } | { list: string[] };
 export type Article = {
   slug: string; title: string; /** Krótszy tytuł do wyników Google (do ~60 znaków), gdy title jest dłuższy. */ seoTitle?: string; lead: string; published: string; updated?: string;
-  city?: "Wrocław" | "Warszawa"; event?: "jesse-cook-wroclaw-2027" | "jesse-cook-warszawa-2027";
+  city?: "Wrocław" | "Warszawa"; /** slug wydarzenia, którego dotyczy artykuł (przycisk „Bilety”) */ event?: string;
+  /** artysta (dane schema.org „about”); domyślnie Jesse Cook */ artist?: "jesse-cook" | "restecki";
+  /** zdjęcie artykułu 16:9 (domyślnie Jesse Cook) */ image?: ArticleImage; /** tekst przycisku do biletów */ cta?: string;
   section: "Zapowiedzi" | "Poradnik widza" | "Muzyka"; keywords: string[]; body: Block[];
 };
+export type ArticleImage = { src: string; w: number; h: number; alt: string; caption: string };
+export const DEFAULT_ARTICLE_IMAGE: ArticleImage = { src: "/img/jesse-cook-16x9.jpg", w: 1920, h: 1080, alt: "Jesse Cook z gitarą flamenco", caption: "Jesse Cook. Fot. materiały prasowe artysty." };
+export const articleImage = (a: Article) => a.image ?? DEFAULT_ARTICLE_IMAGE;
 
 export const ARTICLES: Article[] = [
+  {
+    slug: "piotr-restecki-ritual-koncert-mleczarnia-wroclaw",
+    title: "Piotr „Restek” Restecki zagra „Ritual” w Mleczarni. Gitara harfowa i handpan 21 lutego we Wrocławiu",
+    seoTitle: "Piotr Restecki – Ritual: koncert w Mleczarni 21.02.2027",
+    lead: "W niedzielę 21 lutego 2027 o godz. 18:00 Klubokawiarnia Mleczarnia zamieni się w salę solowego koncertu, który brzmi jak cały zespół. Piotr „Restek” Restecki – gitarzysta fingerstyle, multiinstrumentalista i kompozytor – zagra na gitarze akustycznej, gitarze harfowej i handpanie.",
+    published: "2026-12-10T06:10:00+01:00",
+    city: "Wrocław", event: "piotr-restecki-wroclaw-2027", artist: "restecki",
+    image: { src: "/img/restecki/restecki-ritual-16x9.jpg", w: 1600, h: 900, alt: "Piotr Restecki gra na gitarze harfowej na scenie w turkusowym świetle", caption: "Piotr „Restek” Restecki z gitarą harfową. Fot. materiały prasowe artysty." },
+    cta: "Bilety – Piotr Restecki, 21.02, Mleczarnia",
+    section: "Zapowiedzi",
+    keywords: ["Piotr Restecki", "Restek", "Ritual", "koncert", "Wrocław", "Mleczarnia", "fingerstyle", "gitara harfowa", "handpan", "luty 2027"],
+    body: [
+      { p: "Jeden muzyk, kilka instrumentów i brzmienie, które łatwo pomylić z zespołem. Tak w skrócie można opisać koncerty Piotra „Restka” Resteckiego. W jego rękach gitara akustyczna jednocześnie prowadzi melodię, gra partię basu i wybija perkusyjny rytm – technika fingerstyle pozwala połączyć te trzy role w jednej partii." },
+      { p: "Program „Ritual”, który Restecki pokaże 21 lutego w Klubokawiarni Mleczarnia przy ul. Pawła Włodkowica 5, to podróż od gęstych, rytmicznych utworów po fragmenty, w których pojedyncze dźwięki mają czas wybrzmieć. Coraz częściej słychać w nich inspiracje kulturami Wschodu i muzyką medytacyjną." },
+      { h: "Gitara harfowa, handpan i głos" },
+      { p: "Obok gitary akustycznej na scenie pojawi się gitara harfowa – instrument z dodatkowym gryfem i strunami basowymi, który od niedawna poszerza paletę brzmień Restka. Usłyszymy też handpan, czyli stalowy instrument o ciepłym, dzwonowym brzmieniu, a w niektórych utworach artysta sięgnie po własny głos. Kameralna sala Mleczarni pozwoli zobaczyć z bliska, jak pod palcami jednego muzyka powstają kolejne warstwy utworu." },
+      { h: "Kim jest Piotr Restecki" },
+      { p: "Restek dzielił scenę m.in. z Tommym Emmanuelem, Jesse Cookiem, Prestonem Reedem i Jonem Gommem. Szerszej publiczności dał się poznać jako finalista pierwszej edycji programu „Must Be the Music. Tylko muzyka” w 2011 roku. Kilkukrotnie występował w ramach Gitarowego Rekordu Świata, a w 2016 roku zasiadał w jury międzynarodowego konkursu Guitar Masters we Wrocławiu w kategorii fingerstyle i zagrał na jego gali finałowej." },
+      { p: "Przed koncertem warto posłuchać nagrań „The Ritual – handpan i gitara harfowa” oraz „Notturno Con Fuoco” – linki do nich są na stronie koncertu." },
+      { h: "Najważniejsze informacje" },
+      { list: [
+        "Kiedy: niedziela, 21 lutego 2027, godz. 18:00",
+        "Gdzie: Klubokawiarnia Mleczarnia, ul. Pawła Włodkowica 5, Wrocław",
+        "Bilety nienumerowane: 79 zł w przedsprzedaży online, 90 zł w dniu koncertu przy wejściu",
+        "Przedsprzedaż online potrwa do końca 20 lutego; bilety także w Biletynie i Kupbilecik",
+        "Informacje i zamówienia grupowe: kasia@elfandango.pl",
+      ] },
+    ],
+  },
   {
     slug: "jesse-cook-koncerty-w-polsce-2027-wroclaw-warszawa",
     title: "Jesse Cook wraca do Polski: koncerty we Wrocławiu 28 listopada i w Warszawie 1 grudnia 2027",

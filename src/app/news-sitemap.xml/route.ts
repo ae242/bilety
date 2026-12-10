@@ -1,4 +1,4 @@
-import { articlesSorted } from "@/lib/news";
+import { articleImage, articlesSorted } from "@/lib/news";
 import { site } from "@/lib/seo";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]!);
@@ -13,7 +13,7 @@ export function GET() {
 <news:publication_date>${a.published}</news:publication_date>
 <news:title>${esc(a.title)}</news:title>
 </news:news>
-<image:image><image:loc>${s}/img/jesse-cook-16x9.jpg</image:loc></image:image>
+<image:image><image:loc>${s}${articleImage(a).src}</image:loc></image:image>
 </url>`).join("\n");
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
