@@ -38,19 +38,19 @@ export default function InvoiceFields() {
           {co && <>
             <label htmlFor="inv_nip">NIP</label>
             <div className="inv-nip">
-              <input id="inv_nip" name="inv_nip" inputMode="numeric" autoComplete="off" required value={nip} onChange={(e) => setNip(e.target.value)} aria-invalid={bad} placeholder="np. 899-289-93-37" />
+              <input id="inv_nip" name="inv_nip" type="text" inputMode="numeric" autoComplete="off" required value={nip} onChange={(e) => setNip(e.target.value)} aria-invalid={bad} placeholder="np. 899-289-93-37" />
               <button type="button" className="btn ghost" style={{ whiteSpace: "nowrap" }} onClick={lookup} disabled={busy}>{busy ? "Szukam…" : "Pobierz dane"}</button>
             </div>
             {bad && <p className="small" style={{ color: "var(--err, #c0392b)", margin: "4px 0 0" }}>Ten NIP ma błędną cyfrę kontrolną.</p>}
             {msg && <p className="small muted" style={{ margin: "4px 0 0" }}>{msg}</p>}
           </>}
           <label htmlFor="inv_name">{co ? "Nazwa firmy" : "Imię i nazwisko"}</label>
-          <input id="inv_name" name="inv_name" required maxLength={300} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} autoComplete={co ? "organization" : "name"} />
+          <input id="inv_name" name="inv_name" type="text" required maxLength={300} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} autoComplete={co ? "organization" : "name"} />
           <label htmlFor="inv_street">Ulica i numer</label>
-          <input id="inv_street" name="inv_street" required={!co} maxLength={200} value={v.street} onChange={(e) => setV({ ...v, street: e.target.value })} autoComplete="address-line1" />
+          <input id="inv_street" name="inv_street" type="text" required={!co} maxLength={200} value={v.street} onChange={(e) => setV({ ...v, street: e.target.value })} autoComplete="address-line1" />
           <div className="inv-row">
-            <div><label htmlFor="inv_postcode">Kod pocztowy</label><input id="inv_postcode" name="inv_postcode" maxLength={12} value={v.postcode} onChange={(e) => setV({ ...v, postcode: e.target.value })} autoComplete="postal-code" /></div>
-            <div><label htmlFor="inv_city">Miejscowość</label><input id="inv_city" name="inv_city" required maxLength={100} value={v.city} onChange={(e) => setV({ ...v, city: e.target.value })} autoComplete="address-level2" /></div>
+            <div><label htmlFor="inv_postcode">Kod pocztowy</label><input id="inv_postcode" name="inv_postcode" type="text" maxLength={12} value={v.postcode} onChange={(e) => setV({ ...v, postcode: e.target.value })} autoComplete="postal-code" /></div>
+            <div><label htmlFor="inv_city">Miejscowość</label><input id="inv_city" name="inv_city" type="text" required maxLength={100} value={v.city} onChange={(e) => setV({ ...v, city: e.target.value })} autoComplete="address-level2" /></div>
           </div>
         </div>
       )}

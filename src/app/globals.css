@@ -537,6 +537,15 @@ body:has(.mbar) .consent{bottom:96px}
 @keyframes lensgrow{from{transform:scale(.6)}to{transform:scale(1)}}
 .lens .seat{stroke:var(--hall);stroke-width:1;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:lensgrow .12s ease-out}
 .inv{margin:6px 0 4px}.inv-fields{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0 4px}
-.inv-nip{display:flex;gap:8px}.inv-nip input{flex:1}
-.inv-row{display:grid;grid-template-columns:130px 1fr;gap:10px}
+.inv-nip{display:flex;gap:8px;align-items:stretch}.inv-nip input{flex:1;min-width:0}.inv-nip .btn{min-height:46px}
+.inv-fields input[type=text]{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px 14px;transition:border-color .15s,box-shadow .15s}
+.inv-fields input[type=text]::placeholder{color:var(--mut);opacity:.8}
+.inv-fields input[type=text]:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+/* pola formularzy: przy fokusie miękka obwódka w kolorze akcentu zamiast prostokątnego obrysu */
+input[type=text]:focus,input[type=email]:focus,input[type=tel]:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+/* autouzupełnianie przeglądarki bez niebieskiego, kanciastego tła */
+input:-webkit-autofill,input:-webkit-autofill:hover{-webkit-text-fill-color:var(--ink);-webkit-box-shadow:0 0 0 1000px var(--bg) inset;box-shadow:0 0 0 1000px var(--bg) inset;transition:background-color 9999s}
+input:-webkit-autofill:focus{-webkit-text-fill-color:var(--ink);-webkit-box-shadow:0 0 0 1000px var(--bg) inset,0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent);box-shadow:0 0 0 1000px var(--bg) inset,0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.inv-row{display:grid;grid-template-columns:minmax(110px,150px) 1fr;gap:10px}
 .inv-kind{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 8px}.inv-kind label{display:flex;align-items:center;gap:6px;margin:0;font-weight:500}
+.inv-kind input,.check input{accent-color:var(--acc)}
