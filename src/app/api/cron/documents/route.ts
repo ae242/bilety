@@ -3,6 +3,7 @@ import { retryDocs } from "@/lib/docs-retry";
 import { firminoConfigured, firminoPing } from "@/lib/firmino";
 import { ensureClass, googleWalletPing } from "@/lib/wallet/google";
 import { getEvents, getOtherEvents } from "@/lib/data";
+import { CONCERTS } from "@/lib/concerts";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -12,7 +13,7 @@ export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return new NextResponse("unauthorized", { status: 401 });
   if (new URL(req.url).searchParams.get("check") === "wallet-classes") {
-    const evs = [...(await getEvents()), ...(await getOtherEvents())];
+    const evs = [...(await getEvents()), ...(await getOtherEvents()).filter((e) => !!CONCERTS[e.slug])]; // bez wydarzeń testowych
     const out: Record<string, string> = {};
     for (const e of evs) { try { out[e.slug] = await ensureClass(e); } catch (x) { out[e.slug] = `BŁĄD: ${(x as Error).message.slice(0, 200)}`; } }
     return NextResponse.json(out);
