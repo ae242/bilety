@@ -4,6 +4,7 @@ import type { OrderView } from "./data";
 import { env } from "./env";
 import { dateLong, seatLabel, time, zl } from "./format";
 import { ticketsPdf } from "./pdf";
+import { googleWalletConfigured } from "./wallet/google";
 import { docFilename, docLabel, type IssuedDoc } from "./firmino";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -28,7 +29,7 @@ export async function sendTicketsEmail(order: OrderView, to?: string, doc?: Issu
 <p style="margin:0 0 18px;font-size:16px"><b>${esc(ev.title)}</b><br>${esc(dateLong(ev.starts_at))}, ${time(ev.starts_at)}<br>${esc(ev.venue.name)}, ${esc(ev.venue.hall)} · ${esc([ev.venue.street, ev.venue.city].filter(Boolean).join(", "))}</p>
 <table style="width:100%;border-collapse:collapse;font-size:15px">${rows}
 <tr><td style="padding:12px 0;font-weight:bold">Razem</td><td style="padding:12px 0;text-align:right;font-weight:bold">${zl(order.total_grosze)}</td></tr></table>
-<p style="margin:22px 0"><a href="${link}" style="display:inline-block;background:#ff5d52;color:#fff;text-decoration:none;font-weight:bold;padding:14px 22px;border-radius:10px">Pobierz bilety (PDF)</a></p>
+<p style="margin:22px 0"><a href="${link}" style="display:inline-block;background:#ff5d52;color:#fff;text-decoration:none;font-weight:bold;padding:14px 22px;border-radius:10px">Pobierz bilety (PDF)</a>${googleWalletConfigured() ? ` <a href="${env.siteUrl()}/api/wallet/google/${order.public_token}" style="display:inline-block;margin-top:8px;background:#141416;color:#fff;text-decoration:none;font-weight:bold;padding:14px 22px;border-radius:10px">Dodaj do Portfela Google</a>` : ""}</p>
 <p style="margin:0;color:#3a3a40;font-size:14px">Każdy bilet ma własny kod QR i wpuszcza jedną osobę. Jeśli idziesz z kimś, prześlij mu jego bilet. Kod działa jeden raz.</p>
 </div></div>
 <p style="font-size:12px;color:#55555c;padding:14px 4px">Pytania: ${esc(org.supportEmail)} · ${esc(org.name)} · ${esc(org.details)}<br>Regulamin sprzedaży: ${env.siteUrl()}/regulamin</p>

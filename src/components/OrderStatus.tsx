@@ -6,7 +6,7 @@ import { dl } from "./Analytics";
 type Item = { section: string; row_label: string; number: number; category: string; price: number };
 const zl = (g: number) => (g / 100).toLocaleString("pl-PL") + " zł";
 
-export default function OrderStatus({ token, initial, email, orderRef, eventTitle }: { token: string; initial: string; email: string; orderRef: string; eventTitle: string }) {
+export default function OrderStatus({ token, initial, email, orderRef, eventTitle, googleWallet }: { token: string; initial: string; email: string; orderRef: string; eventTitle: string; googleWallet?: boolean }) {
   const [st, setSt] = useState(initial);
   const [items, setItems] = useState<Item[]>([]);
   const [total, setTotal] = useState(0);
@@ -37,7 +37,10 @@ export default function OrderStatus({ token, initial, email, orderRef, eventTitl
     <section className="card" style={{ marginTop: 18 }} aria-live="polite">
       {st === "pending" && <><h2>Czekamy na potwierdzenie płatności…</h2><p className="muted">Zwykle trwa to kilka sekund. Nie zamykaj tej strony. Jeśli przerwałeś płatność, miejsca wrócą do sprzedaży po kilkudziesięciu minutach.</p></>}
       {st === "paid" && <><h2>Płatność przyjęta. Bilety są gotowe!</h2><p className="muted">Wysłaliśmy je też na adres <b>{email}</b>. Sprawdź folder spam, jeśli nie widzisz wiadomości.</p>
-        <a className="btn" href={`/api/orders/${token}/tickets`}>Pobierz bilety (PDF)</a></>}
+        <div className="row" style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+          <a className="btn" href={`/api/orders/${token}/tickets`}>Pobierz bilety (PDF)</a>
+          {googleWallet && <a className="btn ghost wallet-btn" href={`/api/wallet/google/${token}`} rel="nofollow"><GWalletIcon /> Dodaj do Portfela Google</a>}
+        </div></>}
       {(st === "cancelled" || st === "expired") && <><h2>Płatność nie została zakończona</h2><p className="muted">Zamówienie wygasło, a miejsca wróciły do sprzedaży. Możesz wybrać je ponownie.</p><Link className="btn" href="/">Wróć do koncertów</Link></>}
       {st === "conflict" && <><h2>Płatność dotarła po czasie</h2><p className="muted">Wybrane miejsca zostały w międzyczasie sprzedane. Skontaktujemy się z Tobą w sprawie zwrotu pieniędzy lub innych miejsc.</p></>}
       {st === "refunded" && <><h2>Zamówienie zwrócone</h2><p className="muted">Pieniądze zostały zwrócone, a bilety unieważnione.</p></>}
@@ -49,4 +52,9 @@ export default function OrderStatus({ token, initial, email, orderRef, eventTitl
       )}
     </section>
   );
+}
+
+/** Ikona portfela (neutralna, bez znaków towarowych). */
+function GWalletIcon() {
+  return <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="15" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M16 12.5h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M5 5l11-3 1 3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>;
 }
