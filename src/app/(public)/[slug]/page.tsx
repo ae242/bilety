@@ -4,8 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import SeatPicker from "@/components/SeatPicker";
 import ConcertPage from "@/components/ConcertPage";
+import GaPicker from "@/components/GaPicker";
 import { CONCERTS } from "@/lib/concerts";
-import { availability, getEvent, getEvents, JESSE, priceChange, soonLabel, whenPl } from "@/lib/data";
+import { availability, getEvent, getEvents, JESSE, priceChange, salesEnded, soonLabel, whenPl } from "@/lib/data";
 import { ARTIST, VENUES } from "@/lib/content";
 import { artist, breadcrumbs, faq, faqPage, jsonLdScript, musicEvent, organization, otherMusicEvent, priceRange, site, website } from "@/lib/seo";
 import { dateLong, TZ, time, zl } from "@/lib/format";
@@ -19,6 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const e = await getEvent((await params).slug);
   if (!e) return {};
   const c = e.series !== JESSE ? CONCERTS[e.slug] : undefined;
+  if (e.series !== JESSE && !c) return { title: e.title, robots: { index: false, follow: false } };
   if (c) {
     const cat = e.categories[0];
     const t = `${c.artist} – ${c.program} | ${e.venue.city} ${short(e.starts_at)} – bilety`;
@@ -47,7 +49,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   if (!e) notFound();
   if (e.series !== JESSE) {
     const c = CONCERTS[e.slug];
-    if (!c) notFound();
+    if (!c) return <PlainEvent e={e} />;
     const avail = await availability(e.slug);
     const graph = [
       organization(), website(), ...otherMusicEvent(e, c, avail),
@@ -108,6 +110,28 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <h3>Pytania o bilety</h3>
             {qa.slice(1, 6).map((f, i) => <details key={i}><summary>{f.q}</summary><p>{f.a}</p></details>)}
           </div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+/** Wydarzenie bez opisu w CONCERTS (np. testowe) – prosta strona zakupu, poza indeksem i listami. */
+function PlainEvent({ e }: { e: Awaited<ReturnType<typeof getEvent>> & object }) {
+  const cat = e.categories[0];
+  return (
+    <main className="cp">
+      <section className="sec">
+        <div className="wrap" style={{ maxWidth: 640 }}>
+          <h1>{e.title}</h1>
+          <p>{dateLong(e.starts_at)} · godz. {time(e.starts_at)}</p>
+          <p className="muted">{e.venue.name}{e.venue.city ? `, ${e.venue.city}` : ""}</p>
+          {cat && <GaPicker
+            slug={e.slug} title={e.title} maxPerOrder={e.max_per_order} category={cat} salesOpen={e.sales_open} salesEnded={salesEnded(e)} showPrices={e.show_prices}
+            soonNote={e.show_prices ? `Cena: ${zl(cat.price_grosze)}.` : ""}
+            soonTitle={soonLabel(e)}
+            reduced={e.reduced_enabled && cat.reduced_price_grosze != null ? { price: cat.reduced_price_grosze, info: e.reduced_info } : undefined}
+          />}
         </div>
       </section>
     </main>
