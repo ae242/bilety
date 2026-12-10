@@ -70,7 +70,8 @@ export default function GaPicker(p: Props) {
     }
   }, [now, hold, holdKey, load]);
 
-  const max = Math.max(1, Math.min(p.maxPerOrder, free ?? p.maxPerOrder));
+  // w kroku danych własna rezerwacja liczy się jako dostępna (licznik wolnych jej nie obejmuje)
+  const max = Math.max(1, Math.min(p.maxPerOrder, free == null ? p.maxPerOrder : free + (step === "form" && hold ? hold.qty : 0)));
   const rp = p.reduced?.price;
   useEffect(() => {
     if (step !== "select" || qty <= max) return;
@@ -92,9 +93,38 @@ export default function GaPicker(p: Props) {
     try { sessionStorage.setItem(holdKey, JSON.stringify(h)); } catch {}
   }
 
+  // zmiana liczby biletów już po rezerwacji: rezerwacja jest przestawiana na nową liczbę (z opóźnieniem, żeby kilka kliknięć dało jedno zapytanie)
+  const [rehold, setRehold] = useState(false);
+  useEffect(() => {
+    if (step !== "form" || !hold) return;
+    if (qty === hold.qty) {
+      setRehold(false);
+      if ((red ?? 0) !== (hold.red ?? 0)) { const h = { ...hold, red }; setHold(h); try { sessionStorage.setItem(holdKey, JSON.stringify(h)); } catch {} }
+      return;
+    }
+    setRehold(true);
+    const t = setTimeout(async () => {
+      const r = await fetch("/api/holds", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: p.slug, quantity: qty, holdId: hold.id }) });
+      const j = await r.json().catch(() => ({}));
+      setRehold(false);
+      if (!r.ok) {
+        setMsg(ERR[j.error] ?? "Nie udało się zmienić liczby biletów.");
+        if (j.error === "HOLD_EXPIRED") { setHold(null); setStep("select"); try { sessionStorage.removeItem(holdKey); } catch {} }
+        else { setQty(hold.qty); setRed(hold.red ?? 0); }
+        load(); return;
+      }
+      setMsg("");
+      const h = { id: j.holdId as string, exp: new Date(j.expiresAt).getTime(), qty, red: rp ? red : 0, seatIds: j.seatIds as number[] };
+      setHold(h);
+      try { sessionStorage.setItem(holdKey, JSON.stringify(h)); } catch {}
+      load();
+    }, 450);
+    return () => { clearTimeout(t); };
+  }, [qty, red, step, hold, holdKey, p.slug, rp, load]);
+
   async function pay(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!hold) return;
+    if (!hold || rehold) return;
     const f = new FormData(e.currentTarget);
     setBusy(true); setMsg("");
     dl("begin_checkout", { ecommerce: { currency: "PLN", value: sum(hold.qty, hold.red ?? 0) / 100, items: items(hold.qty) } });
@@ -109,10 +139,10 @@ export default function GaPicker(p: Props) {
     window.location.href = j.checkoutUrl;
   }
 
-  const n = step === "select" ? qty : hold?.qty ?? qty;
-  const nr = step === "select" ? red : hold?.red ?? red;
+  const n = qty;
+  const nr = red;
   const total = sum(n, nr);
-  const editable = step === "select";
+  const editable = step !== "pay" && !busy;
   // dwa liczniki: normalne i ulgowe (łącznie maks. `max`)
   // przy limicie „+” po jednej stronie zamienia bilet z drugiej (np. normalny → ulgowy)
   const setBoth = (norm: number, r: number) => { const t = Math.max(1, norm + r); setRed(r); setQty(t); };
@@ -176,7 +206,7 @@ export default function GaPicker(p: Props) {
             <InvoiceFields />
             <div className="check"><input id="terms" name="terms" type="checkbox" required /><label htmlFor="terms" style={{ margin: 0 }}>Akceptuję <a href="/regulamin" target="_blank">regulamin sprzedaży</a> i zapoznałem/am się z <a href="/polityka-prywatnosci" target="_blank">polityką prywatności</a>.</label></div>
             <div className="check"><input id="marketing" name="marketing" type="checkbox" /><label htmlFor="marketing" style={{ margin: 0 }}>Chcę dostawać informacje o kolejnych koncertach (opcjonalnie).</label></div>
-            <button className="btn block" disabled={busy}>{busy ? "Przechodzę do płatności…" : `Płacę ${zl(total)}`}</button>
+            <button className="btn block" disabled={busy || rehold}>{busy ? "Przechodzę do płatności…" : rehold ? "Aktualizuję rezerwację…" : `Płacę ${zl(total)}`}</button>
             <p className="note">BLIK, przelew, karta, Apple Pay lub Google Pay na bezpiecznej stronie operatora płatności.</p>
             <button type="button" className="btn ghost block" style={{ marginTop: 8 }} onClick={() => { setStep("select"); setMsg(""); }} disabled={busy}>Zmień bilety</button>
           </form>
