@@ -22,6 +22,40 @@ const ERR: Record<string, string> = {
 };
 const zl = (g: number) => (g / 100).toLocaleString("pl-PL") + " zł";
 
+/** Lupa: miejsca w pobliżu kursora delikatnie się powiększają (tylko mysz; bez animacji przy „ogranicz ruch”).
+ *  Własny stan – ruch kursora nie przerysowuje całego planu, tylko kilkadziesiąt kopii miejsc nad nim. */
+function Lens({ svg, seats, r, color, taken, selected }: { svg: React.RefObject<SVGSVGElement | null>; seats: Seat[]; r: number; color: (s: Seat) => string | undefined; taken: (s: Seat) => boolean; selected: (s: Seat) => boolean }) {
+  const [pt, setPt] = useState<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    const el = svg.current;
+    if (!el || !matchMedia("(pointer: fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0, last: PointerEvent | null = null;
+    const tick = () => {
+      raf = 0;
+      const ctm = el.getScreenCTM();
+      if (!last || !ctm) return;
+      const q = new DOMPoint(last.clientX, last.clientY).matrixTransform(ctm.inverse());
+      setPt({ x: q.x, y: q.y });
+    };
+    const move = (e: PointerEvent) => { if (e.pointerType !== "mouse") return; last = e; if (!raf) raf = requestAnimationFrame(tick); };
+    const leave = () => { last = null; setPt(null); };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerleave", leave);
+    return () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); cancelAnimationFrame(raf); };
+  }, [svg]);
+  if (!pt) return null;
+  const R = r * 8;
+  const near = seats.map((s) => ({ s, d: Math.hypot(s.x - pt.x, s.y - pt.y) })).filter((n) => n.d < R).sort((a, b) => b.d - a.d);
+  return (
+    <g className="lens" aria-hidden="true" pointerEvents="none">
+      {near.map(({ s, d }) => {
+        const k = 1 + 0.9 * (1 - d / R) ** 2;
+        return <circle key={s.id} cx={s.x} cy={s.y} r={r * k} fill={color(s)} className={`seat${taken(s) ? " taken" : ""}${selected(s) ? " sel" : ""}`} />;
+      })}
+    </g>
+  );
+}
+
 export default function SeatPicker(p: Props) {
   const [seats, setSeats] = useState<Seat[]>([]);
   const [lvl, setLvl] = useState(p.levels[0].id);
@@ -293,6 +327,7 @@ export default function SeatPicker(p: Props) {
                 </circle>
               );
             })}
+            <Lens svg={svgRef} seats={list} r={p.seatRadius} color={(x) => cats[x.cat]?.color} taken={(x) => !isFree(x)} selected={(x) => sel.includes(x.id)} />
             <g aria-hidden="true" pointerEvents="none">
               {chosen.filter((s) => s.level === lvl).map((s) => <circle key={s.id} cx={s.x} cy={s.y} r={p.seatRadius + 3.2} className="sel-ring" />)}
             </g>
