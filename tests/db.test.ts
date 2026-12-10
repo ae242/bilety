@@ -585,6 +585,17 @@ describe("paragony i faktury (Firmino)", () => {
     expect(await err(db.query(`select set_order_invoice($1,'5260250274','X','','','Y')`, [id]))).toContain("ORDER_NOT_PENDING");
   });
 
+  it("faktura dla osoby prywatnej: bez NIP, wymagany adres", async () => {
+    const id = await newOrder();
+    expect(await err(db.query(`select set_order_invoice($1,'','Jan Kowalski','','','Wrocław')`, [id]))).toContain("INVOICE_DATA_MISSING");
+    await db.query(`select set_order_invoice($1,'','Jan Kowalski','ul. Długa 5/2','50-001','Wrocław')`, [id]);
+    const o = (await db.query<{ buyer_type: string; buyer_nip: string | null; invoice_requested: boolean }>(`select buyer_type, buyer_nip, invoice_requested from orders where id=$1`, [id])).rows[0];
+    expect(o).toEqual({ buyer_type: "person", buyer_nip: null, invoice_requested: true });
+    await db.query(`select mark_order_paid($1)`, [id]);
+    expect(await claim(id)).toBe("claimed");
+    expect((await db.query<{ doc_type: string }>(`select doc_type from orders where id=$1`, [id])).rows[0].doc_type).toBe("fas");
+  });
+
   it("claim: raz 'claimed', potem 'busy'; po wystawieniu 'done'; typ par/fas", async () => {
     const a = await newOrder();
     expect(await claim(a)).toBe("skip"); // nieopłacone

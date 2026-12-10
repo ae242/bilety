@@ -16,13 +16,24 @@ const Body = z.object({
   /** miejsca z rezerwacji kupowane jako bilety ulgowe (cenę i prawo do ulgi sprawdza baza) */
   reducedSeatIds: z.array(z.number().int().positive()).max(20).optional(),
   /** faktura na firmę zamiast paragonu */
-  invoice: z.object({
-    nip: z.string().trim().max(20).refine(nipValid, "NIP_INVALID"),
-    name: z.string().trim().min(2).max(300),
-    street: z.string().trim().max(200).optional(),
-    postcode: z.string().trim().max(12).optional(),
-    city: z.string().trim().min(2).max(100),
-  }).nullish(),
+  invoice: z.discriminatedUnion("kind", [
+    z.object({
+      kind: z.literal("company"),
+      nip: z.string().trim().max(20).refine(nipValid, "NIP_INVALID"),
+      name: z.string().trim().min(2).max(300),
+      street: z.string().trim().max(200).optional(),
+      postcode: z.string().trim().max(12).optional(),
+      city: z.string().trim().min(2).max(100),
+    }),
+    // osoba prywatna – faktura bez NIP (poza KSeF), adres wymagany
+    z.object({
+      kind: z.literal("person"),
+      name: z.string().trim().min(3).max(300),
+      street: z.string().trim().min(3).max(200),
+      postcode: z.string().trim().max(12).optional(),
+      city: z.string().trim().min(2).max(100),
+    }),
+  ]).nullish(),
 });
 
 export async function POST(req: Request) {
@@ -40,7 +51,7 @@ export async function POST(req: Request) {
   if (error) return NextResponse.json({ error: dbErrorCode(error) }, { status: 409 });
   const o = order as { id: string; public_token: string; email: string; total_grosze: number; expires_at: string; event_id: string };
   if (b.invoice) {
-    const { error: ie } = await db().rpc("set_order_invoice", { p_order_id: o.id, p_nip: b.invoice.nip, p_name: b.invoice.name, p_street: b.invoice.street ?? "", p_postcode: b.invoice.postcode ?? "", p_city: b.invoice.city });
+    const { error: ie } = await db().rpc("set_order_invoice", { p_order_id: o.id, p_nip: b.invoice.kind === "company" ? b.invoice.nip : "", p_name: b.invoice.name, p_street: b.invoice.street ?? "", p_postcode: b.invoice.postcode ?? "", p_city: b.invoice.city });
     if (ie) {
       await db().rpc("mark_order_failed", { p_order_id: o.id, p_status: "cancelled" });
       return NextResponse.json({ error: dbErrorCode(ie) }, { status: 400 });

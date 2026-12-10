@@ -61,18 +61,20 @@ async function retailCustomerId(): Promise<number> {
   return Number(c.id);
 }
 
-type Buyer = { buyer_nip: string; buyer_name: string; buyer_street: string | null; buyer_postcode: string | null; buyer_city: string; email: string };
+type Buyer = { id: string; buyer_nip: string | null; buyer_name: string; buyer_street: string | null; buyer_postcode: string | null; buyer_city: string; email: string };
 
-/** Kontrahent do faktury: z pamięci (NIP → id) albo nowy w Firmino. */
+/** Kontrahent do faktury: firma – z pamięci (NIP → id) albo nowy; osoba prywatna – zawsze nowy (bez NIP). */
 async function customerForInvoice(o: Buyer): Promise<number> {
-  const { data } = await db().from("firmino_customers").select("firmino_id").eq("nip", o.buyer_nip).maybeSingle();
-  if (data) return Number(data.firmino_id);
   const street = o.buyer_street ?? "";
   const m = street.match(/^(.*?)[\s,]+(\d+[a-zA-Z]?)(?:\s*\/\s*(\w+))?\s*$/); // „ul. Prosta 12/3” → ulica, dom, lokal
-  const payload = {
-    fullName: o.buyer_name.slice(0, 500), shortName: `NIP ${o.buyer_nip}`, locality: o.buyer_city.slice(0, 30), countryCode: "PL", tin: o.buyer_nip,
-    street: (m ? m[1] : street).slice(0, 120) || undefined, houseNo: m?.[2], flatNo: m?.[3], postCode: o.buyer_postcode ?? undefined, email: o.email,
-  };
+  const address = { locality: o.buyer_city.slice(0, 30), countryCode: "PL", street: (m ? m[1] : street).slice(0, 120) || undefined, houseNo: m?.[2], flatNo: m?.[3], postCode: o.buyer_postcode ?? undefined, email: o.email };
+  if (!o.buyer_nip) {
+    const c = await call<{ id: number }>("customers/add", { fullName: o.buyer_name.slice(0, 500), shortName: `OSOBA ${o.id.slice(0, 8).toUpperCase()}`, ...address, note: "Osoba prywatna – faktura do biletów (poza KSeF)" });
+    return Number(c.id);
+  }
+  const { data } = await db().from("firmino_customers").select("firmino_id").eq("nip", o.buyer_nip).maybeSingle();
+  if (data) return Number(data.firmino_id);
+  const payload = { fullName: o.buyer_name.slice(0, 500), shortName: `NIP ${o.buyer_nip}`, tin: o.buyer_nip, ...address };
   let id: number;
   try {
     id = Number((await call<{ id: number }>("customers/add", payload)).id);

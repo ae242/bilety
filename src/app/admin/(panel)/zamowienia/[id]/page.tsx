@@ -73,14 +73,14 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           {o.admin_note && <p className="msg" style={{ marginTop: 12 }}><b>Notatka:</b> {o.admin_note}</p>}
           <h2 style={{ marginTop: 18 }}>{o.invoice_requested ? "Faktura (Firmino)" : "Paragon (Firmino)"}</h2>
           <dl className="kv">
-            {o.invoice_requested && <><dt>Nabywca</dt><dd>{o.buyer_name}<br />NIP {o.buyer_nip}<br />{[o.buyer_street, [o.buyer_postcode, o.buyer_city].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</dd></>}
+            {o.invoice_requested && <><dt>Nabywca</dt><dd>{o.buyer_name}<br />{o.buyer_nip ? `NIP ${o.buyer_nip}` : "osoba prywatna (bez NIP, poza KSeF)"}<br />{[o.buyer_street, [o.buyer_postcode, o.buyer_city].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</dd></>}
             <dt>Stan</dt><dd>{DOC_STATUS[o.doc_status] ?? o.doc_status}{o.doc_number ? ` · nr ${o.doc_number}` : ""}{o.doc_attempts > 1 ? ` · prób: ${o.doc_attempts}` : ""}</dd>
             {o.doc_issued_at && <><dt>Wystawiony</dt><dd>{fmt(o.doc_issued_at)}</dd></>}
             {o.doc_emailed_at && <><dt>Wysłany klientowi</dt><dd>{fmt(o.doc_emailed_at)}</dd></>}
             {o.doc_error && o.doc_status === "error" && <><dt>Błąd</dt><dd className="small">{o.doc_error}</dd></>}
           </dl>
           {o.status === "paid" && o.doc_status !== "skipped" && <DocActions id={o.id} issued={o.doc_status === "issued"} />}
-          {o.invoice_requested && o.doc_status === "issued" && <p className="small muted">Fakturę wyślij do KSeF w Firmino („Wyślij do KSeF” albo zbiorczo z bufora na koniec dnia).</p>}
+          {o.invoice_requested && o.buyer_nip && o.doc_status === "issued" && <p className="small muted">Fakturę wyślij do KSeF w Firmino („Wyślij do KSeF” albo zbiorczo z bufora na koniec dnia).</p>}
         </section>
         <section className="card">
           <h2>Działania</h2>
