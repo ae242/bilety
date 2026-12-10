@@ -48,7 +48,7 @@ async function accessToken(): Promise<string> {
   return token.value;
 }
 
-async function api(method: "GET" | "POST" | "PUT", path: string, body?: unknown): Promise<{ status: number; json: unknown }> {
+async function api(method: "GET" | "POST" | "PUT" | "PATCH", path: string, body?: unknown): Promise<{ status: number; json: unknown }> {
   const r = await fetch(`${API}/${path}`, {
     method, headers: { Authorization: `Bearer ${await accessToken()}`, "Content-Type": "application/json" },
     body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(10000), cache: "no-store",
@@ -58,6 +58,13 @@ async function api(method: "GET" | "POST" | "PUT", path: string, body?: unknown)
 
 const pl = (value: string) => ({ defaultValue: { language: "pl-PL", value } });
 const safeId = (s: string) => s.replace(/[^A-Za-z0-9._-]/g, "_");
+
+/** Zdjęcie u góry biletu (3:1, 1032×336) – osobne dla artysty. */
+function heroFor(slug: string): { uri: string; alt: string } | null {
+  if (slug.startsWith("jesse-cook")) return { uri: "/img/wallet/jesse-cook-hero.jpg", alt: "Jesse Cook" };
+  if (slug.startsWith("piotr-restecki")) return { uri: "/img/wallet/restecki-hero.jpg", alt: "Piotr Restecki z gitarą harfową" };
+  return null;
+}
 
 type Ev = Pick<OrderView["event"], "slug" | "title" | "starts_at" | "doors_at" | "venue">;
 
@@ -73,6 +80,7 @@ function classBody(ev: Ev, id: string) {
     dateTime: { start: ev.starts_at, ...(ev.doors_at ? { doorsOpen: ev.doors_at } : {}) },
     logo: { sourceUri: { uri: `${site}/img/fandango-logo-kolor.png` }, contentDescription: pl("El Fandango") },
     hexBackgroundColor: "#141416",
+    ...(heroFor(ev.slug) ? { heroImage: { sourceUri: { uri: `${site}${heroFor(ev.slug)!.uri}` }, contentDescription: pl(heroFor(ev.slug)!.alt) } } : {}),
     homepageUri: { uri: `${site}/${ev.slug}`, description: "Strona koncertu" },
     countryCode: "PL",
   };
@@ -88,6 +96,15 @@ export async function ensureClass(ev: Ev): Promise<string> {
     const r = await api("POST", "eventTicketClass", classBody(ev, classId));
     if (r.status >= 300 && r.status !== 409) throw new Error(`Google Wallet: klasa ${r.status} ${JSON.stringify(r.json).slice(0, 300)}`);
   } else if (cls.status >= 300) throw new Error(`Google Wallet: klasa ${cls.status} ${JSON.stringify(cls.json).slice(0, 300)}`);
+  else {
+    // klasa już jest – dociągamy zmiany wyglądu (np. nowe zdjęcie), bez ruszania reszty
+    const want = classBody(ev, classId) as { heroImage?: { sourceUri: { uri: string } } };
+    const have = cls.json as { heroImage?: { sourceUri?: { uri?: string } } };
+    if (want.heroImage && have.heroImage?.sourceUri?.uri !== want.heroImage.sourceUri.uri) {
+      const r = await api("PATCH", `eventTicketClass/${classId}`, { heroImage: want.heroImage });
+      if (r.status >= 300) throw new Error(`Google Wallet: aktualizacja klasy ${r.status} ${JSON.stringify(r.json).slice(0, 300)}`);
+    }
+  }
   return classId;
 }
 
