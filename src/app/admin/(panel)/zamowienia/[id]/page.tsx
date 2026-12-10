@@ -48,7 +48,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <h1>Zamówienie {o.ref}</h1>
           <p>{o.event.venue.city} · {o.event.title} · <span className={`badge b-${o.status}`}>{ORDER_STATUS[o.status]}</span> · {SOURCE[o.source]}</p>
         </div>
-        {me?.role === "admin" && o.status === "expired" && o.tickets.length === 0 && <DeleteButton url={`/api/admin/orders/${o.id}`} method="DELETE" what={`zamówienie ${o.ref}`} redirectTo="/admin/zamowienia" warning="To porzucony koszyk – nie ma biletów ani płatności." />}
+        {me?.role === "admin" && ((o.status === "expired" && o.tickets.length === 0) || (o.status === "cancelled" && o.tickets.every((t) => t.status === "void" && !t.used_at))) && <DeleteButton url={`/api/admin/orders/${o.id}`} method="DELETE" what={`zamówienie ${o.ref}`} redirectTo="/admin/zamowienia" warning={o.status === "expired" ? "To porzucony koszyk – nie ma biletów ani płatności." : "Anulowane zamówienie zniknie z listy i rozliczeń razem z unieważnionymi biletami. Ślad zostanie w dzienniku zmian."} />}
       </div>
       <div className="grid2">
         <section className="card">

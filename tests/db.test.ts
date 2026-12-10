@@ -324,6 +324,29 @@ describe("panel: usuwanie", () => {
     await db.query(`select mark_order_paid($1)`, [paid]);
     expect(await err(db.query(`select admin_delete_order($1)`, [paid]))).toContain("ORDER_NOT_DELETABLE");
   });
+
+  it("usuwa anulowane zamówienie z unieważnionymi biletami, ale nie zwrócone ani zeskanowane", async () => {
+    const ids = await seatIds(W, 1);
+    const c = (await db.query<{ id: string }>(`select * from create_order($1,'c@c.pl','C C')`, [await hold(W, ids)])).rows[0].id;
+    await db.query(`select mark_order_paid($1)`, [c]);
+    await db.query(`select admin_cancel_order($1,'cancelled')`, [c]);
+    expect(await n(`select count(*)::int n from tickets where order_id=$1`, [c])).toBeGreaterThan(0);
+    await db.query(`select admin_delete_order($1)`, [c]);
+    expect(await n(`select count(*)::int n from orders where id=$1`, [c])).toBe(0);
+    expect(await n(`select count(*)::int n from tickets where order_id=$1`, [c])).toBe(0);
+    expect(await n(`select count(*)::int n from event_seat_map($1) where seat_id=$2 and state='available'`, [W, ids[0]])).toBe(1);
+
+    const r = (await db.query<{ id: string }>(`select * from create_order($1,'r@r.pl','R R')`, [await hold(W, await seatIds(W, 1))])).rows[0].id;
+    await db.query(`select mark_order_paid($1)`, [r]);
+    await db.query(`select admin_cancel_order($1,'refunded')`, [r]);
+    expect(await err(db.query(`select admin_delete_order($1)`, [r]))).toContain("ORDER_NOT_DELETABLE");
+
+    const u = (await db.query<{ id: string }>(`select * from create_order($1,'u@u.pl','U U')`, [await hold(W, await seatIds(W, 1))])).rows[0].id;
+    await db.query(`select mark_order_paid($1)`, [u]);
+    await db.query(`update tickets set used_at = now() where order_id=$1`, [u]);
+    await db.query(`select admin_cancel_order($1,'cancelled')`, [u]);
+    expect(await err(db.query(`select admin_delete_order($1)`, [u]))).toContain("ORDER_NOT_DELETABLE");
+  });
 });
 
 describe("kolejność wdrożenia produkcyjnego (seed przed migracją panelu)", () => {

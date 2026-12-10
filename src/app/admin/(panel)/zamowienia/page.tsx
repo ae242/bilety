@@ -40,7 +40,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
                 <td className="r">{zl(o.total_grosze)}</td>
                 <td className="r"><div className="row-actions">
                   <Link className="btn sm ghost" href={`/admin/zamowienia/${o.id}`} aria-label={`${o.status === "paid" ? "Edytuj" : "Otwórz"} zamówienie ${o.ref}`}>{o.status === "paid" ? "Edytuj" : "Otwórz"}</Link>
-                  {me?.role === "admin" && o.status === "expired" && <DeleteButton url={`/api/admin/orders/${o.id}`} method="DELETE" what={`zamówienie ${o.ref}`} warning="To porzucony koszyk – nie ma biletów ani płatności." />}
+                  {me?.role === "admin" && (o.status === "expired" || o.status === "cancelled") && <DeleteButton url={`/api/admin/orders/${o.id}`} method="DELETE" what={`zamówienie ${o.ref}`} warning={o.status === "expired" ? "To porzucony koszyk – nie ma biletów ani płatności." : "Anulowane zamówienie zniknie z listy i rozliczeń razem z unieważnionymi biletami. Ślad zostanie w dzienniku zmian."} />}
                 </div></td>
               </tr>
             ))}

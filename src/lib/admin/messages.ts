@@ -10,7 +10,7 @@ export const ADMIN_ERRORS: Record<string, string> = {
   ORDER_NOT_FOUND: "Nie ma takiego zamówienia.",
   ALLOCATION_HAS_ORDER: "Tej pozycji nie można usunąć – ma wystawione bilety (zamówienie zostaje w rozliczeniach). Możesz ją tylko zamknąć.",
   ALLOCATION_HAS_SALES: "Nie można usunąć puli, w której bileteria sprzedała miejsca – ta sprzedaż jest potrzebna w rozliczeniu. Zamknij pulę, aby zwrócić niesprzedane miejsca.",
-  ORDER_NOT_DELETABLE: "Usunąć można tylko wygasłe zamówienie (porzucony koszyk). Opłacone, anulowane i zwrócone zostają w rozliczeniach.",
+  ORDER_NOT_DELETABLE: "Usunąć można tylko wygasłe lub anulowane zamówienie (bez zeskanowanych biletów). Opłacone i zwrócone zostają w rozliczeniach.",
   ORDER_NOT_EDITABLE: "Zmieniać można tylko opłacone zamówienie.",
   ITEM_NOT_FOUND: "Tego miejsca nie ma już w zamówieniu. Odśwież stronę.",
   TICKET_USED: "Ten bilet został już zeskanowany przy wejściu – nie można go zmienić ani anulować.",
