@@ -14,8 +14,9 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <a className="skip" href="#tresc">Przejdź do treści</a>
       <header className="site-top">
         <div className="site-top-in">
-          <Link href="/" className="brand" aria-label="Bilety El Fandango – strona główna">
-            <span>Bilety</span><small>El Fandango</small>
+          <Link href="/" className="brand-row" aria-label="Bilety El Fandango – strona główna">
+            <Image className="brand-logo" src="/img/fandango-logo-kolor.png" alt="" width={400} height={400} sizes="48px" priority />
+            <span className="brand"><span>Bilety</span><small>El Fandango</small></span>
           </Link>
           <nav className="site-nav" aria-label="Sekcje">
             <Link href="/#koncerty">Koncerty</Link>

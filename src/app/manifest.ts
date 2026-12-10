@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Jesse Cook w Polsce 2027 – bilety",
-    short_name: "Jesse Cook 2027",
-    description: "Oficjalna sprzedaż biletów: Wrocław NFM 28.11.2027, Warszawa Filharmonia Narodowa 1.12.2027.",
+    name: "Bilety El Fandango",
+    short_name: "Bilety Fandango",
+    description: "Oficjalna sprzedaż biletów na koncerty Stowarzyszenia FANDANGO POLSKA: Jesse Cook w NFM i Filharmonii Narodowej 2027 oraz inne koncerty.",
     start_url: "/",
     display: "standalone",
     background_color: "#0b0a09",
