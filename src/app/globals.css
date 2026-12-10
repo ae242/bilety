@@ -202,11 +202,11 @@ dl.kv dd{margin:0;overflow-wrap:anywhere}
 .brand span{font:700 24px var(--font-barlow),sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .brand small{font:500 11px var(--font-inter),sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-top:3px}
 .site-nav{display:flex;gap:4px;margin-left:auto}
-.site-nav a{color:rgb(244 238 228 / .82);text-decoration:none;font-size:15px;padding:8px 12px;border-radius:8px}
+.site-nav a{color:rgb(244 238 228 / .82);text-decoration:none;font-size:15px;padding:8px 12px;border-radius:8px;white-space:nowrap}
 .site-nav a:hover{color:#fff;background:rgb(255 255 255 / .07)}
 .site-actions{display:flex;gap:8px;align-items:center}
 
-@media(max-width:860px){.site-nav{display:none}.site-actions{margin-left:auto}}
+@media(max-width:1060px){.site-nav{display:none}.site-actions{margin-left:auto}}
 
 .hero{background:var(--hero-bg);color:var(--cream);position:relative;overflow:hidden;color-scheme:dark}
 .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 72% 38%,rgb(var(--glow) / .16),transparent 70%);pointer-events:none}
