@@ -159,5 +159,11 @@ export async function issueOrderDoc(orderId: string): Promise<IssuedDoc | null> 
   }
 }
 
+/** Sprawdza logowanie do API Firmino jednym lekkim zapytaniem (lista kontrahentów, 1 pozycja). */
+export async function firminoPing(): Promise<{ ok: boolean; error?: string }> {
+  try { await call("customers/find", { page: 1, size: 1 }); return { ok: true }; }
+  catch (e) { return { ok: false, error: (e as Error).message.slice(0, 300) }; }
+}
+
 export const docLabel = (t: "par" | "fas") => (t === "fas" ? "Faktura" : "Paragon");
 export const docFilename = (d: IssuedDoc, orderId: string) => `${d.type === "fas" ? "faktura" : "paragon"}-${(d.number ?? orderId.slice(0, 8)).replace(/[^\w.-]+/g, "-")}.pdf`;
