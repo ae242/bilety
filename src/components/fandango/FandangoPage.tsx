@@ -7,6 +7,7 @@ import { ARTIST } from "@/lib/content";
 import Analytics, { ConsentLink } from "@/components/Analytics";
 import Motion from "./Motion";
 import ThemeSwitch, { fdThemeInit } from "./ThemeSwitch";
+import MobileMenu from "./MobileMenu";
 import HeroCarousel from "./HeroCarousel";
 import TicketRail from "./TicketRail";
 import Calendar from "./Calendar";
@@ -69,6 +70,7 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
           <div className="fd-top-act">
             <ThemeSwitch initial={variant === "a" ? "dark" : "light"} />
             <a className="fd-btn sm" href={BILETY}>Bilety</a>
+            <MobileMenu tickets={BILETY} />
           </div>
         </div>
       </header>
