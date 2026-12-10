@@ -245,7 +245,8 @@ export function otherMusicEvent(e: EventFull, c: import("./concerts").ConcertCon
         url,
         ...(e.show_prices && cat ? { price: (cat.price_grosze / 100).toFixed(2), priceCurrency: "PLN" } : {}),
         availability,
-        ...(e.sales_from ? { validFrom: warsawIso(e.sales_from) } : e.sales_start ? { validFrom: warsawIso(`${e.sales_start}T00:00:00Z`) } : {}),
+        // validFrom zawsze obecne (Google zgłasza brak): początek sprzedaży, plan sprzedaży albo dziś
+        validFrom: e.sales_from ? warsawIso(e.sales_from) : warsawIso(`${e.sales_start ?? new Date().toISOString().slice(0, 10)}T00:00:00Z`),
         ...(e.price_change_at ? { priceValidUntil: warsawIso(e.price_change_at).slice(0, 10) } : {}),
         ...(e.sales_end ? { validThrough: warsawIso(e.sales_end) } : {}),
         category: "primary",
