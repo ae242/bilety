@@ -87,3 +87,25 @@ export async function newsletterOverview() {
   ]);
   return { groups: groups.data, recent: subs.data };
 }
+
+/** Wszystkie opłacone zamówienia ze zgodą marketingową → grupy kupujących (np. zgody sprzed integracji). */
+export async function syncAllConsents(): Promise<{ done: number; failed: number }> {
+  const { data, error } = await db().from("orders").select("id").eq("status", "paid").eq("marketing_consent", true);
+  if (error) throw error;
+  let done = 0, failed = 0;
+  for (const o of data ?? []) {
+    try { await syncOrderToMailerLite(o.id); done++; } catch (e) { failed++; console.error("MailerLite sync", o.id, (e as Error).message); }
+  }
+  return { done, failed };
+}
+
+/** Usuwa z konta MailerLite niepotwierdzonych subskrybentów danej grupy (np. zapisy botów ze starego formularza). */
+export async function deleteUnconfirmed(groupIdValue: string): Promise<number> {
+  let n = 0;
+  for (let round = 0; round < 20; round++) {
+    const page = await call<{ data: MlSubscriber[] }>(`/groups/${encodeURIComponent(groupIdValue)}/subscribers?filter[status]=unconfirmed&limit=100`);
+    if (!page.data.length) break;
+    for (const s of page.data) { await call(`/subscribers/${s.id}`, { method: "DELETE" }); n++; }
+  }
+  return n;
+}
