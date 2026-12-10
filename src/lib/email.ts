@@ -1,4 +1,6 @@
 import "server-only";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { Resend } from "resend";
 import type { OrderView } from "./data";
 import { env } from "./env";
@@ -10,6 +12,14 @@ import { docFilename, docLabel, type IssuedDoc } from "./firmino";
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export const emailConfigured = () => !!env.resendKey();
+
+/** Regulamin w wersji obowiązującej przy zakupie – dołączany do maila z biletami (§ 6 ust. 8 regulaminu). */
+let regulaminPdf: Buffer | null = null;
+async function regulamin(): Promise<{ filename: string; content: Buffer } | null> {
+  try { regulaminPdf ??= await readFile(join(process.cwd(), "src/assets/regulamin.pdf")); }
+  catch (e) { console.error("Brak pliku regulaminu PDF", (e as Error).message); return null; }
+  return { filename: "Regulamin-sprzedazy-biletow-Fandango.pdf", content: regulaminPdf };
+}
 
 /** Wysyła bilety PDF. `to` pozwala obsłudze wysłać je na inny adres. */
 export async function sendTicketsEmail(order: OrderView, to?: string, doc?: IssuedDoc | null): Promise<void> {
@@ -25,7 +35,7 @@ export async function sendTicketsEmail(order: OrderView, to?: string, doc?: Issu
 <div style="background:#141416;color:#fff;padding:22px 28px;font-size:13px">${esc(org.name)} · zamówienie ${order.id.slice(0, 8).toUpperCase()}</div>
 <div style="padding:28px">
 <h1 style="margin:0 0 10px;font-size:28px;line-height:1.1">Dziękujemy, ${esc(order.full_name.split(" ")[0])}! Twoje bilety są gotowe.</h1>
-<p style="margin:0 0 18px;color:#3a3a40">${order.source === "group" ? "Twoja rezerwacja grupowa jest potwierdzona." : "Płatność została przyjęta."} Bilety PDF są w załączniku${doc ? `, razem z dokumentem zakupu (${doc.type === "fas" ? "faktura" : "paragon"}${doc.number ? ` ${esc(doc.number)}` : ""})` : ""}. Możesz je też pobrać w każdej chwili ze strony zamówienia.</p>
+<p style="margin:0 0 18px;color:#3a3a40">${order.source === "group" ? "Twoja rezerwacja grupowa jest potwierdzona." : "Płatność została przyjęta."} Bilety PDF są w załączniku${doc ? `, razem z dokumentem zakupu (${doc.type === "fas" ? "faktura" : "paragon"}${doc.number ? ` ${esc(doc.number)}` : ""})` : ""} i regulaminem sprzedaży. Możesz je też pobrać w każdej chwili ze strony zamówienia.</p>
 <p style="margin:0 0 18px;font-size:16px"><b>${esc(ev.title)}</b><br>${esc(dateLong(ev.starts_at))}, ${time(ev.starts_at)}<br>${esc(ev.venue.name)}, ${esc(ev.venue.hall)} · ${esc([ev.venue.street, ev.venue.city].filter(Boolean).join(", "))}</p>
 <table style="width:100%;border-collapse:collapse;font-size:15px">${rows}
 <tr><td style="padding:12px 0;font-weight:bold">Razem</td><td style="padding:12px 0;text-align:right;font-weight:bold">${zl(order.total_grosze)}</td></tr></table>
@@ -34,7 +44,7 @@ export async function sendTicketsEmail(order: OrderView, to?: string, doc?: Issu
 </div></div>
 <p style="font-size:12px;color:#55555c;padding:14px 4px">Pytania: ${esc(org.supportEmail)} · ${esc(org.name)} · ${esc(org.details)}<br>Regulamin sprzedaży: ${env.siteUrl()}/regulamin</p>
 </div></body></html>`;
-  const pdf = await ticketsPdf(order);
+  const [pdf, reg] = await Promise.all([ticketsPdf(order), regulamin()]);
   const resend = new Resend(key);
   const { error } = await resend.emails.send({
     from: env.emailFrom(),
@@ -44,6 +54,7 @@ export async function sendTicketsEmail(order: OrderView, to?: string, doc?: Issu
     attachments: [
       { filename: `bilety-${order.id.slice(0, 8)}.pdf`, content: Buffer.from(pdf) },
       ...(doc ? [{ filename: docFilename(doc, order.id), content: doc.pdf }] : []),
+      ...(reg ? [reg] : []),
     ],
   });
   if (error) throw new Error(error.message);

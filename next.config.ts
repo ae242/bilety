@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   images: { loader: "custom", loaderFile: "./src/lib/imageLoader.ts", deviceSizes: [640, 828, 1200, 1920], imageSizes: [384] },
   env: { NEXT_PUBLIC_IMG_REF: process.env.VERCEL_GIT_COMMIT_SHA ?? "" },
   // Czcionki do PDF z biletami muszą trafić do funkcji serwerowych na Vercelu.
-  outputFileTracingIncludes: { "/api/**/*": ["./src/assets/fonts/**/*", "./src/assets/fandango-logo.png"] },
+  outputFileTracingIncludes: { "/api/**/*": ["./src/assets/fonts/**/*", "./src/assets/fandango-logo.png", "./src/assets/regulamin.pdf"] },
   async headers() {
     return [{ source: "/(.*)", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },
