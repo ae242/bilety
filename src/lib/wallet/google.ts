@@ -116,3 +116,13 @@ export async function googleWalletLink(o: OrderView): Promise<string> {
   const jwt = signJwt({ iss: c.email, aud: "google", typ: "savetowallet", origins: [env.siteUrl()], payload: { eventTicketObjects: ids.map((id) => ({ id })) } }, c.key);
   return `https://pay.google.com/gp/v/save/${jwt}`;
 }
+
+/** Sprawdza klucz konta serwisowego i dostęp do wydawcy (lista klas, 1 pozycja). */
+export async function googleWalletPing(): Promise<{ ok: boolean; error?: string }> {
+  const c = cfg();
+  if (!c) return { ok: false, error: "brak GOOGLE_WALLET_ISSUER_ID / GOOGLE_WALLET_SA_KEY" };
+  try {
+    const r = await api("GET", `eventTicketClass?issuerId=${c.issuer}&maxResults=1`);
+    return r.status < 300 ? { ok: true } : { ok: false, error: `HTTP ${r.status} ${JSON.stringify(r.json).slice(0, 300)}` };
+  } catch (e) { return { ok: false, error: (e as Error).message.slice(0, 300) }; }
+}
