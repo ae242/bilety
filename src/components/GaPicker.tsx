@@ -71,6 +71,10 @@ export default function GaPicker(p: Props) {
 
   const max = Math.max(1, Math.min(p.maxPerOrder, free ?? p.maxPerOrder));
   const rp = p.reduced?.price;
+  useEffect(() => {
+    if (step !== "select" || qty <= max) return;
+    const r = Math.min(red, max); setRed(r); setQty(Math.max(1, max));
+  }, [max, qty, red, step]);
   const sum = (n: number, r: number) => (n - (rp != null ? r : 0)) * price + (rp != null ? r * rp : 0);
   const items = (n: number) => [{ item_id: `${p.slug}-${p.category.code}`, item_name: p.title, item_category: p.category.name, price: price / 100, quantity: n }];
 
@@ -109,8 +113,10 @@ export default function GaPicker(p: Props) {
   const total = sum(n, nr);
   const editable = step === "select";
   // dwa liczniki: normalne i ulgowe (łącznie maks. `max`)
-  const setNorm = (v: number) => setQty(Math.max(red === 0 ? 1 : red, Math.min(red + Math.max(0, v), max)));
-  const setRedN = (v: number) => { const r = Math.max(0, Math.min(v, max - (qty - red))); setRed(r); setQty(qty - red + r || 1); };
+  // przy limicie „+” po jednej stronie zamienia bilet z drugiej (np. normalny → ulgowy)
+  const setBoth = (norm: number, r: number) => { const t = Math.max(1, norm + r); setRed(r); setQty(t); };
+  const setNorm = (v: number) => { const nv = Math.max(0, Math.min(v, max)); const r = Math.min(red, max - nv); setBoth(nv === 0 && r === 0 ? 1 : nv, r); };
+  const setRedN = (v: number) => { const r = Math.max(0, Math.min(v, max)); const nv = Math.min(qty - red, max - r); setBoth(nv, r); };
   const left = hold ? Math.max(0, Math.round((hold.exp - now) / 1000)) : 0;
   const soldOut = free === 0;
 
@@ -147,13 +153,13 @@ export default function GaPicker(p: Props) {
               <div className="ga-qty sm" role="group" aria-label="Bilety normalne">
                 <button type="button" aria-label="Mniej biletów normalnych" disabled={!editable || n - nr <= 0 || (n - nr <= 1 && nr === 0)} onClick={() => setNorm(qty - red - 1)}>−</button>
                 <output aria-live="polite">{n - nr}</output>
-                <button type="button" aria-label="Więcej biletów normalnych" disabled={!editable || qty >= max} onClick={() => setNorm(qty - red + 1)}>+</button>
+                <button type="button" aria-label="Więcej biletów normalnych" disabled={!editable || n - nr >= max} onClick={() => setNorm(qty - red + 1)}>+</button>
               </div></div>
             <div className="ga-type"><div><b>Ulgowy</b>{p.showPrices && <span>{zl(rp)}</span>}</div>
               <div className="ga-qty sm" role="group" aria-label="Bilety ulgowe">
                 <button type="button" aria-label="Mniej biletów ulgowych" disabled={!editable || nr <= 0 || (nr <= 1 && n - nr === 0)} onClick={() => setRedN(red - 1)}>−</button>
                 <output aria-live="polite">{nr}</output>
-                <button type="button" aria-label="Więcej biletów ulgowych" disabled={!editable || qty >= max} onClick={() => setRedN(red + 1)}>+</button>
+                <button type="button" aria-label="Więcej biletów ulgowych" disabled={!editable || nr >= max} onClick={() => setRedN(red + 1)}>+</button>
               </div></div>
           </div>
           {p.reduced?.info && <p className="note" style={{ margin: "6px 0 0" }}>Bilet ulgowy: {p.reduced.info}. Przy wejściu okaż dokument uprawniający do ulgi.</p>}
