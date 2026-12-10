@@ -29,7 +29,7 @@ export function dl(event: string, params: Record<string, unknown> = {}) {
  * Google Tag Manager z Google Consent Mode v2: domyślnie analityka i reklamy są wyłączone,
  * po zgodzie użytkownika – włączane. Wybór zapamiętywany w przeglądarce.
  */
-export default function Analytics() {
+export default function Analytics({ policyHref = "/polityka-prywatnosci" }: { policyHref?: string }) {
   const [ask, setAsk] = useState(false);
 
   useEffect(() => {
@@ -61,7 +61,7 @@ dataLayer.push({"gtm.start":new Date().getTime(),event:"gtm.js"});`;
       <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style={{ display: "none", visibility: "hidden" }} title="GTM" /></noscript>
       {ask && (
         <div className="consent" role="dialog" aria-live="polite" aria-label="Zgoda na pliki cookie">
-          <p>Używamy plików cookie Google Analytics, żeby mierzyć ruch i ulepszać sprzedaż biletów. Możesz się zgodzić albo odmówić – strona działa tak samo. <Link href="/polityka-prywatnosci">Polityka prywatności</Link></p>
+          <p>Używamy plików cookie Google Analytics, żeby mierzyć ruch i ulepszać sprzedaż biletów. Możesz się zgodzić albo odmówić – strona działa tak samo. <Link href={policyHref}>Polityka prywatności</Link></p>
           <div className="row">
             <button className="btn sm ghost" onClick={() => decide(false)}>Odrzucam</button>
             <button className="btn sm" onClick={() => decide(true)}>Akceptuję</button>

@@ -1,0 +1,233 @@
+import Image from "next/image";
+import { fdCalendar, fdConcerts } from "@/lib/fandango-view";
+import { ADVENTURE, BILETY, FD_EMAIL, FD_PARTNERS, FESTIVAL, PLACES } from "@/lib/fandango";
+import { HISTORY, ORG_FACTS, ORG_SAME_AS, PEOPLE } from "@/lib/org";
+import { CONCERTS } from "@/lib/concerts";
+import { ARTIST } from "@/lib/content";
+import Analytics, { ConsentLink } from "@/components/Analytics";
+import Motion from "./Motion";
+import HeroCarousel from "./HeroCarousel";
+import TicketRail from "./TicketRail";
+import Calendar from "./Calendar";
+import FestivalProgram from "./FestivalProgram";
+import Gallery, { type Shot } from "./Gallery";
+
+const R = "/img/restecki";
+const SHOTS: Shot[] = [
+  { src: null, label: "Festiwal 2026 – Que Passa", alt: "", wide: true },
+  { src: `${R}/restecki-harp-guitar.jpg`, label: "Piotr „Restek” Restecki – gitara harfowa", alt: "Piotr Restecki gra na gitarze harfowej w turkusowym świetle" },
+  { src: "/img/jesse-cook-4x3.jpg", label: "Jesse Cook", alt: "Jesse Cook z gitarą flamenco" },
+  { src: null, label: "Festiwal 2026 – Laura de los Ángeles", alt: "", tall: true },
+  { src: `${R}/restecki-handpan.jpg`, label: "Restek i handpan", alt: "Piotr Restecki gra na handpanie", credit: "fot. Michał Leszczyński" },
+  { src: null, label: "Festiwal 2026 – flamenco puro", alt: "" },
+  { src: `${R}/art-mleczarnia-scena.jpg`, label: "Mleczarnia, Wrocław", alt: "Piotr Restecki na scenie Klubokawiarni Mleczarnia", tall: true },
+  { src: null, label: "Warsztaty i Hiszpańska Przygoda", alt: "", wide: true },
+  { src: `${R}/restecki-portret.jpg`, label: "Restek – portret", alt: "Czarno-biały portret Piotra Resteckiego z gitarą harfową", credit: "fot. Dorota Wólczyńska" },
+  { src: "/img/jesse-cook-16x9.jpg", label: "Jesse Cook – 2027 w NFM i Filharmonii Narodowej", alt: "Jesse Cook z gitarą", wide: true },
+  { src: null, label: "Wieczory Flamenco", alt: "" },
+];
+
+const ico = {
+  fb: <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14 8h2.5V4.5H14c-2.2 0-3.8 1.7-3.8 3.9V10H8v3.5h2.2V20h3.6v-6.5h2.5L17 10h-3.2V8.6c0-.4.2-.6.6-.6z" fill="currentColor" /></svg>,
+  ig: <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" /></svg>,
+  play: <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>,
+};
+
+export default async function FandangoPage({ variant }: { variant: "a" | "b" }) {
+  const concerts = await fdConcerts();
+  const cal = fdCalendar(concerts);
+  const kasia = PEOPLE["katarzyna-krzysztyniak"];
+  const restek = CONCERTS["piotr-restecki-wroclaw-2027"];
+  const videos = [
+    ...(restek?.videos ?? []).map((v, j) => ({ ...v, who: "Piotr „Restek” Restecki", img: j ? `${R}/art-fingerstyle.jpg` : `${R}/restecki-harp-guitar.jpg` })),
+    { title: "Kanał Jessego Cooka – koncerty i teledyski", url: ARTIST.youtube, who: "Jesse Cook", img: "/img/jesse-cook-16x9.jpg" },
+  ].slice(0, 3);
+  const now = new Date().toISOString();
+  const next = concerts[0];
+
+  return (
+    <div className={`fd fd-${variant}`}>
+      <Analytics policyHref={`${BILETY}/polityka-prywatnosci`} />
+      <Motion />
+      <a className="skip" href="#fd-main">Przejdź do treści</a>
+      <header className="fd-top">
+        <div className="fd-top-in">
+          <a href="#fd-main" className="fd-brand" aria-label="Fandango Polska – początek strony">
+            <Image src="/img/fandango-logo-kolor.png" alt="" width={400} height={400} sizes="44px" priority className="fd-logo" />
+            <span>Fandango<small>Polska</small></span>
+          </a>
+          <nav className="fd-nav" aria-label="Sekcje">
+            <a href="#kalendarz">Kalendarz</a>
+            <a href="#festiwal">Festiwal</a>
+            <a href="#przygoda">Hiszpańska Przygoda</a>
+            <a href="#galeria">Galeria</a>
+            <a href="#o-nas">O nas</a>
+            <a href="#kontakt">Kontakt</a>
+          </nav>
+          <a className="fd-btn sm" href={BILETY}>Bilety</a>
+        </div>
+      </header>
+
+      <main id="fd-main">
+        {variant === "a" ? <HeroCarousel concerts={concerts} /> : <TicketRail concerts={concerts} />}
+
+        <section className="fd-strip" aria-label="Fandango w liczbach">
+          <div className="fd-wrap fd-stats">
+            <div data-reveal><b data-count={new Date().getFullYear() - Number(ORG_FACTS.foundingDate.slice(0, 4))}>0</b><span>lat stowarzyszenia</span></div>
+            <div data-reveal><b data-count={4}>0</b><span>edycje festiwalu flamenco</span></div>
+            <div data-reveal><b data-count={concerts.length}>0</b><span>koncerty w sprzedaży</span></div>
+            <div data-reveal><b data-count={100}>0</b><span>gości na Wieczorach Flamenco</span></div>
+          </div>
+        </section>
+
+        <section id="kalendarz" className="fd-sec">
+          <div className="fd-wrap">
+            <header className="fd-sec-h" data-reveal>
+              <p className="fd-kicker">Kalendarz</p>
+              <h2>Co, gdzie i <em>kiedy</em></h2>
+              <p className="fd-muted">Koncerty, festiwal, warsztaty i zajęcia dla dzieci. Bilety na koncerty kupisz bez wychodzenia ze strony – przyciskiem przy wydarzeniu.</p>
+            </header>
+            <Calendar items={cal} now={now} />
+          </div>
+        </section>
+
+        <section id="festiwal" className="fd-sec fd-fest">
+          <div className="fd-wrap">
+            <header className="fd-sec-h" data-reveal>
+              <p className="fd-kicker">{FESTIVAL.alt} · {FESTIVAL.edition} · {FESTIVAL.dates}</p>
+              <h2>{FESTIVAL.name.replace(" Miasto Krasnali", "")} <em>Miasto Krasnali</em></h2>
+              <p className="fd-motto">„{FESTIVAL.motto}”</p>
+            </header>
+            <div className="fd-fest-intro" data-reveal>
+              <div>{FESTIVAL.intro.map((p) => <p key={p.slice(0, 20)}>{p}</p>)}<p className="fd-muted">{FESTIVAL.supporters}</p></div>
+              <ul className="fd-fest-stats">
+                {FESTIVAL.stats.map((s) => <li key={s.label}><b data-count={s.n}>0</b><span>{s.label}</span></li>)}
+              </ul>
+            </div>
+            <h3 className="fd-h3" data-reveal>Program 4. edycji</h3>
+            <FestivalProgram />
+            <div className="fd-passes" data-reveal>
+              {FESTIVAL.passes.map((p) => <div key={p.name}><span>{p.name}</span><b>{p.price}</b><small>{p.note}</small></div>)}
+              <div className="next"><span>5. edycja</span><b>2027</b><small>Program ogłosimy wkrótce – śledź nas na Facebooku i Instagramie.</small></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="przygoda" className="fd-sec">
+          <div className="fd-wrap">
+            <header className="fd-sec-h" data-reveal>
+              <p className="fd-kicker">Edukacja · {ADVENTURE.period}</p>
+              <h2>Hiszpańska <em>Przygoda</em></h2>
+              <p className="fd-muted">{ADVENTURE.lead}</p>
+            </header>
+            <div className="fd-paths">
+              {ADVENTURE.paths.map((p, j) => (
+                <details key={p.id} className={`fd-path p-${p.id}`} data-reveal style={{ ["--i" as string]: j }}>
+                  <summary>
+                    <span className="fd-path-n">0{j + 1}</span>
+                    <b>{p.title}</b>
+                    <small>{p.who}</small>
+                    <span className="fd-plus" aria-hidden="true" />
+                  </summary>
+                  <p>{p.text}</p>
+                  <p className="fd-muted small">{p.dates} · {PLACES[p.place].name}, {PLACES[p.place].address}</p>
+                </details>
+              ))}
+            </div>
+            <p className="fd-muted small" data-reveal>{ADVENTURE.funding} Partnerzy: {ADVENTURE.partners.join(", ")}.</p>
+          </div>
+        </section>
+
+        <section id="galeria" className="fd-sec">
+          <div className="fd-wrap">
+            <header className="fd-sec-h" data-reveal>
+              <p className="fd-kicker">Galeria i wideo</p>
+              <h2>Zobacz i <em>posłuchaj</em></h2>
+            </header>
+            <Gallery shots={SHOTS} />
+            <div className="fd-videos">
+              {videos.map((v) => (
+                <a key={v.url} className="fd-video" href={v.url} target="_blank" rel="noreferrer" data-reveal>
+                  <span className="fd-video-img">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={v.img} alt="" loading="lazy" />
+                    <span className="fd-play">{ico.play}</span>
+                  </span>
+                  <b>{v.title}</b><small>{v.who} · YouTube ↗</small>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="o-nas" className="fd-sec">
+          <div className="fd-wrap fd-about">
+            <div data-reveal>
+              <p className="fd-kicker">O nas</p>
+              <h2>Stowarzyszenie <em>Fandango Polska</em></h2>
+              <p className="fd-lead">{ORG_FACTS.mission}</p>
+              <p className="fd-muted">Działamy we Wrocławiu od 2021 roku: organizujemy Festiwal Flamenco Miasto Krasnali, comiesięczne Wieczory Flamenco, projekty edukacyjne i koncerty artystów z całego świata.</p>
+              {kasia && (
+                <a className="fd-person-card" href={`${BILETY}/autor/${kasia.slug}`}>
+                  {kasia.image && <Image src={kasia.image.src} alt={kasia.image.alt} width={kasia.image.w} height={kasia.image.h} sizes="96px" />}
+                  <span><b>{kasia.name}</b><small>prezeska stowarzyszenia, dyrektorka zarządzająca festiwalu</small></span>
+                </a>
+              )}
+            </div>
+            <ol className="fd-history" aria-label="Historia">
+              {HISTORY.map((h) => (
+                <li key={h.year} data-reveal><b>{h.year}</b><div><h4>{h.title}</h4><p>{h.text}</p></div></li>
+              ))}
+            </ol>
+          </div>
+          <div className="fd-wrap">
+            <h3 className="fd-h3" data-reveal>Partnerzy i patroni</h3>
+            <ul className="fd-partners" data-reveal>
+              {FD_PARTNERS.map((p) => <li key={p.name}><b>{p.name}</b><small>{p.kind}</small></li>)}
+            </ul>
+          </div>
+        </section>
+
+        <section id="kontakt" className="fd-sec fd-contact">
+          <div className="fd-wrap fd-contact-in" data-reveal>
+            <div>
+              <p className="fd-kicker">Kontakt</p>
+              <h2>Napisz <em>do nas</em></h2>
+              <p className="fd-muted">Festiwal, współpraca, warsztaty, bilety kolekcjonerskie bez opłat serwisowych.</p>
+              <a className="fd-mail" href={`mailto:${FD_EMAIL}`}>{FD_EMAIL}</a>
+              <p className="fd-muted small">Bilety i zamówienia: <a href="mailto:bilety@elfandango.pl">bilety@elfandango.pl</a></p>
+            </div>
+            <div>
+              <p><b>Stowarzyszenie FANDANGO POLSKA</b><br />ul. Białoskórnicza 26/27 lok. U1A<br />50-134 Wrocław</p>
+              <p className="fd-muted small">KRS {ORG_FACTS.krs} · NIP 8992899337 · REGON 389005579</p>
+              <div className="fd-social">
+                <a href={ORG_SAME_AS[0]} target="_blank" rel="noreferrer me" aria-label="Facebook – Fandango Polska">{ico.fb}</a>
+                <a href={ORG_SAME_AS[1]} target="_blank" rel="noreferrer me" aria-label="Instagram – fandango_polska">{ico.ig}</a>
+              </div>
+            </div>
+            {next && (
+              <a className="fd-next" href={next.url}>
+                <small>Najbliższy koncert</small>
+                <b>{next.artist}</b>
+                <span>{next.dateLong} · {next.city}</span>
+                <span className="fd-btn sm">Kup bilet →</span>
+              </a>
+            )}
+          </div>
+        </section>
+      </main>
+
+      <footer className="fd-foot">
+        <div className="fd-wrap fd-foot-in">
+          <span>© {new Date().getFullYear()} Stowarzyszenie FANDANGO POLSKA</span>
+          <nav aria-label="Dokumenty">
+            <a href={`${BILETY}/regulamin`}>Regulamin sprzedaży</a>
+            <a href={`${BILETY}/polityka-prywatnosci`}>Polityka prywatności</a>
+            <ConsentLink />
+            <a href={BILETY}>bilety.elfandango.pl</a>
+          </nav>
+        </div>
+      </footer>
+    </div>
+  );
+}

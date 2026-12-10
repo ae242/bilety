@@ -1,0 +1,138 @@
+/** Treści strony elfandango.pl (wizytówka stowarzyszenia, festiwal, edukacja). Koncerty z biletami pochodzą z bazy. */
+
+export const FD_SITE = "https://elfandango.pl";
+export const BILETY = "https://bilety.elfandango.pl";
+export const FD_EMAIL = "festival@elfandango.pl";
+
+export type Place = { id: string; name: string; address: string; maps: string };
+const maps = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+
+export const PLACES: Record<string, Place> = {
+  klasztor: { id: "klasztor", name: "Sala Witrażowa Starego Klasztoru", address: "ul. Purkyniego 1, Wrocław", maps: maps("Stary Klasztor, Purkyniego 1, Wrocław") },
+  rosa: { id: "rosa", name: "Szkoła Tańca La Rosa Negra", address: "Galeria Wnętrz Domar, ul. Braniborska 14, poziom -1, Wrocław", maps: maps("Galeria Wnętrz Domar, Braniborska 14, Wrocław") },
+  ksiegarnia: { id: "ksiegarnia", name: "Księgarnia Hiszpańska", address: "ul. Uniwersytecka 19/20, Wrocław", maps: maps("Księgarnia Hiszpańska, Uniwersytecka 19/20, Wrocław") },
+  habana: { id: "habana", name: "Restauracja La Habana", address: "ul. 8 Maja 86/1B, Wrocław", maps: maps("La Habana, 8 Maja 86, Wrocław") },
+  zamek: { id: "zamek", name: "Ośrodek Postaw Twórczych Zamek", address: "pl. Świętojański 1, Wrocław", maps: maps("OPT Zamek, plac Świętojański 1, Wrocław") },
+  przedmiescie: { id: "przedmiescie", name: "Centrum na Przedmieściu", address: "ul. Prądzyńskiego 39a, Wrocław", maps: maps("Centrum na Przedmieściu, Prądzyńskiego 39a, Wrocław") },
+};
+
+export type Artist = { name: string; role: string; bio: string };
+
+export const ARTISTS: Record<string, Artist> = {
+  quepassa: {
+    name: "Que Passa",
+    role: "flamenco fusion · Kraków",
+    bio: "Jeden z pionierów flamenco fusion w Polsce, założony w Krakowie w 1996 roku przez gitarzystę i kompozytora Jarosława Dzienia. Flamenco spotyka tu jazzową improwizację, tango, puls muzyki latynoskiej i world music. Na festiwalu w kwartecie: Jarosław Dzień (gitara nylonowa, śpiew), Marcin Hilarowicz (gitara, cajón), Jakub Mietła (akordeon) i Mirosław Hady (cajón, perkusjonalia).",
+  },
+  laura: {
+    name: "Laura de los Ángeles",
+    role: "fortepian flamenco · Sewilla",
+    bio: "Pianistka z Sewilli, jedna z nielicznych artystek, dla których fortepian jest głównym instrumentem flamenco. Jej debiutancki album „El Callejón del Agua” był nominowany do hiszpańskich Premios de la Música. Występowała m.in. na Bienal de Flamenco w Sewilli. We Wrocławiu z Manuelem Lópezem (wiolonczela, cajón).",
+  },
+  lucia: {
+    name: "Lucía Mantovani",
+    role: "taniec (baile) · Sewilla",
+    bio: "Argentyńska tancerka flamenco o włoskich korzeniach, mieszkająca w Sewilli. Kształciła się w Mendozie, Buenos Aires i Hiszpanii, występowała w tablaos i na festiwalach w Hiszpanii, Ameryce Łacińskiej i Wielkiej Brytanii.",
+  },
+  borja: {
+    name: "Borja Soto",
+    role: "śpiew (cante) · Sewilla / Wrocław",
+    bio: "Cantaor z Sewilli, od 2013 roku mieszka i koncertuje w Polsce. Występował m.in. podczas Europejskiej Stolicy Kultury Wrocław 2016, Duende Festival i Ethno Jazz Festival. Założyciel zespołu Los Duendes.",
+  },
+  sierra: {
+    name: "José Ismael Sierra",
+    role: "gitara (toque) · Sewilla",
+    bio: "Gitarzysta flamenco związany z Sewillą od 2008 roku, specjalista od akompaniamentu do śpiewu i tańca. Koncertował w kilkunastu krajach; stypendysta Fundación Cristina Heeren i Manolo Sanlúcar.",
+  },
+};
+
+export type ProgramItem = {
+  time: string; end?: string; kind: "koncert" | "warsztaty" | "targi";
+  title: string; subtitle: string; place: string; price?: string; artists: string[]; text: string;
+};
+export type ProgramDay = { date: string; label: string; items: ProgramItem[] };
+
+export const FESTIVAL = {
+  name: "Festiwal Flamenco Miasto Krasnali",
+  alt: "Ciudad de Duendes",
+  edition: "4. edycja",
+  dates: "15–22 listopada 2026",
+  motto: "Flamenco to nie tylko taniec.",
+  intro: [
+    "Ciudad de Duendes pokazuje flamenco w całym jego bogactwie: od tradycyjnego flamenco puro, przez spotkania z innymi gatunkami i kulturami, po nowe instrumentarium i współczesne interpretacje.",
+    "Baile, czyli taniec, jest jednym z filarów flamenco, ale równie ważne są cante – śpiew – i toque – gra na gitarze. W 4. edycji było więc mniej tańca, a więcej muzyki: trzy wieczory i trzy zupełnie różne oblicza flamenco.",
+  ],
+  supporters: "Festiwal wspierają Gmina Wrocław, Urząd Marszałkowski Województwa Dolnośląskiego i Ambasada Królestwa Hiszpanii w Polsce.",
+  passes: [
+    { name: "Karnet na wszystkie koncerty", price: "485 zł", note: "20% taniej niż bilety osobno" },
+    { name: "Karnet na wszystkie warsztaty taneczne lub gitarowe", price: "525 zł", note: "25% taniej" },
+  ],
+  stats: [
+    { n: 3, label: "koncerty" },
+    { n: 7, label: "artystów" },
+    { n: 3, label: "warsztaty" },
+    { n: 4, label: "edycje festiwalu" },
+  ],
+  days: [
+    {
+      date: "2026-11-15", label: "Niedziela 15.11",
+      items: [
+        { time: "17:00", kind: "koncert", title: "Que Passa", subtitle: "Flamenco fusion", place: "klasztor", price: "88 zł", artists: ["quepassa"],
+          text: "Flamenco spotyka jazz, tango i muzykę świata: gitary, akordeon i cajón. Autorskie kompozycje Jarosława Dzienia i utwory mistrzów – Piazzolli, Al Di Meoli, Paco de Lucíi czy Johna McLaughlina." },
+      ],
+    },
+    {
+      date: "2026-11-21", label: "Sobota 21.11",
+      items: [
+        { time: "10:00", end: "12:00", kind: "warsztaty", title: "Warsztaty tańca flamenco", subtitle: "z Lucíą Mantovani", place: "rosa", price: "150 zł (120 zł z newsletterem)", artists: ["lucia"],
+          text: "Dwie godziny pracy nad techniką, rytmem i ekspresją baile flamenco." },
+        { time: "12:00", end: "13:00", kind: "warsztaty", title: "Warsztaty rytmiczne dla dzieci", subtitle: "7–12 lat, z Borją Soto", place: "ksiegarnia", price: "15 zł", artists: ["borja"],
+          text: "Rytm własnego ciała i dłoni: zabawa rytmami flamenco i nie tylko, która rozwija poczucie rytmu i świadomość ciała." },
+        { time: "13:00", end: "15:00", kind: "warsztaty", title: "Warsztaty teorii flamenco", subtitle: "z José Ismaelem Sierrą", place: "ksiegarnia", price: "120 zł (96 zł z newsletterem)", artists: ["sierra"],
+          text: "Skąd tancerz wie, kiedy wejść? Jak śpiew, gitara i taniec porozumiewają się na scenie? Praktyczne wprowadzenie do języka flamenco." },
+        { time: "19:00", kind: "koncert", title: "Laura de los Ángeles", subtitle: "Flamenco piano", place: "klasztor", price: "88 zł", artists: ["laura"],
+          text: "Kameralny dialog fortepianu, wiolonczeli i cajónu – flamenco opowiedziane innym językiem, pełne andaluzyjskiej ekspresji." },
+      ],
+    },
+    {
+      date: "2026-11-22", label: "Niedziela 22.11",
+      items: [
+        { time: "17:00", kind: "koncert", title: "Mantovani · Soto · Sierra", subtitle: "Flamenco puro – głos, gitara, taniec", place: "klasztor", price: "88 zł", artists: ["lucia", "borja", "sierra"],
+          text: "Troje artystów i trzy języki flamenco na jednej scenie. Gitara podąża za śpiewem i tańcem, a zapateado staje się kolejnym instrumentem." },
+      ],
+    },
+  ] as ProgramDay[],
+  fair: "Podczas koncertów i warsztatów w Księgarni Hiszpańskiej działały mini targi flamenco – stoiska z kulturą Hiszpanii poza sceną.",
+};
+
+export const ADVENTURE = {
+  name: "Hiszpańska Przygoda",
+  lead: "Cykl kulturalno-edukacyjny dla dzieci i młodzieży, który przybliża kulturę hiszpańską i latynoską. Wstęp wolny, obowiązywały zapisy.",
+  period: "15 października – 5 grudnia 2025",
+  paths: [
+    { id: "rytm", title: "Terapia Rytmem", who: "prowadzi Borja Soto", place: "zamek",
+      text: "Autorskie warsztaty łączące rytm, ruch i pracę z ciałem – wspierają redukcję stresu, poczucie rytmu i koordynację. 12 spotkań po 2 godziny, ok. 12 uczestników.",
+      dates: "21.10 – 2.12, wtorki" },
+    { id: "taniec", title: "Warsztaty taneczne", who: "prowadzi Jacqueline Laza Carrera", place: "habana",
+      text: "Tradycyjne i współczesne tańce świata hiszpańskojęzycznego, głównie Ameryki Łacińskiej: krótka historia tańca, potem kroki i układy. 16 spotkań, środy i piątki.",
+      dates: "15.10 – 5.12, środy i piątki" },
+    { id: "kino", title: "Klub Kina Hiszpańskojęzycznego", who: "wprowadzenia: dr Dominika Zielińska", place: "przedmiescie",
+      text: "Filmy z krajów hiszpańskojęzycznych z eksperckim wprowadzeniem i moderowaną dyskusją o kulturze, historii i społeczeństwie. 7 spotkań.",
+      dates: "od 20.10, wybrane poniedziałki" },
+  ],
+  funding: "Projekt współfinansowany ze środków Urzędu Marszałkowskiego Województwa Dolnośląskiego.",
+  partners: ["Centrum na Przedmieściu", "Restauracja La Habana", "Ośrodek Postaw Twórczych Zamek", "Stowarzyszenie NOMADA", "Dolnośląski Specjalny Ośrodek Szkolno-Wychowawczy nr 12", "Radio RAM", "Radio Wrocław"],
+};
+
+export const FD_PARTNERS: { name: string; kind: string }[] = [
+  { name: "Gmina Wrocław", kind: "wsparcie" },
+  { name: "Urząd Marszałkowski Województwa Dolnośląskiego", kind: "wsparcie" },
+  { name: "Ambasada Królestwa Hiszpanii w Polsce", kind: "wsparcie" },
+  { name: "Radio Wrocław", kind: "patronat medialny" },
+  { name: "Radio RAM", kind: "patronat medialny" },
+  { name: "DTV24", kind: "patronat medialny" },
+  { name: "Artystyczne Spojrzenie", kind: "partner" },
+  { name: "KA – International Art Management", kind: "partner" },
+  { name: "Biletyna", kind: "sprzedaż biletów" },
+  { name: "KupBilecik", kind: "sprzedaż biletów" },
+];
