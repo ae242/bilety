@@ -522,3 +522,15 @@ body:has(.mbar) .consent{bottom:96px}
 .author-head figure{margin:0;flex:0 0 160px}.author-head img{width:160px;height:200px;object-fit:cover;border-radius:14px;display:block}
 .author-head figcaption{font-size:11px;color:var(--mut);margin-top:4px}
 @media(max-width:560px){.author-head{flex-direction:column;align-items:flex-start}}
+/* plan sali: nagłówek, linie rzędów i sektorów, obrys wybranych miejsc */
+.map-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 14px;margin:6px 0 2px}
+.map-head b{font-size:18px}.map-head span{color:var(--mut);font-size:14px}
+.guides{pointer-events:none}
+.row-line{fill:none;stroke:var(--ink);stroke-opacity:.14;stroke-width:1;vector-effect:non-scaling-stroke}
+.sec-band-out,.sec-band-in{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sec-band-out{stroke:color-mix(in srgb,var(--ink) 30%,var(--hall))}
+.sec-band-in{stroke:color-mix(in srgb,var(--ink) 3%,var(--hall))}
+.row-label{fill:var(--mut);opacity:.8;font-variant-numeric:tabular-nums}
+.sec-label{fill:var(--mut);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.sel-ring{fill:none;stroke:var(--acc);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.seat:not(.taken):hover{stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}

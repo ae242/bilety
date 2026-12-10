@@ -143,6 +143,28 @@ export default function SeatPicker(p: Props) {
     const x0 = Math.min(...xs) - 40, x1 = Math.max(...xs) + 40, y0 = Math.min(...ys) - 30, y1 = Math.max(...ys) + 30;
     return `${x0} ${y0} ${x1 - x0} ${y1 - y0}`;
   }, [list, level]);
+  /** Linie pomocnicze: rzędy (linia przez miejsca + numer rzędu z obu stron) i obrysy sektorów. */
+  const guides = useMemo(() => {
+    const r = p.seatRadius;
+    const rows = new Map<string, Seat[]>(), secs = new Map<string, Seat[]>();
+    for (const x of list) {
+      const k = `${x.section}|${x.row}`;
+      (rows.get(k) ?? rows.set(k, []).get(k)!).push(x);
+      (secs.get(x.section) ?? secs.set(x.section, []).get(x.section)!).push(x);
+    }
+    const rowLines = [...rows.entries()].map(([k, ss]) => {
+      const o = [...ss].sort((a, b) => a.x - b.x || a.num - b.num);
+      return { k, row: o[0].row, pts: o.map((x) => `${x.x},${x.y}`).join(" "), first: o[0], last: o[o.length - 1] };
+    });
+    const sections = [...secs.entries()].map(([name, ss]) => {
+      // podpis nad środkiem sektora: najwyższe miejsce w środkowej części (łuki mają końce wyżej niż środek)
+      const xs = ss.map((x) => x.x), x0 = Math.min(...xs), x1 = Math.max(...xs), cx = (x0 + x1) / 2;
+      const mid = ss.filter((x) => Math.abs(x.x - cx) <= (x1 - x0) * 0.2 + r * 2);
+      const top = Math.min(...(mid.length ? mid : ss).map((x) => x.y));
+      return { name, rows: rowLines.filter((l) => l.k.startsWith(`${name}|`)).map((l) => l.pts), lx: cx, ly: top - r * 3.4 };
+    });
+    return { rowLines, sections, fs: Math.max(7, r * 1.25) };
+  }, [list, p.seatRadius]);
   const chosen = sel.map((id) => byId.get(id)).filter(Boolean) as Seat[];
   const redPrice = (s: Seat) => (p.reducedEnabled ? cats[s.cat]?.reduced_price_grosze ?? null : null);
   const isRed = (s: Seat) => redSeats.includes(s.id) && redPrice(s) != null;
@@ -233,6 +255,10 @@ export default function SeatPicker(p: Props) {
             })}
           </div>
         )}
+        <div className="map-head">
+          <b>Wybierz miejsca</b>
+          <span>{level.name} · {list.filter(isFree).length} wolnych z {list.length}{chosen.length ? ` · wybrane: ${chosen.length}` : ""}</span>
+        </div>
         <div className="mapwrap">
           <div className="zoom">
             <button aria-label="Pomniejsz" onClick={() => zoomAt(zoom / 1.6)} disabled={zoom <= 1}>−</button>
@@ -243,6 +269,19 @@ export default function SeatPicker(p: Props) {
           <svg ref={svgRef} viewBox={view} style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }} role="img" aria-label={`Plan sali: ${level.name}`} onClick={onMapClick}>
             <rect x={level.stage[0]} y={level.stage[1]} width={level.stage[2]} height={level.stage[3]} rx={18} fill="none" style={{ stroke: "var(--stage)" }} strokeWidth={2} />
             <text x={level.stage[0] + level.stage[2] / 2} y={level.stage[1] + level.stage[3] / 2 + 6} textAnchor="middle" style={{ fill: "var(--stage-ink)" }} fontSize={18}>{level.stageLabel ?? "Scena"}</text>
+            <g className="guides" aria-hidden="true">
+              {/* obrys sektora = brzeg sumy pasów wzdłuż rzędów: gruby pas w kolorze linii, na nim o włos węższy w kolorze tła */}
+              {guides.sections.map((g) => <g key={g.name}>
+                {g.rows.map((pts, i) => <polyline key={`o${i}`} points={pts} className="sec-band-out" strokeWidth={p.seatRadius * 4.8 + Math.max(0.6, p.seatRadius * 0.22)} />)}
+                {g.rows.map((pts, i) => <polyline key={`i${i}`} points={pts} className="sec-band-in" strokeWidth={p.seatRadius * 4.8} />)}
+              </g>)}
+              {guides.sections.map((g) => <text key={`l${g.name}`} x={g.lx} y={g.ly} textAnchor="middle" className="sec-label" fontSize={guides.fs * 1.15}>{g.name}</text>)}
+              {guides.rowLines.map((g) => <g key={g.k}>
+                <polyline points={g.pts} className="row-line" />
+                <text x={g.first.x - p.seatRadius * 2.4} y={g.first.y} dy="0.35em" textAnchor="end" className="row-label" fontSize={guides.fs}>{g.row}</text>
+                <text x={g.last.x + p.seatRadius * 2.4} y={g.last.y} dy="0.35em" textAnchor="start" className="row-label" fontSize={guides.fs}>{g.row}</text>
+              </g>)}
+            </g>
             {list.map((s) => {
               const taken = !isFree(s);
               const on = sel.includes(s.id);
@@ -254,6 +293,9 @@ export default function SeatPicker(p: Props) {
                 </circle>
               );
             })}
+            <g aria-hidden="true" pointerEvents="none">
+              {chosen.filter((s) => s.level === lvl).map((s) => <circle key={s.id} cx={s.x} cy={s.y} r={p.seatRadius + 3.2} className="sel-ring" />)}
+            </g>
           </svg>
         </div>
         </div>
