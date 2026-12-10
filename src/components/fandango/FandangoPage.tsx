@@ -115,8 +115,7 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
             </div>
             <h3 className="fd-h3" data-reveal>Program 4. edycji</h3>
             <FestivalProgram />
-            <div className="fd-passes" data-reveal>
-              {FESTIVAL.passes.map((p) => <div key={p.name}><span>{p.name}</span><b>{p.price}</b><small>{p.note}</small></div>)}
+            <div className="fd-passes one" data-reveal>
               <div className="next"><span>5. edycja</span><b>2027</b><small>Program ogłosimy wkrótce – śledź nas na Facebooku i Instagramie.</small></div>
             </div>
           </div>

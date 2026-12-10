@@ -65,13 +65,9 @@ export const FESTIVAL = {
     "Baile, czyli taniec, jest jednym z filarów flamenco, ale równie ważne są cante – śpiew – i toque – gra na gitarze. W 4. edycji było więc mniej tańca, a więcej muzyki: trzy wieczory i trzy zupełnie różne oblicza flamenco.",
   ],
   supporters: "Festiwal wspierają Gmina Wrocław, Urząd Marszałkowski Województwa Dolnośląskiego i Ambasada Królestwa Hiszpanii w Polsce.",
-  passes: [
-    { name: "Karnet na wszystkie koncerty", price: "485 zł", note: "20% taniej niż bilety osobno" },
-    { name: "Karnet na wszystkie warsztaty taneczne lub gitarowe", price: "525 zł", note: "25% taniej" },
-  ],
   stats: [
     { n: 3, label: "koncerty" },
-    { n: 7, label: "artystów" },
+    { n: 11, label: "artystów" },
     { n: 3, label: "warsztaty" },
     { n: 4, label: "edycje festiwalu" },
   ],

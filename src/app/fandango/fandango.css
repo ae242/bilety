@@ -201,6 +201,7 @@ html[data-fd=dark] .fd{--bg:#0b0a09;--bg2:#141210;--card:#181512;--ink:#f4eee4;-
 .fd-passes div{display:grid;gap:4px;padding:22px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
 .fd-passes b{font:700 40px/1 var(--cond);color:var(--gold)}.fd-passes small{color:var(--mut)}
 .fd-passes .next{background:var(--red);border-color:var(--red);color:#fff}.fd-passes .next b{color:#fff}.fd-passes .next small{color:#ffe7de}
+.fd-passes.one{grid-template-columns:1fr}
 @media (max-width:820px){.fd-passes{grid-template-columns:1fr}}
 
 /* przygoda */
