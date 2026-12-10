@@ -115,8 +115,8 @@ export default function ConcertPage({ e, c, jsonLd }: { e: EventFull; c: Concert
             <p className="lead">{c.venue.about}</p>
             <p>{c.venue.access} <a href={maps} target="_blank" rel="noreferrer" aria-label={`Zobacz na mapie: ${e.venue.name} (otwiera Google Maps)`}>Zobacz na mapie ↗</a></p>
             <h3 style={{ marginTop: 28 }}>Kontakt</h3>
-            <p>Informacje i zamówienia niestandardowe: <a href={`mailto:${c.contact.info}`}>{c.contact.info}</a>.<br />
-              Kontakt dla prasy: {c.contact.press.name}, <a href={`tel:+48${c.contact.press.phone.replace(/\s/g, "")}`}>{c.contact.press.phone}</a>, <a href={`mailto:${c.contact.press.email}`}>{c.contact.press.email}</a>.</p>
+            <p>Informacje i zamówienia niestandardowe: <a href={`mailto:${c.contact.info}`}>{c.contact.info}</a>.
+              {c.contact.press && <><br />Kontakt dla prasy: {c.contact.press.name}, <a href={`tel:+48${c.contact.press.phone.replace(/\s/g, "")}`}>{c.contact.press.phone}</a>, <a href={`mailto:${c.contact.press.email}`}>{c.contact.press.email}</a>.</>}</p>
           </div>
           <div className="faq about-card" style={{ padding: 20 }}>
             <h3>Pytania o bilety</h3>

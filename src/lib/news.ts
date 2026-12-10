@@ -45,7 +45,7 @@ export const ARTICLES: Article[] = [
         "Gdzie: Klubokawiarnia Mleczarnia, ul. Pawła Włodkowica 5, Wrocław",
         "Bilety nienumerowane: 79 zł w przedsprzedaży online, 90 zł w dniu koncertu przy wejściu",
         "Przedsprzedaż online potrwa do końca 20 lutego; bilety także w Biletynie i Kupbilecik",
-        "Informacje i zamówienia grupowe: kasia@elfandango.pl",
+        "Informacje i zamówienia grupowe: bilety@elfandango.pl",
       ] },
     ],
   },

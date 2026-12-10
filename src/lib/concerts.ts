@@ -20,7 +20,7 @@ export type ConcertContent = {
   /** Cena w dniu koncertu (grosze) – tylko informacyjnie, sprzedaż przy wejściu. */
   doorPriceGrosze?: number;
   otherSellers: { name: string; url: string }[];
-  contact: { info: string; press: { name: string; phone: string; email: string } };
+  contact: { info: string; press?: { name: string; phone: string; email: string } };
   credits: string;
   faq: { q: string; a: string }[];
   genres: string[];
@@ -76,8 +76,7 @@ export const CONCERTS: Record<string, ConcertContent> = {
       { name: "Kupbilecik", url: "https://kbq.pl/230349" },
     ],
     contact: {
-      info: "kasia@elfandango.pl",
-      press: { name: "Katarzyna Krzysztyniak", phone: "793 355 877", email: "kasia@elfandango.pl" },
+      info: "bilety@elfandango.pl",
     },
     credits: "Zdjęcia: materiały prasowe artysty; fot. Dorota Wólczyńska, Michał Leszczyński, foto@sznajder.org.",
     faq: [
@@ -85,7 +84,7 @@ export const CONCERTS: Record<string, ConcertContent> = {
       { q: "Ile kosztuje bilet?", a: "W przedsprzedaży online bilet kosztuje 79 zł (bez prowizji na tej stronie). W dniu koncertu bilety przy wejściu kosztują 90 zł – o ile zostaną wolne miejsca." },
       { q: "Do kiedy trwa sprzedaż online?", a: "Przedsprzedaż online kończy się dzień przed koncertem, o północy 20/21 lutego 2027. Potem bilety będą dostępne tylko przy wejściu." },
       { q: "Jak dostanę bilet?", a: "Po opłaceniu zamówienia bilety z kodami QR przyjdą e-mailem jako PDF. Przy wejściu wystarczy pokazać kod na telefonie." },
-      { q: "Ile biletów mogę kupić?", a: "W jednym zamówieniu do 10 biletów. Zamówienia grupowe i niestandardowe: kasia@elfandango.pl." },
+      { q: "Ile biletów mogę kupić?", a: "W jednym zamówieniu do 10 biletów. Zamówienia grupowe i niestandardowe: bilety@elfandango.pl." },
     ],
     genres: ["fingerstyle", "gitara akustyczna", "world music", "muzyka medytacyjna"],
     sameAs: [],
