@@ -5,8 +5,6 @@ export const CONTACT = {
   postalCode: "50-134",
   city: "Wrocław",
   country: "PL",
-  phone: "+48 793 355 877",
-  phoneHref: "tel:+48793355877",
   email: "bilety@elfandango.pl",
 } as const;
 

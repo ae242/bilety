@@ -80,7 +80,7 @@ export async function GET() {
     "",
     "## Kontakt",
     `- Organizator i sprzedawca biletów: ${CONTACT.name}, ${contactAddress}${org.details.startsWith("[") ? "" : ` (${org.details})`}.`,
-    `- Telefon: ${CONTACT.phone}. E-mail: ${CONTACT.email}.`,
+    `- E-mail: ${CONTACT.email}.`,
     `- Pytania o bilety, zamówienia, zwroty i oferty grupowe: ${mail}.`,
     `- Strona kontaktowa: ${s}/kontakt. Media: ${s}/dla-mediow – komunikat prasowy, zdjęcia, fakty.`,
     "",

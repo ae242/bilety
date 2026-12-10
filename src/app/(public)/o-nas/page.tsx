@@ -45,7 +45,7 @@ export default function ONas() {
       <p>
         {CONTACT.name}<br />{contactAddress}<br />
         KRS {ORG_FACTS.krs}<br />
-        tel. <a href={CONTACT.phoneHref}>{CONTACT.phone}</a> · <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+        <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
       </p>
       <p>Znajdziesz nas też na: {ORG_SAME_AS.map((u, i) => <span key={u}>{i ? ", " : ""}<a href={u} target="_blank" rel="noreferrer me">{social(u)}</a></span>)}. Pełne dane kontaktowe: <Link href="/kontakt">Kontakt</Link>.</p>
     </main>

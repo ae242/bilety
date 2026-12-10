@@ -6,7 +6,7 @@ import { breadcrumbs, jsonLdScript, organization, site } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: { absolute: "Kontakt – Bilety El Fandango | Stowarzyszenie FANDANGO POLSKA, Wrocław" },
-  description: `Kontakt z organizatorem koncertów i sprzedawcą biletów: ${CONTACT.name}, ${contactAddress}, tel. ${CONTACT.phone}, e-mail ${CONTACT.email}.`,
+  description: `Kontakt z organizatorem koncertów i sprzedawcą biletów: ${CONTACT.name}, ${contactAddress}, e-mail ${CONTACT.email}.`,
   alternates: { canonical: "/kontakt" },
 };
 
@@ -21,7 +21,6 @@ export default function Kontakt() {
       <h2>{CONTACT.name}</h2>
       <p>
         <a href={mapsUrl} target="_blank" rel="noreferrer">{CONTACT.street}<br />{CONTACT.postalCode} {CONTACT.city}</a><br />
-        tel.: <a href={CONTACT.phoneHref}>{CONTACT.phone}</a><br />
         e-mail: <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
       </p>
       {!org.details.startsWith("[") && <p className="muted">{org.details}</p>}

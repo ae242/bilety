@@ -38,7 +38,6 @@ export const PEOPLE: Record<string, Person> = {
       "Jest absolwentką Akademii Muzycznej we Wrocławiu (magisterium z teorii muzyki). Na tej stronie pisze o koncertach, które organizuje stowarzyszenie.",
     ],
     email: "kasia@elfandango.pl",
-    phone: "+48 793 355 877",
     knowsAbout: ["flamenco", "muzyka gitarowa", "organizacja koncertów i festiwali", "produkcja wydarzeń międzynarodowych", "teoria muzyki", "kultura hiszpańska"],
     image: { src: "/img/katarzyna-krzysztyniak.jpg", w: 600, h: 750, alt: "Katarzyna Krzysztyniak na scenie, przy mikrofonie, w świetle reflektora", credit: "fot. Wolna Twórczość" },
     roles: [

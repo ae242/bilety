@@ -46,7 +46,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
               <Image className="on-light" src="/img/fandango-logo-czarne.png" alt="" width={400} height={400} sizes="96px" />
               <Image className="on-dark" src="/img/fandango-logo-kolor.png" alt="" width={400} height={400} sizes="96px" />
             </span>
-            <p>{org.name}<br />{CONTACT.street}, {CONTACT.postalCode} {CONTACT.city}<br />tel. <a href={CONTACT.phoneHref}>{CONTACT.phone}</a><br /><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a><br /><span className="small">{org.details}</span></p>
+            <p>{org.name}<br />{CONTACT.street}, {CONTACT.postalCode} {CONTACT.city}<br /><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a><br /><span className="small">{org.details}</span></p>
           </div>
           <div>
             <b>Informacje</b>
