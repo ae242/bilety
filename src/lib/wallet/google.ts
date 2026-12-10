@@ -101,7 +101,7 @@ export async function ensureClass(ev: Ev): Promise<string> {
     const want = classBody(ev, classId) as { heroImage?: { sourceUri: { uri: string } } };
     const have = cls.json as { heroImage?: { sourceUri?: { uri?: string } } };
     if (want.heroImage && have.heroImage?.sourceUri?.uri !== want.heroImage.sourceUri.uri) {
-      const r = await api("PATCH", `eventTicketClass/${classId}`, { heroImage: want.heroImage });
+      const r = await api("PATCH", `eventTicketClass/${classId}`, { heroImage: want.heroImage, reviewStatus: "UNDER_REVIEW" });
       if (r.status >= 300) throw new Error(`Google Wallet: aktualizacja klasy ${r.status} ${JSON.stringify(r.json).slice(0, 300)}`);
     }
   }
