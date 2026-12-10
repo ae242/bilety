@@ -484,7 +484,7 @@ body:has(.mbar) .consent{bottom:96px}
 .oc-body .tix-stock{align-self:flex-start;margin-top:8px}
 .oc-meta{color:var(--mut);font-size:14.5px}
 .oc-cta{margin-top:auto;padding-top:10px;font-weight:600;color:var(--acc-ink)}
-@media(max-width:560px){.oc{grid-template-columns:minmax(0,1fr)}.oc img{aspect-ratio:16/10;height:auto}}
+@media(max-width:560px){.oc{grid-template-columns:minmax(0,1fr)}.oc img{aspect-ratio:16/10;height:auto;object-position:50% 0%}}
 /* panel: okno sprzedaży i zmiana ceny */
 .ev-dates{border:1px solid var(--line);border-radius:10px;padding:10px 14px 12px;margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px 18px}
 @media(min-width:720px){.ev-dates:not(.one){grid-template-columns:repeat(2,minmax(0,1fr))}}
