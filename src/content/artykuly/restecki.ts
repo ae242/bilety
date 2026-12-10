@@ -104,6 +104,7 @@ export const RESTEK_HANDPAN: Draft = {
     { title: "PANArt: The History of PANArt", url: "https://panart.ch/en/history/the-history-of-panart" },
     { title: "Swissinfo: „Life-changing, a chimera or just a drum?”", url: "https://swissinfo.ch/eng/culture/life-changing-a-chimera-or-just-a-drum/38515012" },
     { title: "A. Wong, „The History, Development and Global Dissemination of the Hang/Handpan” (City, University of London, 2023)", url: "https://openaccess.city.ac.uk/id/eprint/32744/" },
+    { title: "wroclaw.pl: Meze Quartet w Mleczarni i sesja przy handpanie (5.11.2026)", url: "https://www.wroclaw.pl/go/wydarzenia/muzyka/1417315-meze-quartet-w-mleczarni-koncert-muzyki-balkanskiej-i-klezmerskiej" },
   ],
   body: [
     { p: "Kto raz usłyszał handpan, zwykle zatrzymuje się, żeby zobaczyć, skąd dochodzi ten dźwięk. Brzmi trochę jak dzwony, trochę jak karaibski steelpan, a trochę jak nic, co znamy. Wygląda jak spodek kosmiczny położony na kolanach muzyka. Tymczasem to jeden z najmłodszych instrumentów, jakie zdobyły popularność na świecie." },
@@ -124,7 +125,7 @@ export const RESTEK_HANDPAN: Draft = {
     { img: { src: "/img/restecki/art-gitara-harfowa-scena.jpg", w: 1600, h: 1066, alt: "Piotr Restecki gra na gitarze harfowej na kameralnej scenie z kamienną ścianą", caption: "Obok handpanu w programie „Ritual” zabrzmi gitara harfowa. Fot. foto@sznajder.org." } },
     { h: "Gdzie usłyszeć handpan we Wrocławiu" },
     { p: "Handpan to jeden z instrumentów, po które sięgnie Piotr „Restek” Restecki w programie „Ritual”. Restek to gitarzysta fingerstyle znany z finału „Must Be the Music”. Ostatnio coraz częściej czerpie z kultur Wschodu i muzyki medytacyjnej. W utworze „The Ritual” łączy handpan z gitarą harfową – nagranie jest na stronie koncertu." },
-    { p: "Kameralna Klubokawiarnia Mleczarnia to dobre miejsce, żeby usłyszeć handpan z bliska. Słuchacze siedzą kilka metrów od muzyka i słychać każde wybrzmienie." },
+    { p: "Kameralna Klubokawiarnia Mleczarnia to dobre miejsce, żeby usłyszeć handpan z bliska. Słuchacze siedzą kilka metrów od muzyka i słychać każde wybrzmienie. Handpan nie jest tu zresztą gościem z zewnątrz: po niektórych koncertach w Mleczarni odbywają się otwarte sesje improwizacji „Przyjaciół spotkanie przy handpanie”." },
     { list: [
       "Piotr Restecki – „Ritual”: niedziela, 21 lutego 2027, godz. 18:00",
       "Klubokawiarnia Mleczarnia, ul. Pawła Włodkowica 5, Wrocław",

@@ -1,0 +1,80 @@
+import type { Draft } from ".";
+
+const A = "/img/artykuly";
+const MF_SRC = { title: "Guitar Masters / Fandango Polska: Mujeres Flamencas – Siła, głos i taniec kobiet (8.03.2026)", url: "https://competition.guitarmasters.pl/en/flamenco-evening-mujeres-flamencas" };
+const CTA_LINKS = [
+  { href: "/jesse-cook-wroclaw-2027", label: "Jesse Cook – Wrocław 28.11.2027" },
+  { href: "/piotr-restecki-wroclaw-2027", label: "Piotr Restecki – 21.02.2027" },
+];
+
+export const MUJERES_FLAMENCAS: Draft = {
+  no: 14,
+  home: "fandango",
+  slug: "mujeres-flamencas-fotorelacja-wieczor-flamenco-wroclaw",
+  title: "Śpiew, gitara i taniec – w kobiecych rękach. Fotorelacja z „Mujeres Flamencas” w Sali Witrażowej",
+  seoTitle: "Mujeres Flamencas we Wrocławiu – fotorelacja",
+  lead: "W Dniu Kobiet 2026 Sala Witrażowa Starego Klasztoru wypełniła się flamenco w wykonaniu trzech artystek z Hiszpanii i Włoch. Wracamy do tego wieczoru w zdjęciach Kuby Pitnera – i przedstawiamy bohaterki.",
+  city: "Wrocław",
+  image: { src: `${A}/h-mf-falbany-16x9.jpg`, w: 1920, h: 1080, alt: "Tancerka flamenco w zielonej sukni z falbanami wiruje z kastanietami, obok śpiewaczka i gitarzystka na tle ceglanej ściany", caption: "Isabel Alarcón, Sara Castellano Rodríguez i Francesca Turchetti w Sali Witrażowej. Fot. Kuba Pitner." },
+  section: "Muzyka",
+  keywords: ["Mujeres Flamencas", "flamenco", "Wrocław", "Sala Witrażowa", "Stary Klasztor", "Wieczory Flamenco", "Dzień Kobiet", "Fandango Polska", "fotorelacja"],
+  ctaLinks: CTA_LINKS,
+  sources: [MF_SRC],
+  body: [
+    { p: "8 marca 2026 r. o godz. 17:00 Sala Witrażowa przy ul. Purkyniego zamieniła się w andaluzyjski tablao. W Międzynarodowy Dzień Kobiet Fandango Polska i KA-International Art Management zaprosiły na „Mujeres Flamencas” – wieczór z cyklu Wieczory Flamenco poświęcony kobiecej sile, ekspresji i wrażliwości. Na scenie stanęły trzy artystki: tancerka, śpiewaczka i gitarzystka." },
+    { img: { src: `${A}/mf-publicznosc.jpg`, w: 1920, h: 1280, alt: "Publiczność w Sali Witrażowej Starego Klasztoru, ceglane łuki, w głębi scena z gitarzystką", caption: "Pełna sala pod gotyckimi łukami Starego Klasztoru. Fot. Kuba Pitner." } },
+    { h: "Głos: Sara Castellano Rodríguez" },
+    { p: "Śpiewaczka pochodzi z Algámitas w Andaluzji, gdzie flamenco było częścią codzienności. Zanim poświęciła się śpiewowi, wykształciła się na tłumaczkę. Potem uczyła się w Fundacji Cristiny Heeren i w szkole Artes Escénicas Rebollar w Sewilli. Występowała na andaluzyjskich scenach i w tablaos, współpracowała z Esperanzą Fernández i śpiewała na festiwalach w Europie i Afryce Północnej." },
+    { img: { src: `${A}/mf-spiew-gitara.jpg`, w: 1920, h: 1280, alt: "Śpiewaczka w białym szalu śpiewa przy mikrofonie, obok gitarzystka z kręconymi włosami gra na gitarze flamenco", caption: "Cante i toque: Sara Castellano Rodríguez i Francesca Turchetti. Fot. Kuba Pitner." } },
+    { h: "Gitara: Francesca Turchetti" },
+    { p: "Włoska gitarzystka flamenco i klasyczna kształciła się w konserwatoriach w Rzymie, Terni i Sewilli. Koncertuje w Europie i na Bliskim Wschodzie, założyła projekt kulturalny OpenArt, a w 2024 r. wydała album „Mestiza”. W zapowiedzi koncertu podkreślano, że jej gra daje tańcowi i śpiewowi solidny, a zarazem bardzo subtelny fundament." },
+    { h: "Taniec: Isabel Alarcón" },
+    { p: "Młoda bailaora jest absolwentką Konserwatorium Carmen Amaya i stypendystką Fundacji Cristiny Heeren. W 2025 r. była finalistką konkursów La Perla de Cádiz i w Rondzie. Tańczyła m.in. w Carnegie Hall w Nowym Jorku, w Auditorio Nacional de Música w Madrycie i w La Guarida del Ángel w Jerez, występuje też w czołowych tablaos Sewilli." },
+    { img: { src: `${A}/mf-tancerka.jpg`, w: 1920, h: 1280, alt: "Tancerka flamenco w zielonej sukni z kastanietami w dłoniach, czerwone światło na ceglanej ścianie", caption: "Isabel Alarcón z kastanietami. Fot. Kuba Pitner." } },
+    { img: { src: `${A}/mf-kastaniety.jpg`, w: 1920, h: 1280, alt: "Uniesione ręce tancerki z kastanietami, w tle uśmiechnięta śpiewaczka", caption: "Kastaniety i uśmiech śpiewaczki w tle. Fot. Kuba Pitner." } },
+    { img: { src: `${A}/mf-trio-scena.jpg`, w: 1920, h: 1280, alt: "Tancerka w zielonej sukni z falbanami tańczy, śpiewaczka wybija palmas, gitarzystka gra", caption: "Baile, cante, toque – trzy filary flamenco na jednej scenie. Fot. Kuba Pitner." } },
+    { h: "Dlaczego „Mujeres”" },
+    { p: "Organizatorzy podkreślali, że koncert miał świętować kobiety nie symbolicznie, lecz przez realną obecność artystek, które tworzą flamenco na najwyższym poziomie. Gitarzystek we flamenco wciąż jest stosunkowo niewiele, a trio, w którym wszystkie trzy role – śpiew, gitarę i taniec – grają kobiety, to wciąż rzadkość." },
+    { img: { src: `${A}/mf-usmiech.jpg`, w: 1920, h: 1280, alt: "Roześmiana tancerka w zielonej sukni z falbanami na tle ciemnej sceny", caption: "Radość tańca. Fot. Kuba Pitner." } },
+    { img: { src: `${A}/mf-portret.jpg`, w: 1920, h: 1280, alt: "Trzy artystki siedzą razem na krawędzi sceny Sali Witrażowej i uśmiechają się", caption: "Bohaterki wieczoru po koncercie. Fot. Kuba Pitner." } },
+    { h: "Co dalej z flamenco we Wrocławiu" },
+    { p: "Wieczory Flamenco to cykl Fandango Polska, w którym wrocławska publiczność może zobaczyć flamenco na żywo, z bliska. W listopadzie 2026 r. odbyła się 4. edycja Festiwalu Flamenco Miasto Krasnali, a program 5. edycji w 2027 r. zostanie ogłoszony wkrótce. O nowych terminach informujemy w newsletterze na elfandango.pl." },
+  ],
+};
+
+export const INSTRUMENTY_FLAMENCO: Draft = {
+  no: 18,
+  home: "fandango",
+  slug: "kastaniety-cajon-palmas-instrumenty-flamenco",
+  title: "Kastaniety, cajón z Peru i klaskanie, które jest instrumentem. Jak brzmi flamenco poza gitarą",
+  seoTitle: "Instrumenty flamenco: kastaniety, cajón, palmas",
+  lead: "Skrzynka, na której się siedzi, przyjechała do Hiszpanii z Limy. Klaskanie ma swoje odmiany, a obcasy tancerki grają jak perkusja. Wyjaśniamy, z czego składa się rytm flamenco – na zdjęciach z wrocławskich koncertów.",
+  city: "Wrocław",
+  image: { src: `${A}/h-mf-kastaniety-16x9.jpg`, w: 1920, h: 1080, alt: "Uniesione ręce tancerki flamenco z kastanietami na tle ceglanej ściany w zielonym świetle", caption: "Kastaniety w dłoniach tancerki podczas „Mujeres Flamencas” w Sali Witrażowej. Fot. Kuba Pitner." },
+  section: "Poradnik widza",
+  keywords: ["instrumenty flamenco", "kastaniety", "cajón", "palmas", "zapateado", "Paco de Lucía", "flamenco", "Wrocław", "Jesse Cook"],
+  ctaLinks: CTA_LINKS,
+  sources: [
+    MF_SRC,
+    { title: "Wikipedia: Cajón", url: "https://en.wikipedia.org/wiki/Caj%C3%B3n" },
+    { title: "Público: Rubem Dantas, el percusionista que inventó el cajón flamenco", url: "https://www.publico.es/actualidad/rubem-dantas-percusionista-invento-cajon.html" },
+  ],
+  body: [
+    { p: "Flamenco kojarzy się z gitarą i tancerką w sukni z falbanami. Ale ucho szybko wyłapuje, że rytm płynie z wielu źródeł naraz: z dłoni, obcasów, drewnianej skrzynki i małych muszelek z drewna. Oto przewodnik po tym, co słychać na scenie." },
+    { h: "Palmas, czyli klaskanie jako instrument" },
+    { p: "W flamenco klaskanie to osobna sztuka. Palmas mogą być ostre i głośne, gdy uderza się palcami jednej dłoni w środek drugiej, albo głuche i miękkie, gdy złożone dłonie uderzają o siebie. Palmeros – ludzie, którzy klaszczą – trzymają rytm dla tancerza i gitarzysty, często w skomplikowanych, akcentowanych cyklach." },
+    { img: { src: `${A}/mf-trio-scena.jpg`, w: 1920, h: 1280, alt: "Śpiewaczka wybija palmas, tancerka tańczy z kastanietami, gitarzystka gra", caption: "Śpiewaczka wybija palmas, tancerka gra kastanietami. „Mujeres Flamencas”, Wrocław 2026. Fot. Kuba Pitner." } },
+    { h: "Kastaniety" },
+    { p: "Dwie drewniane muszelki połączone sznurkiem, zakładane na kciuk. Najbardziej kojarzą się z hiszpańskim tańcem klasycznym i ludowym, ale w niektórych formach flamenco tancerki też po nie sięgają – tak jak Isabel Alarcón podczas marcowego koncertu „Mujeres Flamencas” w Sali Witrażowej. Lewa i prawa kastanieta zwykle brzmią nieco inaczej, a tancerka gra nimi i tańczy jednocześnie." },
+    { h: "Zapateado – obcasy jak perkusja" },
+    { p: "Buty tancerzy flamenco mają podkute obcasy i czubki. Zapateado, czyli rytmiczna praca stóp, to w praktyce partia perkusyjna wykonywana w tańcu. Dlatego tancerze najchętniej występują na drewnianej podłodze, która dobrze rezonuje." },
+    { h: "Cajón – skrzynka z Peru" },
+    { p: "Najmłodszy instrument flamenco ma afroperuańskie korzenie. Według najczęściej powtarzanej historii pod koniec lat 70. Paco de Lucía przyjechał z sekstetem do Limy. Na przyjęciu w ambasadzie Hiszpanii usłyszał cajón w rękach peruwiańskiego perkusisty Caitro Soto. Instrument wrócił z muzykami do Hiszpanii, a perkusista sekstetu, Brazylijczyk Rubem Dantas, przystosował go do rytmów flamenco. Szczegóły – kto kupił skrzynkę i za ile – różnią się w zależności od relacji, ale efekt jest jeden: dziś cajón to najbardziej rozpoznawalna perkusja flamenco." },
+    { img: { src: `${A}/nfm18-gitara-na-kolanach.jpg`, w: 1000, h: 667, alt: "Jesse Cook gra na gitarze położonej na kolanach, obok perkusista gra na cajonie", caption: "Cajón w zespole Jessego Cooka, NFM 2018. Fot. Jarek Pępkowski." } },
+    { p: "Cajón usłyszymy też na koncertach Jessego Cooka. W zespole kanadyjskiego gitarzysty skrzynka gra obok kong i zestawu perkusyjnego – na zdjęciach z NFM z 2018 r. widać duet gitary i cajonu." },
+    { h: "Jaleo – okrzyki, które są częścią muzyki" },
+    { p: "Okrzyki „¡olé!”, „¡eso es!” czy „¡vamos!” w trakcie występu to jaleo – zachęta dla artystów. Nie przerywają muzyki, tylko ją napędzają. Na koncertach flamenco publiczność może dołączyć, ale lepiej z wyczuciem: w ciszy przed ważną frazą okrzyk może ją zagłuszyć." },
+    { h: "Gdzie posłuchać na żywo" },
+    { p: "Fandango Polska organizuje we Wrocławiu Wieczory Flamenco i Festiwal Flamenco Miasto Krasnali. Program 5. edycji festiwalu w 2027 r. ogłosimy wkrótce, a nowe terminy podajemy w newsletterze na elfandango.pl." },
+  ],
+};
