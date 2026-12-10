@@ -6,7 +6,8 @@ import { CONCERTS } from "@/lib/concerts";
 import { ALBUMS, ARTIST, BIO, EN_SUMMARY, FACTS, MUSIC, POLAND, VENUES } from "@/lib/content";
 import { artist, breadcrumbs, faq, faqPage, jsonLdScript, musicEvent, organization, presale, site, website } from "@/lib/seo";
 import { TZ, time, zl } from "@/lib/format";
-import { articlesSorted } from "@/lib/news";
+import { liveArticles } from "@/lib/articles";
+
 
 export const revalidate = 300;
 
@@ -214,7 +215,7 @@ export default async function Home() {
           <p className="eyebrow">Aktualności</p>
           <h2 className="sec-h">Przed koncertem warto przeczytać</h2>
           <div className="news-grid">
-            {articlesSorted().slice(0, 3).map((a) => (
+            {(await liveArticles()).slice(0, 3).map((a) => (
               <article key={a.slug} className="news-card">
                 <p className="news-meta">{a.section}{a.city ? ` · ${a.city}` : ""}</p>
                 <h3><Link href={`/aktualnosci/${a.slug}`}>{a.title}</Link></h3>

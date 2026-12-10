@@ -1,12 +1,16 @@
-import { articleImage, articlesSorted } from "@/lib/news";
+import {articleImage} from "@/lib/news";
+import { liveArticles } from "@/lib/articles";
+
 import { site } from "@/lib/seo";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]!);
 
 /** RSS 2.0 – dla redakcji, portali miejskich i czytników. */
-export function GET() {
+export const revalidate = 300;
+
+export async function GET() {
   const s = site();
-  const items = articlesSorted().map((a) => `<item>
+  const items = (await liveArticles()).map((a) => `<item>
 <title>${esc(a.title)}</title>
 <link>${s}/aktualnosci/${a.slug}</link>
 <guid isPermaLink="true">${s}/aktualnosci/${a.slug}</guid>
@@ -23,7 +27,7 @@ export function GET() {
 <atom:link href="${s}/rss.xml" rel="self" type="application/rss+xml"/>
 <description>Zapowiedzi i poradniki przed koncertami Jessego Cooka we Wrocławiu i Warszawie.</description>
 <language>pl</language>
-<lastBuildDate>${new Date(articlesSorted()[0]?.published ?? Date.now()).toUTCString()}</lastBuildDate>
+<lastBuildDate>${new Date((await liveArticles())[0]?.published ?? Date.now()).toUTCString()}</lastBuildDate>
 ${items}
 </channel>
 </rss>`;

@@ -615,3 +615,13 @@ describe("paragony i faktury (Firmino)", () => {
     expect((await db.query<{ doc_type: string; doc_attempts: number }>(`select doc_type, doc_attempts from orders where id=$1`, [b])).rows[0]).toEqual({ doc_type: "fas", doc_attempts: 1 });
   });
 });
+
+describe("artykuły do publikacji", () => {
+  it("zatwierdzony wymaga terminu; status tylko z listy", async () => {
+    await expect(db.query(`insert into article_schedule(slug,status) values ('test-a','approved')`)).rejects.toThrow();
+    await expect(db.query(`insert into article_schedule(slug,status,publish_at) values ('test-a','opublikuj',now())`)).rejects.toThrow();
+    await db.query(`insert into article_schedule(slug,status,publish_at) values ('test-a','approved',now())`);
+    await db.query(`insert into article_schedule(slug,status) values ('test-b','paused')`);
+    expect((await db.query(`select count(*)::int n from article_schedule`)).rows[0]).toEqual({ n: 2 });
+  });
+});

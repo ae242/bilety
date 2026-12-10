@@ -6,7 +6,7 @@ export const metadata = { title: "Dziennik zmian" };
 
 const ACTIONS: Record<string, string> = {
   login: "Logowanie", login_failed: "Nieudane logowanie", setup_first_admin: "Utworzenie pierwszego konta", password_change: "Zmiana hasła",
-  user_create: "Nowe konto", user_update: "Zmiana konta", allocation_create: "Nowy przydział", newsletter_sync: "Newsletter – przeniesienie zgód", newsletter_cleanup: "Newsletter – usunięcie niepotwierdzonych", allocation_update: "Zmiana danych przydziału",
+  user_create: "Nowe konto", user_update: "Zmiana konta", allocation_create: "Nowy przydział", newsletter_sync: "Newsletter – przeniesienie zgód", newsletter_cleanup: "Newsletter – usunięcie niepotwierdzonych", article_approve: "Artykuł – zatwierdzenie", article_approve_at: "Artykuł – zatwierdzenie na termin", article_pause: "Artykuł – wstrzymanie", article_reject: "Artykuł – odrzucenie", article_reset: "Artykuł – przywrócenie do akceptacji", allocation_update: "Zmiana danych przydziału",
   allocation_close: "Zamknięcie przydziału", allocation_seats_add: "Dodanie miejsc", allocation_seats_release: "Zwrot miejsc do sprzedaży",
   allocation_seats_sold: "Sprzedane przez bileterię", allocation_seats_unsold: "Cofnięcie sprzedaży bileterii", group_confirm: "Potwierdzenie grupy – bilety",
   order_update: "Poprawa danych zamówienia", order_resend: "Ponowna wysyłka biletów", order_cancelled: "Anulowanie zamówienia", order_refunded: "Zwrot zamówienia",

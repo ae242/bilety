@@ -5,7 +5,8 @@ import { CONTACT, contactAddress } from "@/lib/contact";
 import { CONCERTS } from "@/lib/concerts";
 import { ALBUMS, ARTIST, BIO, EN_SUMMARY, MUSIC, POLAND, VENUES } from "@/lib/content";
 import { faq, presale, priceRange, site } from "@/lib/seo";
-import { articlesSorted } from "@/lib/news";
+import { liveArticles } from "@/lib/articles";
+
 import { dateLong, time, zl } from "@/lib/format";
 
 export const revalidate = 3600;
@@ -85,7 +86,7 @@ export async function GET() {
     `- Strona kontaktowa: ${s}/kontakt. Media: ${s}/dla-mediow – komunikat prasowy, zdjęcia, fakty.`,
     "",
     "## Aktualności",
-    ...articlesSorted().map((a) => `- [${a.title}](${s}/aktualnosci/${a.slug}): ${a.lead}`),
+    ...(await liveArticles()).map((a) => `- [${a.title}](${s}/aktualnosci/${a.slug}): ${a.lead}`),
     "",
     "## Strony",
     `- [Strona główna](${s}/)`,

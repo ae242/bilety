@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { articlesSorted } from "@/lib/news";
+import { liveArticles } from "@/lib/articles";
+
 import { breadcrumbs, jsonLdScript, organization, site } from "@/lib/seo";
 import { TZ } from "@/lib/format";
 
@@ -15,8 +16,10 @@ export const metadata: Metadata = {
 };
 
 
-export default function News() {
-  const list = articlesSorted();
+export const revalidate = 300;
+
+export default async function News() {
+  const list = (await liveArticles());
   const graph = [
     organization(),
     { "@type": "CollectionPage", "@id": `${site()}/aktualnosci#page`, url: `${site()}/aktualnosci`, name: "Aktualności – Jesse Cook w Polsce 2027", inLanguage: "pl-PL",

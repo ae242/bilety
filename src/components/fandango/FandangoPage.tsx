@@ -14,6 +14,9 @@ import TicketRail from "./TicketRail";
 import Calendar from "./Calendar";
 import FestivalProgram from "./FestivalProgram";
 import Gallery, { type Shot } from "./Gallery";
+import { liveArticles } from "@/lib/articles";
+import { articleImage } from "@/lib/news";
+import { TZ } from "@/lib/format";
 
 const R = "/img/restecki";
 const SHOTS: Shot[] = [
@@ -47,6 +50,8 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
   ].slice(0, 3);
   const now = new Date().toISOString();
   const next = concerts[0];
+  const news = (await liveArticles()).slice(0, 3);
+  const day = (x: string) => new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, day: "numeric", month: "long" }).format(new Date(x));
 
   return (
     <div className={`fd fd-${variant}`}>
@@ -66,6 +71,7 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
             <a href="#festiwal">Festiwal</a>
             <a href="#przygoda">Hiszpańska Przygoda</a>
             <a href="#galeria">Galeria</a>
+            {news.length > 0 && <a href="#aktualnosci">Aktualności</a>}
             <a href="#o-nas">O nas</a>
             <a href="#kontakt">Kontakt</a>
           </nav>
@@ -167,6 +173,26 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
             </div>
           </div>
         </section>
+
+        {news.length > 0 && (
+          <section id="aktualnosci" className="fd-sec" aria-labelledby="fd-akt-h">
+            <div className="fd-wrap">
+              <header className="fd-sec-h" data-reveal>
+                <p className="fd-kicker">Aktualności</p>
+                <h2 id="fd-akt-h">Z <em>bliska</em></h2>
+              </header>
+              <ul className="fd-latest" data-reveal>
+                {news.map((a) => { const img = articleImage(a); return (
+                  <li key={a.slug}><a href={`https://elfandango.pl/aktualnosci/${a.slug}`}>
+                    <Image src={img.src} alt={img.alt} width={img.w} height={img.h} sizes="(max-width: 860px) 100vw, 380px" />
+                    <small>{a.section} · {day(a.published)}</small><b>{a.title}</b>
+                  </a></li>
+                ); })}
+              </ul>
+              <p style={{ marginTop: 20 }}><a className="fd-btn ghost sm" href="https://elfandango.pl/aktualnosci">Wszystkie artykuły →</a></p>
+            </div>
+          </section>
+        )}
 
         <section id="o-nas" className="fd-sec">
           <div className="fd-wrap fd-about">

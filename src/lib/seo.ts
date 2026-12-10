@@ -1,3 +1,4 @@
+import { articleUrl } from "./news";
 import { CONTACT } from "@/lib/contact";
 import { DEFAULT_AUTHOR, ORG_FACTS, ORG_SAME_AS, PEOPLE, type Person } from "@/lib/org";
 import "server-only";
@@ -210,7 +211,7 @@ export { EN_SUMMARY };
 export const LOGO = "/icon.png";
 
 export function newsArticle(a: import("./news").Article, modified?: string) {
-  const url = `${site()}/aktualnosci/${a.slug}`;
+  const url = articleUrl(a, site());
   return {
     "@type": "NewsArticle",
     "@id": `${url}#article`,

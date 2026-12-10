@@ -10,6 +10,9 @@ export type Article = {
   /** zdjęcie artykułu 16:9 (domyślnie Jesse Cook) */ image?: ArticleImage; /** tekst przycisku do biletów */ cta?: string;
   section: "Zapowiedzi" | "Poradnik widza" | "Muzyka"; keywords: string[]; body: Block[];
   /** slug autora z PEOPLE (lib/org); domyślnie Katarzyna Krzysztyniak */ author?: string;
+  /** gdzie jest wersja kanoniczna: bilety.elfandango.pl (domyślnie) albo elfandango.pl */ home?: "bilety" | "fandango";
+  /** własne przyciski pod artykułem (zamiast domyślnych) */ ctaLinks?: { href: string; label: string }[];
+  /** źródła (wywiady, artykuły), z których pochodzą cytaty i fakty */ sources?: { title: string; url: string }[];
 };
 export type ArticleImage = { src: string; w: number; h: number; alt: string; caption: string };
 export const DEFAULT_ARTICLE_IMAGE: ArticleImage = { src: "/img/jesse-cook-16x9.jpg", w: 1920, h: 1080, alt: "Jesse Cook z gitarą flamenco", caption: "Jesse Cook. Fot. materiały prasowe artysty." };
@@ -161,6 +164,8 @@ export const ARTICLES: Article[] = [
   },
 ];
 
+/** Adres kanoniczny artykułu (ten sam tekst jest też na drugiej stronie, z rel=canonical do tego adresu). */
+export const articleUrl = (a: Article, biletySite: string) => (a.home === "fandango" ? "https://elfandango.pl" : biletySite) + `/aktualnosci/${a.slug}`;
 export const articleBySlug = (slug: string) => ARTICLES.find((a) => a.slug === slug);
 export const articleAuthor = (a: Article) => a.author ?? "katarzyna-krzysztyniak";
 export const articlesSorted = () => [...ARTICLES].sort((a, b) => b.published.localeCompare(a.published));

@@ -4,7 +4,8 @@ import { cdnImg } from "@/lib/imageLoader";
 import Link from "next/link";
 import { getEvents } from "@/lib/data";
 import { ALBUMS, ARTIST, BIO, FACTS, VENUES } from "@/lib/content";
-import { articlesSorted } from "@/lib/news";
+import { liveArticles } from "@/lib/articles";
+
 import { breadcrumbs, jsonLdScript, organization, presale, priceRange, site } from "@/lib/seo";
 import { dateLong, time } from "@/lib/format";
 import { env } from "@/lib/env";
@@ -90,7 +91,7 @@ export default async function Press() {
         </ul>
 
         <h2>Artykuły do wykorzystania</h2>
-        <ul>{articlesSorted().map((a) => <li key={a.slug}><Link href={`/aktualnosci/${a.slug}`}>{a.title}</Link></li>)}</ul>
+        <ul>{(await liveArticles()).map((a) => <li key={a.slug}><Link href={`/aktualnosci/${a.slug}`}>{a.title}</Link></li>)}</ul>
         <p className="small">Kanał RSS z aktualnościami: <a href="/rss.xml">{site().replace("https://", "")}/rss.xml</a></p>
 
         <h2>Kontakt dla mediów</h2>

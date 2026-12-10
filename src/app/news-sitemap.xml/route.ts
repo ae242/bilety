@@ -1,12 +1,16 @@
-import { articleImage, articlesSorted } from "@/lib/news";
+import {articleImage} from "@/lib/news";
+import { liveArticles } from "@/lib/articles";
+
 import { site } from "@/lib/seo";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]!);
 
 /** Mapa witryny Google News (artykuły z ostatnich 2 dni są w niej brane pod uwagę przez Google). */
-export function GET() {
+export const revalidate = 300;
+
+export async function GET() {
   const s = site();
-  const urls = articlesSorted().map((a) => `<url>
+  const urls = (await liveArticles()).filter((a) => a.home !== "fandango").map((a) => `<url>
 <loc>${s}/aktualnosci/${a.slug}</loc>
 <news:news>
 <news:publication><news:name>Jesse Cook w Polsce</news:name><news:language>pl</news:language></news:publication>

@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { articleAuthor, articlesSorted } from "@/lib/news";
+import {articleAuthor} from "@/lib/news";
+import { liveArticles } from "@/lib/articles";
+
 import { PEOPLE } from "@/lib/org";
 import { breadcrumbs, jsonLdScript, organization, person, site } from "@/lib/seo";
 import { TZ } from "@/lib/format";
 
 export const dynamicParams = false;
+export const revalidate = 300;
 export function generateStaticParams() { return ["katarzyna-krzysztyniak"].map((slug) => ({ slug })); }
 
 const day = (iso: string) => new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
@@ -21,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function Autor({ params }: { params: Promise<{ slug: string }> }) {
   const p = PEOPLE[(await params).slug];
   if (!p) notFound();
-  const arts = articlesSorted().filter((a) => articleAuthor(a) === p.slug);
+  const arts = (await liveArticles()).filter((a) => articleAuthor(a) === p.slug);
   const graph = [
     organization(), person(p),
     { "@type": "ProfilePage", "@id": `${site()}/autor/${p.slug}#page`, url: `${site()}/autor/${p.slug}`, name: p.name, inLanguage: "pl-PL", mainEntity: { "@id": `${site()}/autor/${p.slug}#person` } },
