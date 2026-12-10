@@ -1,19 +1,23 @@
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: { absolute: "Polityka prywatności – Jesse Cook w Polsce 2027" }, description: "Jak przetwarzamy dane osobowe przy sprzedaży biletów na koncerty Jessego Cooka w 2027 roku, w tym pliki cookie i statystyki.", alternates: { canonical: "/polityka-prywatnosci" } };
+import { POLITYKA_HTML, POLITYKA_SINCE } from "@/content/polityka";
+
+export const metadata: Metadata = {
+  title: { absolute: "Polityka prywatności – Bilety El Fandango" },
+  description: "Jak Stowarzyszenie FANDANGO POLSKA przetwarza dane osobowe przy sprzedaży biletów w serwisie bilety.elfandango.pl: cele, odbiorcy, okresy przechowywania, prawa i pliki cookie.",
+  alternates: { canonical: "/polityka-prywatnosci" },
+};
+
+const TOC = [...POLITYKA_HTML.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>/g)].map((m) => ({ id: m[1], title: m[2] }));
 
 export default function Privacy() {
   return (
-    <main className="wrap prose">
+    <main className="wrap prose regulamin">
       <h1>Polityka prywatności</h1>
-      <div className="msg">Szablon do uzupełnienia przez organizatora i zweryfikowania przed uruchomieniem sprzedaży.</div>
-      <h2>Administrator danych</h2>
-      <p>[NAZWA ORGANIZATORA], [ADRES], NIP [NIP], [E-MAIL].</p>
-      <h2>Jakie dane i po co</h2>
-      <p>Imię i nazwisko, e-mail i opcjonalnie telefon – do realizacji zamówienia i wysłania biletów (art. 6 ust. 1 lit. b RODO). Zgoda marketingowa – tylko jeśli ją zaznaczysz (art. 6 ust. 1 lit. a RODO).</p>
-      <h2>Odbiorcy</h2>
-      <p>Operator płatności [NAZWA], dostawca hostingu i bazy danych (Vercel, Supabase), dostawca wysyłki e-maili (Resend).</p>
-      <h2>Okres przechowywania i prawa</h2>
-      <p>[OKRES]. Masz prawo dostępu, sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia danych i skargi do Prezesa UODO.</p>
+      <p className="muted">Serwis internetowy bilety.elfandango.pl · obowiązuje od {POLITYKA_SINCE}</p>
+      <nav className="reg-toc" aria-label="Spis treści">
+        <ol>{TOC.map((t) => <li key={t.id}><a href={`#${t.id}`}>{t.title.replace(/^\d+\.\s*/, "")}</a></li>)}</ol>
+      </nav>
+      <div dangerouslySetInnerHTML={{ __html: POLITYKA_HTML }} />
     </main>
   );
 }
