@@ -31,7 +31,8 @@ export const env = {
     } : null;
   },
   organizer: () => ({
-    name: process.env.ORGANIZER_NAME ?? "[NAZWA ORGANIZATORA]",
+    // pełna nazwa: „Fandango Polska” (bez słowa „Stowarzyszenie”)
+    name: (process.env.ORGANIZER_NAME ?? "[NAZWA ORGANIZATORA]").replace(/^stowarzyszenie\s+/i, "").replace(/^FANDANGO POLSKA$/, "Fandango Polska"),
     details: process.env.ORGANIZER_DETAILS ?? "[ADRES ORGANIZATORA] · NIP [NIP]",
     supportEmail: process.env.SUPPORT_EMAIL ?? "bilety@elfandango.pl",
   }),

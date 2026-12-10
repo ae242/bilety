@@ -12,7 +12,7 @@ export default async function LoginPage() {
   return (
     <div className="card">
       <h1 style={{ fontSize: 30 }}>Panel biletów</h1>
-      <p className="muted" style={{ margin: "4px 0 16px" }}>Jesse Cook 2027 · Stowarzyszenie FANDANGO POLSKA</p>
+      <p className="muted" style={{ margin: "4px 0 16px" }}>Jesse Cook 2027 · Fandango Polska</p>
       {count === 0 ? (
         <div className="msg">Nie ma jeszcze żadnego konta. <Link href="/admin/setup">Utwórz pierwsze konto administratora</Link>.</div>
       ) : <LoginForm />}

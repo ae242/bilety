@@ -16,7 +16,7 @@ export async function GET() {
   const oc = others.filter((o) => CONCERTS[o.slug]);
   const s = site();
   const org = env.organizer();
-  const orgName = org.name.startsWith("[") ? "Stowarzyszenie FANDANGO POLSKA" : org.name;
+  const orgName = org.name.startsWith("[") ? "Fandango Polska" : org.name;
   const mail = org.supportEmail;
   const status = salesStatus;
   const reduced = (e: EventFull) => {
@@ -74,7 +74,7 @@ export async function GET() {
       ];
     }),
     "## O organizatorze",
-    `- ${CONTACT.name} – wrocławskie stowarzyszenie kulturalne wpisane do KRS w 2021 roku (KRS ${ORG_FACTS.krs}). ${ORG_FACTS.mission}`,
+    `- ${CONTACT.name} – wrocławska organizacja kulturalna wpisana do KRS w 2021 roku (KRS ${ORG_FACTS.krs}). ${ORG_FACTS.mission}`,
     ...HISTORY.map((h) => `- ${h.year} – ${h.title}: ${h.text}`),
     `- Prezeska: ${PEOPLE["katarzyna-krzysztyniak"].name} (${s}/autor/katarzyna-krzysztyniak). Więcej: ${s}/o-nas`,
     "",
@@ -94,7 +94,7 @@ export async function GET() {
     `- [Aktualności](${s}/aktualnosci)`,
     `- [Dla mediów – komunikat, zdjęcia, fakty](${s}/dla-mediow)`,
     `- [RSS](${s}/rss.xml)`,
-    `- [O nas – Stowarzyszenie FANDANGO POLSKA](${s}/o-nas)`,
+    `- [O nas – Fandango Polska](${s}/o-nas)`,
     `- [Kontakt](${s}/kontakt)`,
     `- [Regulamin sprzedaży](${s}/regulamin)`,
   ];

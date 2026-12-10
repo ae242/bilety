@@ -3,7 +3,7 @@ import { REGULAMIN_HTML, REGULAMIN_SINCE } from "@/content/regulamin";
 
 export const metadata: Metadata = {
   title: { absolute: "Regulamin sprzedaży biletów i uczestnictwa w wydarzeniach – Bilety El Fandango" },
-  description: "Zasady zakupu, płatności, dostarczania, zwrotu i reklamacji biletów oraz uczestnictwa w wydarzeniach organizowanych przez Stowarzyszenie FANDANGO POLSKA (bilety.elfandango.pl).",
+  description: "Zasady zakupu, płatności, dostarczania, zwrotu i reklamacji biletów oraz uczestnictwa w wydarzeniach organizowanych przez Fandango Polska (bilety.elfandango.pl).",
   alternates: { canonical: "/regulamin" },
 };
 

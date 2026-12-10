@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { fdCalendar, fdConcerts } from "@/lib/fandango-view";
-import { ADVENTURE, BILETY, FD_EMAIL, FD_PARTNERS, FESTIVAL, PLACES } from "@/lib/fandango";
+import { ADVENTURE, BILETY, FD_EMAIL, FD_GTM, fdJsonLd, FD_PARTNERS, FESTIVAL, PLACES } from "@/lib/fandango";
 import { HISTORY, ORG_FACTS, ORG_SAME_AS, PEOPLE } from "@/lib/org";
 import { CONCERTS } from "@/lib/concerts";
 import { ARTIST } from "@/lib/content";
@@ -50,7 +50,8 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
   return (
     <div className={`fd fd-${variant}`}>
       <script dangerouslySetInnerHTML={{ __html: fdThemeInit }} />
-      <Analytics policyHref={`${BILETY}/polityka-prywatnosci`} />
+      <Analytics policyHref={`${BILETY}/polityka-prywatnosci`} gtmId={FD_GTM} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: fdJsonLd(concerts) }} />
       <Motion />
       <a className="skip" href="#fd-main">Przejdź do treści</a>
       <header className="fd-top">
@@ -80,7 +81,7 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
 
         <section className="fd-strip" aria-label="Fandango w liczbach">
           <div className="fd-wrap fd-stats">
-            <div data-reveal><b data-count={new Date().getFullYear() - Number(ORG_FACTS.foundingDate.slice(0, 4))}>0</b><span>lat stowarzyszenia</span></div>
+            <div data-reveal><b data-count={new Date().getFullYear() - Number(ORG_FACTS.foundingDate.slice(0, 4))}>0</b><span>lat działalności</span></div>
             <div data-reveal><b data-count={4}>0</b><span>edycje festiwalu flamenco</span></div>
             <div data-reveal><b data-count={concerts.length}>0</b><span>koncerty w sprzedaży</span></div>
             <div data-reveal><b data-count={100}>0</b><span>gości na Wieczorach Flamenco</span></div>
@@ -171,13 +172,13 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
           <div className="fd-wrap fd-about">
             <div data-reveal>
               <p className="fd-kicker">O nas</p>
-              <h2>Stowarzyszenie <em>Fandango Polska</em></h2>
+              <h2>Fandango <em>Polska</em></h2>
               <p className="fd-lead">{ORG_FACTS.mission}</p>
               <p className="fd-muted">Działamy we Wrocławiu od 2021 roku: organizujemy Festiwal Flamenco Miasto Krasnali, comiesięczne Wieczory Flamenco, projekty edukacyjne i koncerty artystów z całego świata.</p>
               {kasia && (
                 <a className="fd-person-card" href={`${BILETY}/autor/${kasia.slug}`}>
                   {kasia.image && <Image src={kasia.image.src} alt={kasia.image.alt} width={kasia.image.w} height={kasia.image.h} sizes="96px" />}
-                  <span><b>{kasia.name}</b><small>prezeska stowarzyszenia, dyrektorka zarządzająca festiwalu</small></span>
+                  <span><b>{kasia.name}</b><small>prezeska Fandango Polska, dyrektorka zarządzająca festiwalu</small></span>
                 </a>
               )}
             </div>
@@ -205,7 +206,7 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
               <p className="fd-muted small">Bilety i zamówienia: <a href="mailto:bilety@elfandango.pl">bilety@elfandango.pl</a></p>
             </div>
             <div>
-              <p><b>Stowarzyszenie FANDANGO POLSKA</b><br />ul. Białoskórnicza 26/27 lok. U1A<br />50-134 Wrocław</p>
+              <p><b>Fandango Polska</b><br />ul. Białoskórnicza 26/27 lok. U1A<br />50-134 Wrocław</p>
               <p className="fd-muted small">KRS {ORG_FACTS.krs} · NIP 8992899337 · REGON 389005579</p>
               <div className="fd-social">
                 <a href={ORG_SAME_AS[0]} target="_blank" rel="noreferrer me" aria-label="Facebook – Fandango Polska">{ico.fb}</a>
@@ -226,7 +227,7 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
 
       <footer className="fd-foot">
         <div className="fd-wrap fd-foot-in">
-          <span>© {new Date().getFullYear()} Stowarzyszenie FANDANGO POLSKA</span>
+          <span>© {new Date().getFullYear()} Fandango Polska</span>
           <nav aria-label="Dokumenty">
             <a href={`${BILETY}/regulamin`}>Regulamin sprzedaży</a>
             <a href={`${BILETY}/polityka-prywatnosci`}>Polityka prywatności</a>

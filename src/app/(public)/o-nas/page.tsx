@@ -6,8 +6,8 @@ import { HISTORY, ORG_FACTS, ORG_SAME_AS, PARTNERS, PEOPLE } from "@/lib/org";
 import { breadcrumbs, jsonLdScript, organization, person, site } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: { absolute: "O nas – Stowarzyszenie FANDANGO POLSKA, organizator koncertów | Bilety El Fandango" },
-  description: "Stowarzyszenie FANDANGO POLSKA z Wrocławia: Festiwal Flamenco Miasto Krasnali, cykl Wieczory Flamenco, koncerty w NFM, a w 2027 roku Jesse Cook we Wrocławiu i Warszawie. Historia, zespół, kontakt.",
+  title: { absolute: "O nas – Fandango Polska, organizator koncertów | Bilety El Fandango" },
+  description: "Fandango Polska z Wrocławia: Festiwal Flamenco Miasto Krasnali, cykl Wieczory Flamenco, koncerty w NFM, a w 2027 roku Jesse Cook we Wrocławiu i Warszawie. Historia, zespół, kontakt.",
   alternates: { canonical: "/o-nas" },
 };
 
@@ -17,15 +17,15 @@ export default function ONas() {
   const kasia = PEOPLE["katarzyna-krzysztyniak"];
   const graph = [
     organization(), person(kasia),
-    { "@type": "AboutPage", "@id": `${site()}/o-nas#page`, url: `${site()}/o-nas`, name: "O nas – Stowarzyszenie FANDANGO POLSKA", inLanguage: "pl-PL", about: { "@id": `${site()}/#organizer` }, mainEntity: { "@id": `${site()}/#organizer` } },
+    { "@type": "AboutPage", "@id": `${site()}/o-nas#page`, url: `${site()}/o-nas`, name: "O nas – Fandango Polska", inLanguage: "pl-PL", about: { "@id": `${site()}/#organizer` }, mainEntity: { "@id": `${site()}/#organizer` } },
     breadcrumbs([{ name: "Strona główna", url: `${site()}/` }, { name: "O nas", url: `${site()}/o-nas` }]),
   ];
   return (
     <main className="wrap prose">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(graph) }} />
-      <Image src="/img/fandango-logo-kolor.png" alt="Logo Stowarzyszenia FANDANGO POLSKA" width={400} height={400} sizes="120px" style={{ width: 120, height: "auto", marginTop: 8 }} />
+      <Image src="/img/fandango-logo-kolor.png" alt="Logo Fandango Polska" width={400} height={400} sizes="120px" style={{ width: 120, height: "auto", marginTop: 8 }} />
       <h1>O nas</h1>
-      <p className="lead">Stowarzyszenie FANDANGO POLSKA to wrocławska organizacja kulturalna, która od 2021 roku przybliża publiczności flamenco i kulturę krajów hiszpańskojęzycznych, a dziś organizuje także koncerty gwiazd muzyki gitarowej z całego świata.</p>
+      <p className="lead">Fandango Polska to wrocławska organizacja kulturalna, która od 2021 roku przybliża publiczności flamenco i kulturę krajów hiszpańskojęzycznych, a dziś organizuje także koncerty gwiazd muzyki gitarowej z całego świata.</p>
       <p>{ORG_FACTS.mission} Organizujemy Festiwal Flamenco Miasto Krasnali (Ciudad de Duendes), comiesięczny cykl Wieczory Flamenco, warsztaty dla dzieci i dorosłych oraz koncerty w najważniejszych salach Wrocławia – w tym w Narodowym Forum Muzyki. Współorganizowaliśmy już koncert Jessego Cooka w NFM, na który przyszło około 1200 osób.</p>
       <p>Na bilety.elfandango.pl sprzedajemy bilety na nasze koncerty bezpośrednio, bez pośredników: jesteśmy jednocześnie organizatorem i sprzedawcą.</p>
 
@@ -41,7 +41,7 @@ export default function ONas() {
       <h2>Wsparcie i współpraca</h2>
       <p>Nasze wydarzenia wspierali i współtworzyli m.in.: {PARTNERS.join(", ")}.</p>
 
-      <h2>Dane stowarzyszenia</h2>
+      <h2>Dane organizatora</h2>
       <p>
         {CONTACT.name}<br />{contactAddress}<br />
         KRS {ORG_FACTS.krs}<br />

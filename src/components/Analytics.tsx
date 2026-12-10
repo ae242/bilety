@@ -29,7 +29,7 @@ export function dl(event: string, params: Record<string, unknown> = {}) {
  * Google Tag Manager z Google Consent Mode v2: domyślnie analityka i reklamy są wyłączone,
  * po zgodzie użytkownika – włączane. Wybór zapamiętywany w przeglądarce.
  */
-export default function Analytics({ policyHref = "/polityka-prywatnosci" }: { policyHref?: string }) {
+export default function Analytics({ policyHref = "/polityka-prywatnosci", gtmId = GTM_ID }: { policyHref?: string; gtmId?: string }) {
   const [ask, setAsk] = useState(false);
 
   useEffect(() => {
@@ -57,8 +57,8 @@ dataLayer.push({"gtm.start":new Date().getTime(),event:"gtm.js"});`;
   return (
     <>
       <Script id="gtm-consent" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: init }} />
-      <Script id="gtm" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
-      <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style={{ display: "none", visibility: "hidden" }} title="GTM" /></noscript>
+      <Script id="gtm" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`} />
+      <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`} height="0" width="0" style={{ display: "none", visibility: "hidden" }} title="GTM" /></noscript>
       {ask && (
         <div className="consent" role="dialog" aria-live="polite" aria-label="Zgoda na pliki cookie">
           <p><b>Twoja prywatność.</b> Pliki cookie niezbędne zapewniają działanie strony i sprzedaży biletów. Za Twoją zgodą używamy też plików cookie Google Analytics do statystyk ruchu – bez reklam. Strona działa tak samo bez zgody, a decyzję zmienisz w „Ustawieniach cookies” w stopce. <Link href={policyHref}>Polityka prywatności</Link></p>

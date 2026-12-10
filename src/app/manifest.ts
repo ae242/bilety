@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Bilety El Fandango",
     short_name: "Bilety Fandango",
-    description: "Oficjalna sprzedaż biletów na koncerty Stowarzyszenia FANDANGO POLSKA: Jesse Cook w NFM i Filharmonii Narodowej 2027 oraz inne koncerty.",
+    description: "Oficjalna sprzedaż biletów na koncerty Fandango Polska: Jesse Cook w NFM i Filharmonii Narodowej 2027 oraz inne koncerty.",
     start_url: "/",
     display: "standalone",
     background_color: "#0b0a09",

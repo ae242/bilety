@@ -1,6 +1,6 @@
 /** Dane kontaktowe organizatora – jedno źródło dla stopki, strony /kontakt, llms.txt i schema.org. */
 export const CONTACT = {
-  name: "Stowarzyszenie FANDANGO POLSKA",
+  name: "Fandango Polska",
   street: "ul. Białoskórnicza 26/27 lok. U1A",
   postalCode: "50-134",
   city: "Wrocław",

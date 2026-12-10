@@ -60,7 +60,7 @@ export const ARTICLES: Article[] = [
     keywords: ["Jesse Cook", "koncert", "Wrocław", "Warszawa", "NFM", "Filharmonia Narodowa", "2027"],
     body: [
       { p: "Jesse Cook, jeden z najbardziej rozpoznawalnych gitarzystów nuevo flamenco na świecie, przyjedzie do Polski na dwa koncerty pod koniec 2027 roku. W niedzielę 28 listopada zagra w Sali Głównej Narodowego Forum Muzyki we Wrocławiu, a w środę 1 grudnia – w Sali Koncertowej Filharmonii Narodowej w Warszawie." },
-      { p: "Organizatorem koncertów jest Stowarzyszenie FANDANGO POLSKA. Sprzedaż biletów ruszy wkrótce – wyłącznie online na bilety.elfandango.pl, z wyborem konkretnego miejsca na interaktywnym planie sali, także na telefonie. Ceny ogłosimy wraz ze startem sprzedaży; będą zależeć od strefy na sali. Bilet w formie PDF z kodem QR przyjdzie e-mailem." },
+      { p: "Organizatorem koncertów jest Fandango Polska. Sprzedaż biletów ruszy wkrótce – wyłącznie online na bilety.elfandango.pl, z wyborem konkretnego miejsca na interaktywnym planie sali, także na telefonie. Ceny ogłosimy wraz ze startem sprzedaży; będą zależeć od strefy na sali. Bilet w formie PDF z kodem QR przyjdzie e-mailem." },
       { h: "Kim jest Jesse Cook" },
       { p: "Urodzony w Paryżu w kanadyjskiej rodzinie i wychowany w Toronto gitarzysta łączy hiszpańską gitarę i rumbę flamenca z jazzem oraz rytmami Bliskiego Wschodu, Ameryki Łacińskiej i Afryki Północnej. Ma na koncie nagrodę Juno za album „Free Fall”, dziesięć złotych i platynowych płyt oraz ponad dwa miliony sprzedanych egzemplarzy. W 2023 roku wystąpił na festiwalu gitarowym Erica Claptona Crossroads, a jesienią 2026 roku wydał album „Past the Breakwater”." },
       { h: "Koncert we Wrocławiu w dniu urodzin artysty" },
