@@ -534,4 +534,5 @@ body:has(.mbar) .consent{bottom:96px}
 .sec-label{fill:var(--mut);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .sel-ring{fill:none;stroke:var(--acc);stroke-width:1.5;vector-effect:non-scaling-stroke}
 .seat:not(.taken):hover{stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
-.lens .seat{transition:r .08s ease-out;stroke:var(--hall);stroke-width:1;vector-effect:non-scaling-stroke}
+@keyframes lensgrow{from{transform:scale(.6)}to{transform:scale(1)}}
+.lens .seat{stroke:var(--hall);stroke-width:1;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:lensgrow .12s ease-out}

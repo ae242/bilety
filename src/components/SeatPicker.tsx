@@ -22,8 +22,8 @@ const ERR: Record<string, string> = {
 };
 const zl = (g: number) => (g / 100).toLocaleString("pl-PL") + " zł";
 
-/** Lupa: miejsca w pobliżu kursora delikatnie się powiększają (tylko mysz; bez animacji przy „ogranicz ruch”).
- *  Własny stan – ruch kursora nie przerysowuje całego planu, tylko kilkadziesiąt kopii miejsc nad nim. */
+/** Lupa: miejsce pod kursorem delikatnie się powiększa (tylko mysz; bez animacji przy „ogranicz ruch”).
+ *  Własny stan – ruch kursora nie przerysowuje całego planu, tylko jedną kopię miejsca nad nim. */
 function Lens({ svg, seats, r, color, taken, selected }: { svg: React.RefObject<SVGSVGElement | null>; seats: Seat[]; r: number; color: (s: Seat) => string | undefined; taken: (s: Seat) => boolean; selected: (s: Seat) => boolean }) {
   const [pt, setPt] = useState<{ x: number; y: number } | null>(null);
   useEffect(() => {
@@ -44,14 +44,13 @@ function Lens({ svg, seats, r, color, taken, selected }: { svg: React.RefObject<
     return () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); cancelAnimationFrame(raf); };
   }, [svg]);
   if (!pt) return null;
-  const R = r * 8;
-  const near = seats.map((s) => ({ s, d: Math.hypot(s.x - pt.x, s.y - pt.y) })).filter((n) => n.d < R).sort((a, b) => b.d - a.d);
+  // tylko miejsce pod kursorem (najbliższe w promieniu miejsca)
+  let hit: Seat | null = null, bd = r * 1.25;
+  for (const s of seats) { const d = Math.hypot(s.x - pt.x, s.y - pt.y); if (d < bd) { bd = d; hit = s; } }
+  if (!hit) return null;
   return (
     <g className="lens" aria-hidden="true" pointerEvents="none">
-      {near.map(({ s, d }) => {
-        const k = 1 + 0.9 * (1 - d / R) ** 2;
-        return <circle key={s.id} cx={s.x} cy={s.y} r={r * k} fill={color(s)} className={`seat${taken(s) ? " taken" : ""}${selected(s) ? " sel" : ""}`} />;
-      })}
+      <circle key={hit.id} cx={hit.x} cy={hit.y} r={r * 1.7} fill={color(hit)} className={`seat${taken(hit) ? " taken" : ""}${selected(hit) ? " sel" : ""}`} />
     </g>
   );
 }
