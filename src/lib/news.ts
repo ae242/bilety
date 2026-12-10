@@ -2,7 +2,7 @@
  * Aktualności i komunikaty – treści dla czytelników, lokalnych mediów, Google News i asystentów AI.
  * Blok: { h: nagłówek } albo { p: akapit } albo { list: punkty }. Daty w strefie polskiej.
  */
-export type Block = { h: string } | { p: string } | { list: string[] };
+export type Block = { h: string } | { p: string } | { list: string[] } | { img: ArticleImage };
 export type Article = {
   slug: string; title: string; /** Krótszy tytuł do wyników Google (do ~60 znaków), gdy title jest dłuższy. */ seoTitle?: string; lead: string; published: string; updated?: string;
   city?: "Wrocław" | "Warszawa"; /** slug wydarzenia, którego dotyczy artykuł (przycisk „Bilety”) */ event?: string;
@@ -28,11 +28,15 @@ export const ARTICLES: Article[] = [
     keywords: ["Piotr Restecki", "Restek", "Ritual", "koncert", "Wrocław", "Mleczarnia", "fingerstyle", "gitara harfowa", "handpan", "luty 2027"],
     body: [
       { p: "Jeden muzyk, kilka instrumentów i brzmienie, które łatwo pomylić z zespołem. Tak w skrócie można opisać koncerty Piotra „Restka” Resteckiego. W jego rękach gitara akustyczna jednocześnie prowadzi melodię, gra partię basu i wybija perkusyjny rytm – technika fingerstyle pozwala połączyć te trzy role w jednej partii." },
+      { img: { src: "/img/restecki/art-fingerstyle.jpg", w: 1600, h: 1067, alt: "Piotr Restecki gra fingerstyle na gitarze akustycznej na ciemnej scenie", caption: "Fingerstyle: melodia, bas i rytm grane jednocześnie na jednej gitarze. Fot. materiały prasowe artysty." } },
       { p: "Program „Ritual”, który Restecki pokaże 21 lutego w Klubokawiarni Mleczarnia przy ul. Pawła Włodkowica 5, to podróż od gęstych, rytmicznych utworów po fragmenty, w których pojedyncze dźwięki mają czas wybrzmieć. Coraz częściej słychać w nich inspiracje kulturami Wschodu i muzyką medytacyjną." },
+      { img: { src: "/img/restecki/art-mleczarnia-scena.jpg", w: 1365, h: 1706, alt: "Piotr Restecki z gitarą na scenie Klubokawiarni Mleczarnia we Wrocławiu, nad sceną szyld Mleczarnia", caption: "Scena Klubokawiarni Mleczarnia przy ul. Włodkowica we Wrocławiu. Fot. materiały prasowe artysty." } },
       { h: "Gitara harfowa, handpan i głos" },
       { p: "Obok gitary akustycznej na scenie pojawi się gitara harfowa – instrument z dodatkowym gryfem i strunami basowymi, który od niedawna poszerza paletę brzmień Restka. Usłyszymy też handpan, czyli stalowy instrument o ciepłym, dzwonowym brzmieniu, a w niektórych utworach artysta sięgnie po własny głos. Kameralna sala Mleczarni pozwoli zobaczyć z bliska, jak pod palcami jednego muzyka powstają kolejne warstwy utworu." },
+      { img: { src: "/img/restecki/art-handpan.jpg", w: 1600, h: 1218, alt: "Piotr Restecki gra na handpanie podczas plenerowego koncertu", caption: "Handpan – stalowy instrument o dzwonowym brzmieniu. Fot. Michał Leszczyński." } },
       { h: "Kim jest Piotr Restecki" },
       { p: "Restek dzielił scenę m.in. z Tommym Emmanuelem, Jesse Cookiem, Prestonem Reedem i Jonem Gommem. Szerszej publiczności dał się poznać jako finalista pierwszej edycji programu „Must Be the Music. Tylko muzyka” w 2011 roku. Kilkukrotnie występował w ramach Gitarowego Rekordu Świata, a w 2016 roku zasiadał w jury międzynarodowego konkursu Guitar Masters we Wrocławiu w kategorii fingerstyle i zagrał na jego gali finałowej." },
+      { img: { src: "/img/restecki/art-gitara-harfowa-scena.jpg", w: 1600, h: 1066, alt: "Piotr Restecki gra na gitarze harfowej na kameralnej scenie z kamienną ścianą", caption: "Gitara harfowa z dodatkowym gryfem i strunami basowymi. Fot. foto@sznajder.org." } },
       { p: "Przed koncertem warto posłuchać nagrań „The Ritual – handpan i gitara harfowa” oraz „Notturno Con Fuoco” – linki do nich są na stronie koncertu." },
       { h: "Najważniejsze informacje" },
       { list: [

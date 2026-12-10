@@ -44,7 +44,12 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           <Image src={img.src} alt={img.alt} width={img.w} height={img.h} sizes="(max-width: 860px) 100vw, 820px" priority />
           <figcaption>{img.caption}</figcaption>
         </figure>
-        {a.body.map((b, i) => "h" in b ? <h2 key={i}>{b.h}</h2> : "p" in b ? <p key={i}>{b.p}</p> : <ul key={i}>{b.list.map((li) => <li key={li}>{li}</li>)}</ul>)}
+        {a.body.map((b, i) => "h" in b ? <h2 key={i}>{b.h}</h2> : "p" in b ? <p key={i}>{b.p}</p> : "img" in b ? (
+          <figure key={i} className={`article-fig${b.img.h > b.img.w ? " tall" : ""}`}>
+            <Image src={b.img.src} alt={b.img.alt} width={b.img.w} height={b.img.h} sizes="(max-width: 860px) 100vw, 820px" />
+            <figcaption>{b.img.caption}</figcaption>
+          </figure>
+        ) : <ul key={i}>{b.list.map((li) => <li key={li}>{li}</li>)}</ul>)}
         <div className="article-cta">
           {a.event ? <Link href={`/${a.event}`} className="btn">{a.cta ?? `Koncert – ${a.city}: bilety i plan sali`}</Link> : <>
             <Link href="/jesse-cook-wroclaw-2027" className="btn">Bilety – Wrocław 28.11</Link>

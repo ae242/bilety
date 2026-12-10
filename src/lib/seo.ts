@@ -189,7 +189,7 @@ export function newsArticle(a: import("./news").Article) {
     inLanguage: "pl-PL",
     articleSection: a.section,
     keywords: a.keywords.join(", "),
-    image: a.image ? [`${site()}${a.image.src}`] : IMAGES.map((i) => `${site()}${i}`),
+    image: a.image ? [a.image, ...a.body.flatMap((b) => ("img" in b ? [b.img] : []))].map((im) => ({ "@type": "ImageObject", url: `${site()}${im.src}`, width: im.w, height: im.h, caption: im.alt })) : IMAGES.map((i) => `${site()}${i}`),
     author: { "@type": "Organization", "@id": id("organizer"), name: env.organizer().name, url: site() },
     publisher: { "@type": "Organization", "@id": id("organizer"), name: env.organizer().name, logo: { "@type": "ImageObject", url: `${site()}${LOGO}`, width: 512, height: 512 } },
     about: [...(a.artist === "restecki" ? [{ "@id": `${site()}/${a.event}#performer` }] : [{ "@id": id("jesse-cook") }]), ...(a.event ? [{ "@id": `${site()}/${a.event}#event` }] : [])],

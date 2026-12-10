@@ -417,6 +417,7 @@ dl.kv dd{margin:0;overflow-wrap:anywhere}
 .article-fig{margin:22px 0 10px}
 .article-fig img{width:100%;height:auto;border-radius:14px;display:block}
 .article-fig figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+.article-fig.tall{max-width:520px;margin-left:auto;margin-right:auto}
 .article-cta{display:flex;flex-wrap:wrap;gap:10px;margin:30px 0 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .more-list{padding-left:20px}
 .more-list li{margin:6px 0}
