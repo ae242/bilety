@@ -8,6 +8,7 @@ import Analytics, { ConsentLink } from "@/components/Analytics";
 import Motion from "./Motion";
 import ThemeSwitch, { fdThemeInit } from "./ThemeSwitch";
 import MobileMenu from "./MobileMenu";
+import NewsletterForm from "./NewsletterForm";
 import HeroCarousel from "./HeroCarousel";
 import TicketRail from "./TicketRail";
 import Calendar from "./Calendar";
@@ -193,6 +194,17 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
             <ul className="fd-partners" data-reveal>
               {FD_PARTNERS.map((p) => <li key={p.name}><b>{p.name}</b><small>{p.kind}</small></li>)}
             </ul>
+          </div>
+        </section>
+
+        <section id="newsletter" className="fd-sec fd-news" aria-labelledby="fd-news-h">
+          <div className="fd-wrap fd-news-in" data-reveal>
+            <div>
+              <p className="fd-kicker">Newsletter</p>
+              <h2 id="fd-news-h">Bądź <em>pierwszy</em></h2>
+              <p className="fd-muted">Przedsprzedaże, program festiwalu i nowe koncerty – zanim ogłosimy je wszędzie. Piszemy rzadko, tylko gdy jest o czym.</p>
+            </div>
+            <NewsletterForm policy={`${BILETY}/polityka-prywatnosci`} />
           </div>
         </section>
 

@@ -1,3 +1,4 @@
+import { syncOrderToMailerLite } from "./mailerlite";
 import "server-only";
 import { db } from "./db";
 import { provider, type PaymentOutcome } from "./payments";
@@ -27,6 +28,8 @@ export async function applyOutcome(orderId: string, outcome: PaymentOutcome): Pr
         } catch (e) {
           console.error("Wysyłka biletów nie powiodła się", orderId, e);
         }
+        // newsletter: tylko przy zgodzie marketingowej; błąd MailerLite nie wpływa na zamówienie
+        try { await syncOrderToMailerLite(orderId); } catch (e) { console.error("MailerLite: nie dodano kupującego", orderId, (e as Error).message); }
       }
     }
     if (data === "conflict") console.error("KONFLIKT: płatność za miejsca sprzedane innym – zwrot ręczny", orderId);

@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 const LINKS: ([string, string] | null)[] = [
   ["/admin", "Pulpit"], ["/admin/plan", "Plan sprzedaży"], ["/admin/analityka", "Analityka"], ["/admin/test-wygladu", "Test wyglądu"], ["/admin/zamowienia", "Zamówienia"], null,
   ["/admin/grupy", "Rezerwacje grupowe"], ["/admin/pule", "Pule bileterii"], ["/admin/blokady", "Blokady"], null,
+  ["/admin/newsletter", "Newsletter"], null,
 ];
 
 export default function Nav({ isAdmin }: { isAdmin: boolean }) {
