@@ -1,22 +1,50 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { adminEvents, eventStats, ORDER_STATUS, SOURCE, type Stats } from "@/lib/admin/data";
-import { SEAT_STATES } from "@/lib/admin/states";
 import { dateLong, time, zl } from "@/lib/format";
-import { currentAdmin } from "@/lib/admin/auth";
-import EventSettings from "@/components/admin/EventSettings";
+import TrendChart, { type TrendSeries } from "@/components/admin/TrendChart";
 
 export const metadata = { title: "Pulpit" };
 
 const fmt = (d: string) => new Date(d).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
-function counts(s: Stats): Record<string, number> {
-  return { s: s.sold_online, g: s.group_confirmed, go: s.group_option, ps: s.partner_sold, p: s.partner - s.partner_sold, h: s.in_cart, b: s.blocked, a: s.available };
+type Daily = { day: string; ch: string; t: number; r: number };
+const warsawDay = (d: Date) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Warsaw" }).format(d);
+const sold = (s: Stats) => s.sold_online + s.group_confirmed + s.partner_sold;
+const revenue = (s: Stats) => s.revenue_online + s.revenue_group + s.partner_revenue;
+
+/** Dni od pierwszej sprzedaży (najpóźniej 30 dni wstecz) do dziś i narastające sumy na każdy dzień. */
+function trend(events: { id: string; title: string; venue: { city: string } }[], daily: Daily[][]): { days: string[]; series: TrendSeries[] } {
+  const today = warsawDay(new Date());
+  const first = daily.flat().map((d) => d.day).sort()[0];
+  const start = new Date(((first && first < warsawDay(new Date(Date.now() - 30 * 86400000))) ? first : warsawDay(new Date(Date.now() - 30 * 86400000))) + "T12:00:00Z");
+  const days: string[] = [];
+  for (let d = start; warsawDay(d) <= today; d = new Date(d.getTime() + 86400000)) days.push(d.toISOString().slice(0, 10));
+  const series = events.map((e, i) => {
+    const by = new Map<string, { t: number; r: number }>();
+    for (const x of daily[i]) { const v = by.get(x.day) ?? { t: 0, r: 0 }; v.t += Number(x.t); v.r += Number(x.r); by.set(x.day, v); }
+    let t = 0, r = 0;
+    const tickets: number[] = [], rev: number[] = [];
+    for (const d of days) { const v = by.get(d); if (v) { t += v.t; r += v.r; } tickets.push(t); rev.push(r); }
+    // sprzedaż sprzed początku osi (gdy oś zaczyna się 30 dni temu) – doliczona do pierwszego dnia
+    for (const [d, v] of by) if (d < days[0]) { for (let k = 0; k < days.length; k++) { tickets[k] += v.t; rev[k] += v.r; } }
+    return { id: e.id, name: `${e.title.includes("Jesse Cook") ? "Cook" : e.title.includes("Restecki") ? "Restek" : e.title} · ${e.venue.city}`, tickets, revenue: rev };
+  });
+  return { days, series };
 }
+const lastDays = (d: Daily[], from: number, to: number) => {
+  const a = warsawDay(new Date(Date.now() - from * 86400000)), b = warsawDay(new Date(Date.now() - to * 86400000));
+  return d.filter((x) => x.day > a && x.day <= b).reduce((t, x) => t + Number(x.t), 0);
+};
 
 export default async function Dashboard() {
-  const [events, me] = await Promise.all([adminEvents(), currentAdmin()]);
-  const stats = await Promise.all(events.map((e) => eventStats(e.id)));
+  const events = await adminEvents();
+  const [stats, daily] = await Promise.all([
+    Promise.all(events.map((e) => eventStats(e.id))),
+    Promise.all(events.map(async (e) => ((await db().rpc("admin_sales_daily", { p_event_id: e.id })).data ?? []) as Daily[])),
+  ]);
+  const { days, series } = trend(events, daily);
+  const anySales = series.some((s) => s.tickets[s.tickets.length - 1] > 0);
   const [{ data: recent }, { data: expiring }] = await Promise.all([
     db().from("orders").select("id,ref,status,source,full_name,total_grosze,created_at,event:events(venue:venues(city))").order("created_at", { ascending: false }).limit(8),
     db().from("allocations").select("id,name,option_until,event:events(venue:venues(city))").eq("kind", "group").eq("status", "active").not("option_until", "is", null)
@@ -28,48 +56,36 @@ export default async function Dashboard() {
 
   return (
     <>
-      <div className="adm-head"><div><h1>Pulpit</h1><p>Stan sprzedaży na żywo.</p></div></div>
+      <div className="adm-head"><div><h1>Pulpit</h1><p>Trend sprzedaży biletów na poszczególne koncerty. Ustawienia koncertów są w zakładce <Link href="/admin/wydarzenia">Wydarzenia</Link>.</p></div></div>
       {conflicts > 0 && <div className="msg"><b>{conflicts} {conflicts === 1 ? "zamówienie wymaga" : "zamówienia wymagają"} zwrotu</b> – płatność przyszła za miejsca sprzedane już komuś innemu. <Link href="/admin/zamowienia?status=conflict">Pokaż</Link></div>}
       {(expiring as X[] | null)?.length ? <div className="msg">Wstępne rezerwacje grupowe wygasające w ciągu 7 dni: {(expiring as unknown as X[]).map((x, i) => <span key={x.id}>{i ? ", " : ""}<Link href={`/admin/przydzial/${x.id}`}>{x.name}</Link> ({x.event.venue.city}, do {fmt(x.option_until)})</span>)}</div> : null}
 
-      <div className="grid2">
+      <section className="card">
+        <h2 style={{ margin: "0 0 10px" }}>Trend sprzedaży</h2>
+        {anySales ? <TrendChart days={days} series={series} /> : <p className="note">Wykres pojawi się po pierwszej sprzedaży. Wszystkie kanały razem: online, rezerwacje 24 h, grupy i bileterie.</p>}
+        <p className="note" style={{ marginBottom: 0 }}>Narastająco, wszystkie kanały: online (z rezerwacjami 24 h), grupy po rabatach i bileterie wg cennika.</p>
+      </section>
+
+      <div className="kpis">
         {events.map((e, i) => {
-          const s = stats[i], c = counts(s);
-          const sold = s.sold_online + s.group_confirmed + s.partner_sold;
-          const maxDay = Math.max(1, ...s.sales_by_day.map((d) => d.tickets));
+          const s = stats[i], n = sold(s), w = lastDays(daily[i], 7, 0), pw = lastDays(daily[i], 14, 7);
+          const diff = w - pw;
           return (
-            <section key={e.id} className="card">
-              <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
-                <div><h2 style={{ margin: 0 }}>{e.title}</h2><div className="note">{dateLong(e.starts_at)}, {time(e.starts_at)} · {e.venue.name}</div></div>
-                <div className="row" style={{ justifyContent: "flex-end" }}>
-                  <span className={`badge ${e.sales_open ? "b-paid" : "b-cancelled"}`}>{e.sales_open ? "sprzedaż otwarta" : "sprzedaż zamknięta"}</span>
-                  {!e.show_prices && <span className="badge">ceny ukryte</span>}
-                </div>
+            <section key={e.id} className="card kpi">
+              <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start", marginTop: 0 }}>
+                <div><h3>{e.title}</h3><div className="note">{dateLong(e.starts_at)}, {time(e.starts_at)} · {e.venue.city}</div></div>
+                <span className={`badge ${e.sales_open ? "b-paid" : "b-cancelled"}`}>{e.sales_open ? "sprzedaż otwarta" : "sprzedaż zamknięta"}</span>
               </div>
-              {me?.role === "admin" && <div style={{ margin: "10px 0" }}><EventSettings eventId={e.id} city={e.title} salesOpen={e.sales_open} showPrices={e.show_prices} categories={e.categories} startsAt={e.starts_at} salesFrom={e.sales_from} salesEnd={e.sales_end} priceChangeAt={e.price_change_at} reducedEnabled={e.reduced_enabled} reducedInfo={e.reduced_info} entryNote={e.entry_note} /></div>}
-              <div className="meter" role="img" aria-label={`Sprzedane ${sold} z ${s.capacity}`}>
-                {SEAT_STATES.map((st) => c[st.key] > 0 && <i key={st.key} title={`${st.label}: ${c[st.key]}`} style={{ width: `${(c[st.key] / s.capacity) * 100}%`, background: st.color }} />)}
+              <div className="row">
+                <div className="k"><b>{n} / {s.capacity}</b><span>sprzedane ({Math.round((n / Math.max(1, s.capacity)) * 100)}%)</span></div>
+                <div className="k"><b>{zl(revenue(s))}</b><span>przychód</span></div>
               </div>
-              <div className="keys">{SEAT_STATES.map((st) => <span key={st.key}><i className="sw" style={{ background: st.color }} />{st.label}: {c[st.key]}</span>)}</div>
-              <div className="stats">
-                <div className="stat"><b>{sold} / {s.capacity}</b><span>sprzedane ({Math.round((sold / s.capacity) * 100)}%)</span></div>
-                <div className="stat"><b>{zl(s.revenue_online)}</b><span>przychód online ({s.orders_paid} zam.)</span></div>
-                <div className="stat"><b>{zl(s.revenue_group)}</b><span>grupy (wg rabatów)</span></div>
-                <div className="stat"><b>{zl(s.partner_revenue)}</b><span>bileterie (zgłoszone)</span></div>
+              <div className="row">
+                <div className="k"><b>{w}</b><span>ostatnie 7 dni {pw || w ? <em className={diff > 0 ? "up" : diff < 0 ? "down" : ""} style={{ fontStyle: "normal" }}>({diff > 0 ? "+" : ""}{diff} vs poprz. 7)</em> : null}</span></div>
+                <div className="k"><b>{(s.reserved ?? 0)}</b><span>w rezerwacjach 24 h</span></div>
+                <div className="k"><b>{s.available}</b><span>wolnych</span></div>
               </div>
-              <table className="tbl" style={{ fontSize: 13.5 }}>
-                <thead><tr><th>Kategoria</th><th className="r">Cena</th><th className="r">Sprzedane</th><th className="r">Wolne</th><th className="r">Razem</th></tr></thead>
-                <tbody>{s.by_category.map((k) => <tr key={k.code}><td>{k.name}</td><td className="r">{zl(k.price)}</td><td className="r">{k.sold}</td><td className="r">{k.available}</td><td className="r">{k.capacity}</td></tr>)}</tbody>
-              </table>
-              {s.sales_by_day.length > 0 && <>
-                <div className="note" style={{ marginTop: 12 }}>Bilety sprzedane dziennie (30 dni)</div>
-                <div className="bars">{s.sales_by_day.map((d) => <i key={d.day} title={`${d.day}: ${d.tickets} bil., ${zl(d.revenue)}`} style={{ height: `${(d.tickets / maxDay) * 100}%` }} />)}</div>
-              </>}
-              <div className="row" style={{ marginTop: 14 }}>
-                {!e.venue.layout.generalAdmission && <Link className="btn sm dark" href={`/admin/sala/${e.slug}`}>Plan sali</Link>}
-                <Link className="btn sm ghost" href={`/admin/zamowienia?event=${e.slug}`}>Zamówienia</Link>
-                <a className="btn sm ghost" href={`/api/admin/orders/export?event=${e.slug}`}>Eksport CSV</a>
-              </div>
+              <div className="row" style={{ marginTop: 12 }}><Link className="btn sm ghost" href={`/admin/wydarzenia#${e.slug}`}>Szczegóły i ustawienia</Link></div>
             </section>
           );
         })}

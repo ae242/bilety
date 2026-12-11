@@ -11,7 +11,9 @@ export const stripe: PaymentProvider = {
   name: "stripe",
   async createCheckout(i) {
     const site = env.siteUrl();
-    const expires = Math.max(Math.floor(new Date(i.expiresAt).getTime() / 1000), Math.floor(Date.now() / 1000) + 31 * 60);
+    // Stripe przyjmuje termin od 30 min do 24 h od utworzenia sesji.
+    const now = Math.floor(Date.now() / 1000);
+    const expires = Math.min(Math.max(Math.floor(new Date(i.expiresAt).getTime() / 1000), now + 31 * 60), now + 23 * 3600 + 55 * 60);
     const session = await stripeClient().checkout.sessions.create({
       mode: "payment",
       customer_email: i.email,
@@ -35,5 +37,8 @@ export const stripe: PaymentProvider = {
     if (ss.payment_status === "paid" || ss.payment_status === "no_payment_required") return { orderId, outcome: "paid" };
     if (ss.status === "expired") return { orderId, outcome: "expired" };
     return { orderId, outcome: "pending" };
+  },
+  async cancel(sessionId) {
+    try { await stripeClient().checkout.sessions.expire(sessionId); } catch { /* sesja już zamknięta lub opłacona */ }
   },
 };

@@ -2,17 +2,44 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import {
+  CalendarDays, ChartLine, CircleUser, Hourglass, History, LayoutDashboard, Lock, Mail, Newspaper, Palette, Receipt, Store, Target, UserCog, Users,
+  type LucideIcon,
+} from "lucide-react";
 
-const LINKS: ([string, string] | null)[] = [
-  ["/admin", "Pulpit"], ["/admin/plan", "Plan sprzedaży"], ["/admin/analityka", "Analityka"], ["/admin/test-wygladu", "Test wyglądu"], ["/admin/zamowienia", "Zamówienia"], null,
-  ["/admin/grupy", "Rezerwacje grupowe"], ["/admin/pule", "Pule bileterii"], ["/admin/blokady", "Blokady"], null,
-  ["/admin/newsletter", "Newsletter"], ["/admin/artykuly", "Artykuły"], null,
+type Item = { href: string; label: string; icon: LucideIcon; tone: string; badge?: "articles" | "reservations"; admin?: boolean };
+type Group = { title?: string; items: Item[] };
+
+/** Menu panelu w kolejności pracy: najpierw sprzedaż, potem analityka, treści i ustawienia. Kolor ikony = grupa. */
+const GROUPS: Group[] = [
+  { items: [{ href: "/admin", label: "Pulpit", icon: LayoutDashboard, tone: "violet" }] },
+  { title: "Sprzedaż biletów", items: [
+    { href: "/admin/wydarzenia", label: "Wydarzenia", icon: CalendarDays, tone: "coral" },
+    { href: "/admin/zamowienia", label: "Zamówienia online", icon: Receipt, tone: "coral" },
+    { href: "/admin/rezerwacje", label: "Rezerwacje 24 h", icon: Hourglass, tone: "coral", badge: "reservations" },
+    { href: "/admin/grupy", label: "Grupy", icon: Users, tone: "coral" },
+    { href: "/admin/pule", label: "Bileterie", icon: Store, tone: "coral" },
+    { href: "/admin/blokady", label: "Blokady miejsc", icon: Lock, tone: "coral" },
+  ] },
+  { title: "Analityka", items: [
+    { href: "/admin/plan", label: "Plan sprzedaży", icon: Target, tone: "teal" },
+    { href: "/admin/analityka", label: "Ruch na stronie", icon: ChartLine, tone: "teal" },
+    { href: "/admin/test-wygladu", label: "Test wyglądu", icon: Palette, tone: "teal" },
+  ] },
+  { title: "Treści i marketing", items: [
+    { href: "/admin/artykuly", label: "Artykuły", icon: Newspaper, tone: "pink", badge: "articles" },
+    { href: "/admin/newsletter", label: "Newsletter", icon: Mail, tone: "pink" },
+  ] },
+  { title: "Ustawienia", items: [
+    { href: "/admin/uzytkownicy", label: "Użytkownicy", icon: UserCog, tone: "gray", admin: true },
+    { href: "/admin/dziennik", label: "Dziennik zmian", icon: History, tone: "gray", admin: true },
+    { href: "/admin/konto", label: "Moje konto", icon: CircleUser, tone: "gray" },
+  ] },
 ];
 
-export default function Nav({ isAdmin }: { isAdmin: boolean }) {
+export default function Nav({ isAdmin, badges = {} }: { isAdmin: boolean; badges?: Partial<Record<"articles" | "reservations", number>> }) {
   const path = usePathname();
-  const links = [...LINKS, ...(isAdmin ? [["/admin/uzytkownicy", "Użytkownicy"], ["/admin/dziennik", "Dziennik zmian"]] as [string, string][] : []), ["/admin/konto", "Moje konto"] as [string, string]];
-  const active = (href: string) => (href === "/admin" ? path === "/admin" : path.startsWith(href));
+  const active = (href: string) => (href === "/admin" ? path === "/admin" : path === href || path.startsWith(href + "/") || (href === "/admin/wydarzenia" && path.startsWith("/admin/sala/")) || (href === "/admin/grupy" && path.startsWith("/admin/przydzial/")));
   const ref = useRef<HTMLElement>(null);
   // Na telefonie menu przewija się poziomo – pokaż aktywną zakładkę.
   useEffect(() => {
@@ -21,7 +48,25 @@ export default function Nav({ isAdmin }: { isAdmin: boolean }) {
   }, [path]);
   return (
     <nav ref={ref} className="adm-nav" aria-label="Panel">
-      {links.map((l, i) => l ? <Link key={l[0]} href={l[0]} aria-current={active(l[0]) ? "page" : undefined}>{l[1]}</Link> : <div key={i} className="sep" />)}
+      {GROUPS.map((g, gi) => {
+        const items = g.items.filter((i) => !i.admin || isAdmin);
+        if (!items.length) return null;
+        return (
+          <div key={gi} className="adm-grp" role="group" aria-label={g.title}>
+            {g.title && <div className="adm-grp-h">{g.title}</div>}
+            {items.map((i) => {
+              const n = i.badge ? badges[i.badge] ?? 0 : 0;
+              return (
+                <Link key={i.href} href={i.href} aria-current={active(i.href) ? "page" : undefined}>
+                  <span className={`adm-ic t-${i.tone}`} aria-hidden="true"><i.icon size={17} strokeWidth={2} /></span>
+                  <span className="adm-lbl">{i.label}</span>
+                  {n > 0 && <span className={`adm-badge t-${i.tone}`} aria-label={`${n} do sprawdzenia`}>{n}</span>}
+                </Link>
+              );
+            })}
+          </div>
+        );
+      })}
     </nav>
   );
 }

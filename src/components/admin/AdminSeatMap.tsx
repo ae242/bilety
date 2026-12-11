@@ -18,11 +18,13 @@ type Props = {
   allocation?: MapAllocation;
   /** Tryb wyboru jednego wolnego miejsca (zamiana miejsca w zamówieniu). Miejsca zamówienia mają obwódkę. */
   pick?: { orderRef: string; onPick: (s: PickedSeat) => void };
+  /** Tryb zaznaczania wielu wolnych miejsc (np. nowa rezerwacja 24 h) – zwraca listę zaznaczonych. */
+  select?: (seats: PickedSeat[]) => void;
 };
 
 const zl = (g: number) => (g / 100).toLocaleString("pl-PL") + " zł";
 
-export default function AdminSeatMap({ eventId, levels, seatRadius, categories, allocation, pick }: Props) {
+export default function AdminSeatMap({ eventId, levels, seatRadius, categories, allocation, pick, select }: Props) {
   const router = useRouter();
   const [seats, setSeats] = useState<Seat[]>([]);
   const [names, setNames] = useState<Record<string, { name: string; kind: string }>>({});
@@ -38,7 +40,7 @@ export default function AdminSeatMap({ eventId, levels, seatRadius, categories, 
   const drag = useRef<{ x: number; y: number; moved: boolean; remove: boolean } | null>(null);
   const cats = useMemo(() => Object.fromEntries(categories.map((c) => [c.code, c])), [categories]);
   const confirmedGroup = allocation?.kind === "group" && allocation.status === "confirmed";
-  const editable = !!allocation && (allocation.status === "active" || confirmedGroup);
+  const editable = (!!allocation && (allocation.status === "active" || confirmedGroup)) || !!select;
   const [ask, setAsk] = useState(false);
 
   const load = useCallback(async () => {
@@ -119,7 +121,7 @@ export default function AdminSeatMap({ eventId, levels, seatRadius, categories, 
     if (!d) return;
     if (d.moved && lasso) {
       const [x0, x1] = [Math.min(lasso.x0, lasso.x1), Math.max(lasso.x0, lasso.x1)], [y0, y1] = [Math.min(lasso.y0, lasso.y1), Math.max(lasso.y0, lasso.y1)];
-      const inside = list.filter((s) => s.x >= x0 && s.x <= x1 && s.y >= y0 && s.y <= y1).map((s) => s.id);
+      const inside = list.filter((s) => s.x >= x0 && s.x <= x1 && s.y >= y0 && s.y <= y1 && (!select || s.st === "a")).map((s) => s.id);
       setSel((cur) => { const n = new Set(cur); for (const id of inside) { if (d.remove) n.delete(id); else n.add(id); } return n; });
       setLasso(null);
       return;
@@ -131,6 +133,7 @@ export default function AdminSeatMap({ eventId, levels, seatRadius, categories, 
       else setMsg({ t: "To miejsce jest zajęte. Wybierz wolne (zielone w widoku „Stan miejsc”)." });
       return;
     }
+    if (select && s.st !== "a") { setMsg({ t: "To miejsce jest zajęte. Zaznaczyć można tylko wolne miejsca." }); return; }
     if (!editable) {
       if (s.alloc && names[s.alloc]) router.push(`/admin/przydzial/${s.alloc}`);
       else if (s.ref) router.push(`/admin/zamowienia?q=${s.ref}`);
@@ -140,6 +143,12 @@ export default function AdminSeatMap({ eventId, levels, seatRadius, categories, 
   }
 
   const picked = seats.filter((s) => sel.has(s.id));
+  const selectRef = useRef(select);
+  selectRef.current = select;
+  useEffect(() => {
+    if (!selectRef.current) return;
+    selectRef.current(seats.filter((s) => sel.has(s.id) && s.st === "a").map((s) => { const c = cats[s.cat]; return { id: s.id, label: `${s.section}, rząd ${s.row}, miejsce ${s.num}`, cat: c?.name ?? s.cat, price: c?.price_grosze ?? 0 }; }));
+  }, [sel, seats, cats]);
   const canAdd = picked.filter((s) => s.st === "a");
   const canRelease = picked.filter((s) => mine(s) && (confirmedGroup ? s.st === "g" : s.st !== "ps"));
   const canSold = picked.filter((s) => mine(s) && s.st === "p");
@@ -172,7 +181,13 @@ export default function AdminSeatMap({ eventId, levels, seatRadius, categories, 
         </div>
       </div>
 
-      {editable && (
+      {select && (
+        <div className="toolbar" aria-live="polite">
+          <span className="grow" style={{ fontSize: 14 }}><b>Zaznaczone: {picked.filter((s) => s.st === "a").length}</b>{sel.size === 0 && <span className="muted"> · kliknij wolne miejsca albo przeciągnij myszą prostokąt (z Alt – odznacza)</span>}</span>
+          {sel.size > 0 && <button type="button" className="btn sm ghost" onClick={() => setSel(new Set())}>Wyczyść</button>}
+        </div>
+      )}
+      {editable && !select && (
         <div className="toolbar" aria-live="polite">
           <span className="grow" style={{ fontSize: 14 }}>
             <b>Zaznaczone: {sel.size}</b>

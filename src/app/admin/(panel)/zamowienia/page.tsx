@@ -4,7 +4,7 @@ import { zl } from "@/lib/format";
 import { currentAdmin } from "@/lib/admin/auth";
 import DeleteButton from "@/components/admin/DeleteButton";
 
-export const metadata = { title: "Zamówienia" };
+export const metadata = { title: "Zamówienia online" };
 const fmt = (d: string) => new Date(d).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
 
 export default async function Orders({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -14,7 +14,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
   return (
     <>
       <div className="adm-head">
-        <div><h1>Zamówienia</h1><p>{res.total} {res.total === 1 ? "zamówienie" : "zamówień"} pasujących do filtrów.</p></div>
+        <div><h1>Zamówienia online</h1><p>{res.total} {res.total === 1 ? "zamówienie" : "zamówień"} pasujących do filtrów.</p></div>
         <a className="btn sm ghost" href={`/api/admin/orders/export${sp.event ? `?event=${sp.event}` : ""}`}>Eksport CSV (miejsca)</a>
       </div>
       <form className="filters" method="get">

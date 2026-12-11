@@ -42,4 +42,7 @@ export const mollie: PaymentProvider = {
     const meta = p.metadata as { orderId?: string } | null;
     return { orderId: meta?.orderId ?? null, outcome: toOutcome(p.status) };
   },
+  async cancel(paymentId) {
+    try { await client().payments.cancel(paymentId); } catch { /* płatność nie do anulowania (np. już opłacona) */ }
+  },
 };

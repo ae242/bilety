@@ -35,6 +35,10 @@ export async function applyOutcome(orderId: string, outcome: PaymentOutcome): Pr
     if (data === "conflict") console.error("KONFLIKT: płatność za miejsca sprzedane innym – zwrot ręczny", orderId);
     return data as string;
   }
+  // Rezerwacja 24 h: porzucona lub wygasła sesja płatności nie kończy rezerwacji – klient może zapłacić ponownie
+  // z tego samego linku, dopóki nie minie termin (wtedy zwalnia ją expire_stale_orders).
+  const { data: r } = await db().from("orders").select("reservation,expires_at").eq("id", orderId).maybeSingle();
+  if (r?.reservation && new Date(r.expires_at).getTime() > Date.now()) return "pending";
   const { data, error } = await db().rpc("mark_order_failed", { p_order_id: orderId, p_status: outcome === "expired" ? "expired" : "cancelled" });
   if (error) throw error;
   return data as string;

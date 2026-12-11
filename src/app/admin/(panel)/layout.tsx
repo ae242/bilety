@@ -3,14 +3,27 @@ import { requireAdminPage } from "@/lib/admin/auth";
 import Nav from "@/components/admin/Nav";
 import ThemeToggle from "@/components/ThemeToggle";
 import { LogoutButton } from "@/components/admin/AuthForms";
+import { draftStates } from "@/lib/articles";
+import { db } from "@/lib/db";
+
+/** Liczniki w menu: artykuły czekające na decyzję i rezerwacje 24 h czekające na płatność. */
+async function badges() {
+  try {
+    const [d, { count }] = await Promise.all([
+      draftStates(),
+      db().from("orders").select("id", { count: "exact", head: true }).eq("reservation", true).eq("status", "pending").gt("expires_at", new Date().toISOString()),
+    ]);
+    return { articles: d.filter((x) => x.state === "pending").length, reservations: count ?? 0 };
+  } catch { return {}; }
+}
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
-  const u = await requireAdminPage();
+  const [u, b] = await Promise.all([requireAdminPage(), badges()]);
   return (
     <div className="adm">
       <aside className="adm-side">
-        <Link href="/admin" className="adm-brand">Panel biletów<small>Jesse Cook 2027</small></Link>
-        <Nav isAdmin={u.role === "admin"} />
+        <Link href="/admin" className="adm-brand">Panel biletów<small>Bilety El Fandango</small></Link>
+        <Nav isAdmin={u.role === "admin"} badges={b} />
         <div className="adm-user">
           <span><b>{u.name}</b><br />{u.email} · {u.role === "admin" ? "administrator" : "obsługa"}</span>
           <div className="row"><ThemeToggle /><LogoutButton /></div>
