@@ -42,7 +42,8 @@ const SHOTS: Shot[] = [
   { src: `${R}/restecki-handpan.jpg`, label: "Restek i handpan", alt: "Piotr Restecki gra na handpanie", credit: "fot. Michał Leszczyński" },
   { src: `${A}/mf-portret.jpg`, label: "Artystki Mujeres Flamencas po koncercie", alt: "Trzy artystki siedzą razem na krawędzi sceny i uśmiechają się", credit: KP, wide: true },
   { src: `${R}/art-mleczarnia-scena.jpg`, label: "Restek w Mleczarni, Wrocław", alt: "Piotr Restecki na scenie Klubokawiarni Mleczarnia" },
-  { src: `${A}/restek-guitar-day-2013.jpg`, label: "Guitar Day 2013, Wrocław", alt: "Piotr Restecki z gitarą akustyczną na scenie w świetle reflektorów", credit: "fot. Andrzej Olechnowski" },
+  { src: `${A}/restek-guitar-day-2013.jpg`, label: "Guitar Day 2013, Wrocław", alt: "Piotr Restecki z gitarą akustyczną na scenie w świetle reflektorów", credit: "fot. Andrzej Olechnowski", wide: true },
+  { src: `${A}/cook-2010-cajon.jpg`, label: "Jesse Cook i cajón, 2010", alt: "Jesse Cook gra na gitarze, obok uśmiechnięty perkusista gra na cajonie", credit: JP },
 ];
 
 const ico = {
