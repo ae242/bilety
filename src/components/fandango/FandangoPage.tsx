@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { fdCalendar, fdConcerts } from "@/lib/fandango-view";
-import { ADVENTURE, BILETY, FD_EMAIL, FD_GTM, fdJsonLd, FD_PARTNERS, FESTIVAL, PLACES } from "@/lib/fandango";
+import { ADVENTURE, BILETY, FD_EMAIL, FD_GTM, FD_SITE, fdJsonLd, FD_PARTNERS, FESTIVAL, PLACES } from "@/lib/fandango";
 import { HISTORY, ORG_FACTS, ORG_SAME_AS, PEOPLE } from "@/lib/org";
 import { CONCERTS } from "@/lib/concerts";
 import { ARTIST } from "@/lib/content";
@@ -13,6 +13,8 @@ import HeroCarousel from "./HeroCarousel";
 import TicketRail from "./TicketRail";
 import Calendar from "./Calendar";
 import FestivalProgram from "./FestivalProgram";
+import EditionCard from "./EditionCard";
+import { EDITIONS } from "@/lib/festival-editions";
 import Gallery, { type Shot } from "./Gallery";
 import { liveArticles } from "@/lib/articles";
 import { articleImage } from "@/lib/news";
@@ -138,6 +140,11 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
             <div className="fd-passes one" data-reveal>
               <div className="next"><span>5. edycja</span><b>2027</b><small>Program ogłosimy wkrótce – śledź nas na Facebooku i Instagramie.</small></div>
             </div>
+            <h3 className="fd-h3" data-reveal>Poprzednie edycje</h3>
+            <ol className="fd-ed-list sm" data-reveal>
+              {EDITIONS.filter((e) => e.year < 2026).map((e) => <li key={e.slug}><EditionCard e={e} /></li>)}
+            </ol>
+            <p data-reveal><a className="fd-btn ghost" href={`${FD_SITE}/festiwal`}>Archiwum festiwalu 2023–2026</a></p>
           </div>
         </section>
 

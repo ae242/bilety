@@ -18,7 +18,7 @@ export default function FdShell({ children }: { children: React.ReactNode }) {
           </a>
           <nav className="fd-nav fd-nav-sub" aria-label="Strona">
             <a href={`${FD_SITE}/#kalendarz`}>Kalendarz</a>
-            <a href={`${FD_SITE}/#festiwal`}>Festiwal</a>
+            <a href={`${FD_SITE}/festiwal`}>Festiwal</a>
             <a href={`${FD_SITE}/aktualnosci`}>Aktualności</a>
             <a href={`${FD_SITE}/#kontakt`}>Kontakt</a>
           </nav>

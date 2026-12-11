@@ -1,4 +1,5 @@
 import { liveArticles } from "@/lib/articles";
+import { EDITIONS } from "@/lib/festival-editions";
 
 export const revalidate = 300;
 
@@ -10,6 +11,8 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[
     url("https://elfandango.pl/", now, "daily", "1.0"),
     url("https://elfandango.pl/aktualnosci", now, "daily", "0.8"),
+    url("https://elfandango.pl/festiwal", now, "monthly", "0.8"),
+    ...EDITIONS.map((e) => url(`https://elfandango.pl/festiwal/${e.slug}`, now, "monthly", "0.6")),
     ...arts.map((a) => url(`https://elfandango.pl/aktualnosci/${a.slug}`, a.updated ?? a.published, "weekly", "0.7")),
   ].join("\n")}\n</urlset>\n`;
   return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=300" } });
