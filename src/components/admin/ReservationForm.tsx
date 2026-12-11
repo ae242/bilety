@@ -68,10 +68,10 @@ export default function ReservationForm({ events, hours }: { events: Ev[]; hours
         </div>
       ) : null}
       <div className="grid2" style={{ gap: 12 }}>
-        <div><label htmlFor="rz-name">Imię i nazwisko</label><input id="rz-name" value={f.fullName} onChange={(e) => setF({ ...f, fullName: e.target.value })} required minLength={3} maxLength={120} autoComplete="off" /></div>
+        <div><label htmlFor="rz-name">Imię i nazwisko</label><input id="rz-name" type="text" value={f.fullName} onChange={(e) => setF({ ...f, fullName: e.target.value })} required minLength={3} maxLength={120} autoComplete="off" /></div>
         <div><label htmlFor="rz-email">E-mail klienta</label><input id="rz-email" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} required maxLength={200} autoComplete="off" /></div>
-        <div><label htmlFor="rz-phone">Telefon (opcjonalnie)</label><input id="rz-phone" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} maxLength={30} autoComplete="off" /></div>
-        <div><label htmlFor="rz-note">Notatka dla obsługi (opcjonalnie)</label><input id="rz-note" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} maxLength={1000} placeholder="np. mail z 11.12, prosi o miejsca obok siebie" /></div>
+        <div><label htmlFor="rz-phone">Telefon (opcjonalnie)</label><input id="rz-phone" type="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} maxLength={30} autoComplete="off" /></div>
+        <div><label htmlFor="rz-note">Notatka dla obsługi (opcjonalnie)</label><input id="rz-note" type="text" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} maxLength={1000} placeholder="np. mail z 11.12, prosi o miejsca obok siebie" /></div>
       </div>
       <label className="row" style={{ gap: 8, alignItems: "center" }}><input type="checkbox" checked={send} onChange={(e) => setSend(e.target.checked)} style={{ width: "auto" }} /> Wyślij klientowi maila z linkiem do płatności</label>
       <div className="row" style={{ alignItems: "center", gap: 14 }}>
