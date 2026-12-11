@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/inter";
-import "@fontsource/barlow-condensed/500.css";
-import "@fontsource/barlow-condensed/600.css";
-import "@fontsource/barlow-condensed/700.css";
+import { Barlow_Condensed, Inter } from "next/font/google";
 import "./globals.css";
+
+// next/font: pliki z naszej domeny, preload i zastępcza czcionka z dopasowanymi metrykami (bez skoku układu, CLS).
+const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
+const barlow = Barlow_Condensed({ subsets: ["latin", "latin-ext"], weight: ["500", "600", "700"], variable: "--font-barlow", display: "swap" });
 
 import { abEnabled, themeInitScript } from "@/lib/theme";
 
@@ -20,7 +21,7 @@ export const viewport = { themeColor: "#0b0a09" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pl" suppressHydrationWarning>
+    <html lang="pl" className={`${inter.variable} ${barlow.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeInitScript(abEnabled()) }} /></head>
       <body>{children}</body>
     </html>

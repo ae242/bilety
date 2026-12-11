@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { cdnImg } from "@/lib/imageLoader";
 
 export type Shot = { src: string | null; alt: string; label: string; credit?: string; wide?: boolean; tall?: boolean };
 
 /** Miniatury z wariantów webp (scripts/img-variants.sh); w podglądzie wersja 1920 px. */
-const thumb = (s: Shot) => s.src!.replace(/\.jpg$/, s.wide ? ".w1200.webp" : ".w828.webp");
+const thumb = (s: Shot) => cdnImg(s.src!).replace(/\.jpg$/, s.wide ? ".w1200.webp" : ".w828.webp");
 
 /** Galeria z podglądem na pełnym ekranie (strzałki, Esc). Puste ramki czekają na zdjęcia z festiwalu. */
 export default function Gallery({ shots }: { shots: Shot[] }) {
@@ -35,7 +36,7 @@ export default function Gallery({ shots }: { shots: Shot[] }) {
         {cur?.src && (
           <figure>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={cur.src.replace(/\.jpg$/, ".w1920.webp")} alt={cur.alt} />
+            <img src={cdnImg(cur.src).replace(/\.jpg$/, ".w1920.webp")} alt={cur.alt} />
             <figcaption>{cur.label}{cur.credit ? ` · ${cur.credit}` : ""} <span>{pos + 1} / {real.length}</span></figcaption>
           </figure>
         )}

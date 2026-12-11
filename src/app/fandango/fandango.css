@@ -1,6 +1,6 @@
 /* elfandango.pl – dwie wersje: A (ciemna, karuzela) i B (jasna, wieszak z biletami). Kolory z logo Fandango. */
 .fd{--bg:#0b0a09;--bg2:#141210;--card:#181512;--ink:#f4eee4;--mut:#b2a898;--line:#2c2722;--gold:#e8a24a;--acc:#e8a24a;--acc-on:#1a1206;--red:#d8452c;--teal:#81aca4;--yel:#f0af25;
-  --serif:'Cormorant Garamond',Georgia,serif;--cond:'Barlow Condensed',var(--font-inter),sans-serif;
+  --serif:var(--font-serif),Georgia,serif;--cond:var(--font-barlow),var(--font-inter),sans-serif;
   background:var(--bg);color:var(--ink);font:16px/1.6 var(--font-inter),system-ui,sans-serif;min-height:100vh;overflow-x:clip}
 .fd-b,html[data-fd=light] .fd{--bg:#f6f1e8;--bg2:#efe8dc;--card:#fffdf8;--ink:#17140f;--mut:#5f574c;--line:#ddd3c3;--gold:#9a5a12;--acc:#17140f;--acc-on:#fffdf8}
 html[data-fd=dark] .fd{--bg:#0b0a09;--bg2:#141210;--card:#181512;--ink:#f4eee4;--mut:#b2a898;--line:#2c2722;--gold:#e8a24a;--acc:#e8a24a;--acc-on:#1a1206}
