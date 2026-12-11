@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * Jedna aplikacja, dwie domeny:
  * - bilety.elfandango.pl – sprzedaż biletów (całe drzewo aplikacji),
  * - elfandango.pl – wizytówka Fandango Polska, serwowana z /fandango.
- * Na domenie biletów /fandango to podgląd (noindex) do czasu przełączenia DNS.
+ * Na domenie biletów /fandango* przekierowuje na elfandango.pl (strona jest już opublikowana pod własną domeną).
  */
 const MAIN_HOSTS = new Set(["elfandango.pl", "www.elfandango.pl"]);
 
@@ -21,6 +21,8 @@ export function middleware(req: NextRequest) {
       const u = req.nextUrl.clone(); u.pathname = pathname.replace(/^\/fandango/, "") || "/";
       return NextResponse.redirect(u, 308);
     }
+    // dawny podgląd wariantu B – wybrany wariant jest już na stronie głównej
+    if (pathname === "/wersja-b" || pathname.startsWith("/wersja-b/")) { const home = req.nextUrl.clone(); home.pathname = "/"; return NextResponse.redirect(home, 301); }
     if (pathname === "/regulamin" || pathname === "/polityka-prywatnosci") return NextResponse.redirect(`https://bilety.elfandango.pl${pathname}`, 308);
     // stare adresy WordPressa: dokumenty do bileterii, reszta na stronę główną
     if (/^\/wp-content\/uploads\/.*polityka/i.test(pathname)) return NextResponse.redirect("https://bilety.elfandango.pl/polityka-prywatnosci", 301);
@@ -34,10 +36,12 @@ export function middleware(req: NextRequest) {
     return NextResponse.rewrite(u);
   }
 
+  // stary podgląd na domenie biletów → ta sama strona na elfandango.pl (wariant B nie istnieje – na stronę główną)
   if (pathname === "/fandango" || pathname.startsWith("/fandango/")) {
-    const res = NextResponse.next();
-    res.headers.set("X-Robots-Tag", "noindex, nofollow");
-    return res;
+    const rest = pathname.replace(/^\/fandango/, "") || "/";
+    const target = new URL(rest.startsWith("/wersja-b") ? "/" : rest, "https://elfandango.pl");
+    if (!rest.startsWith("/wersja-b")) target.search = req.nextUrl.search;
+    return NextResponse.redirect(target, 301);
   }
   return NextResponse.next();
 }
