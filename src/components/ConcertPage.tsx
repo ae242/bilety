@@ -24,7 +24,7 @@ export default function ConcertPage({ e, c, jsonLd }: { e: EventFull; c: Concert
     <main className="cp">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <section className="cp-hero">
-        <Image src={c.hero.src} alt={c.hero.alt} fill priority sizes="100vw" className="cp-hero-bg" />
+        <Image src={c.hero.src} alt={c.hero.alt} fill priority fetchPriority="high" sizes="(max-width: 900px) 85vw, 100vw" className="cp-hero-bg" />
         <div className="cp-hero-in wrap">
           <nav className="crumbs" aria-label="Ścieżka"><Link href="/">Strona główna</Link> <span aria-hidden="true">/</span> <Link href="/#inne-koncerty">Inne koncerty</Link> <span aria-hidden="true">/</span> <span>{c.artistShort}</span></nav>
           <p className="kicker">{c.kicker}</p>

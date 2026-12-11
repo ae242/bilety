@@ -22,7 +22,12 @@ export const viewport = { themeColor: "#0b0a09" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pl" className={`${inter.variable} ${barlow.variable}`} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeInitScript(abEnabled()) }} /></head>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript(abEnabled()) }} />
+        {/* Baner cookies jest w HTML od pierwszego renderu (bez późnego „wskoczenia” i złego LCP); gdy wybór jest zapisany, ukrywa go CSS. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("consent-analytics"))document.documentElement.dataset.consent="1"}catch(e){}` }} />
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+      </head>
       <body>{children}</body>
     </html>
   );

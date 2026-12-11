@@ -30,10 +30,11 @@ export function dl(event: string, params: Record<string, unknown> = {}) {
  * po zgodzie użytkownika – włączane. Wybór zapamiętywany w przeglądarce.
  */
 export default function Analytics({ policyHref = "/polityka-prywatnosci", gtmId = GTM_ID }: { policyHref?: string; gtmId?: string }) {
+  // Baner renderuje się zawsze; html[data-consent] (skrypt w <head> layoutu) ukrywa go, gdy wybór jest zapisany.
+  // „open” wymusza pokazanie po kliknięciu „Ustawienia cookies”.
   const [ask, setAsk] = useState(false);
 
   useEffect(() => {
-    try { if (!localStorage.getItem(KEY)) setAsk(true); } catch {}
     const open = () => setAsk(true);
     window.addEventListener("open-consent", open);
     return () => window.removeEventListener("open-consent", open);
@@ -43,6 +44,7 @@ export default function Analytics({ policyHref = "/polityka-prywatnosci", gtmId 
     const v = granted ? "granted" : "denied";
     gtag("consent", "update", { analytics_storage: v, ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
     try { localStorage.setItem(KEY, v); } catch {}
+    document.documentElement.dataset.consent = "1";
     dl(granted ? "consent_granted" : "consent_denied");
     setAsk(false);
   }
@@ -59,8 +61,8 @@ dataLayer.push({"gtm.start":new Date().getTime(),event:"gtm.js"});`;
       <Script id="gtm-consent" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: init }} />
       <Script id="gtm" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`} />
       <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`} height="0" width="0" style={{ display: "none", visibility: "hidden" }} title="GTM" /></noscript>
-      {ask && (
-        <div className="consent" role="dialog" aria-live="polite" aria-label="Zgoda na pliki cookie">
+      {(
+        <div className={`consent${ask ? " open" : ""}`} role="dialog" aria-live="polite" aria-label="Zgoda na pliki cookie">
           <p><b>Twoja prywatność.</b> Pliki cookie niezbędne zapewniają działanie strony i sprzedaży biletów. Za Twoją zgodą używamy też plików cookie Google Analytics do statystyk ruchu – bez reklam. Strona działa tak samo bez zgody, a decyzję zmienisz w „Ustawieniach cookies” w stopce. <Link href={policyHref}>Polityka prywatności</Link></p>
           <div className="row">
             <button className="btn sm ghost" onClick={() => decide(false)}>Odrzucam statystyki</button>
