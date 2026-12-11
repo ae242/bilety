@@ -3,6 +3,9 @@ import { useEffect, useRef, useState } from "react";
 
 export type Shot = { src: string | null; alt: string; label: string; credit?: string; wide?: boolean; tall?: boolean };
 
+/** Miniatury z wariantów webp (scripts/img-variants.sh); w podglądzie wersja 1920 px. */
+const thumb = (s: Shot) => s.src!.replace(/\.jpg$/, s.wide ? ".w1200.webp" : ".w828.webp");
+
 /** Galeria z podglądem na pełnym ekranie (strzałki, Esc). Puste ramki czekają na zdjęcia z festiwalu. */
 export default function Gallery({ shots }: { shots: Shot[] }) {
   const real = shots.map((s, i) => ({ ...s, i })).filter((s) => s.src);
@@ -18,7 +21,7 @@ export default function Gallery({ shots }: { shots: Shot[] }) {
         {shots.map((s, i) => s.src ? (
           <button key={i} type="button" className={`fd-shot${s.wide ? " wide" : ""}${s.tall ? " tall" : ""}`} data-reveal onClick={() => setAt(i)} aria-label={`Powiększ: ${s.alt}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={s.src} alt="" loading="lazy" />
+            <img src={thumb(s)} alt={s.alt} loading="lazy" decoding="async" />
             <span className="fd-shot-cap">{s.label}</span>
           </button>
         ) : (
@@ -32,7 +35,7 @@ export default function Gallery({ shots }: { shots: Shot[] }) {
         {cur?.src && (
           <figure>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={cur.src} alt={cur.alt} />
+            <img src={cur.src.replace(/\.jpg$/, ".w1920.webp")} alt={cur.alt} />
             <figcaption>{cur.label}{cur.credit ? ` · ${cur.credit}` : ""} <span>{pos + 1} / {real.length}</span></figcaption>
           </figure>
         )}

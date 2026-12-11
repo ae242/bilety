@@ -19,18 +19,30 @@ import { articleImage } from "@/lib/news";
 import { TZ } from "@/lib/format";
 
 const R = "/img/restecki";
+const A = "/img/artykuly";
+const JP = "fot. Jarek Pępkowski";
+const KP = "fot. Kuba Pitner";
+const MW = "fot. Michał Walczak";
+/** Zdjęcia z Google Drive Fandango Polska: „Mujeres Flamencas” (8.03.2026), Jesse Cook w NFM (2018), Piotr „Restek” Restecki. */
 const SHOTS: Shot[] = [
-  { src: null, label: "Festiwal 2026 – Que Passa", alt: "", wide: true },
-  { src: `${R}/restecki-harp-guitar.jpg`, label: "Piotr „Restek” Restecki – gitara harfowa", alt: "Piotr Restecki gra na gitarze harfowej w turkusowym świetle" },
-  { src: "/img/jesse-cook-4x3.jpg", label: "Jesse Cook", alt: "Jesse Cook z gitarą flamenco" },
-  { src: null, label: "Festiwal 2026 – Laura de los Ángeles", alt: "", tall: true },
+  { src: `${A}/mf-falbany.jpg`, label: "Mujeres Flamencas – Sala Witrażowa, 8 marca 2026", alt: "Tancerka flamenco w zielonej sukni z falbanami wiruje z kastanietami, obok śpiewaczka i gitarzystka", credit: KP, wide: true, tall: true },
+  { src: `${A}/nfm18-scena-swiatla.jpg`, label: "Jesse Cook w NFM, listopad 2018", alt: "Snopy białego światła nad sceną Sali Głównej NFM, na środku Jesse Cook z gitarą i zespół", credit: JP, wide: true },
+  { src: `${A}/restek-ulica.jpg`, label: "Restek i gitara rezofoniczna", alt: "Piotr Restecki gra na metalowej gitarze rezofonicznej w bramie kamienicy", credit: MW, tall: true },
+  { src: `${A}/mf-tancerka.jpg`, label: "Isabel Alarcón z kastanietami", alt: "Tancerka flamenco w zielonej sukni z kastanietami, czerwone światło na ceglanej ścianie", credit: KP },
+  { src: `${A}/nfm18-restek.jpg`, label: "Restek na scenie NFM, 2018", alt: "Piotr Restecki w czerwonej marynarce gra na gitarze akustycznej na scenie NFM", credit: JP },
+  { src: `${A}/mf-spiew-gitara.jpg`, label: "Sara Castellano Rodríguez i Francesca Turchetti", alt: "Śpiewaczka w białym szalu przy mikrofonie, obok gitarzystka gra na gitarze flamenco", credit: KP, wide: true },
+  { src: `${A}/cook-zespol.jpg`, label: "Jesse Cook z zespołem", alt: "Jesse Cook siedzi na stołku z gitarą flamenco w świetle reflektorów, za nim muzycy", credit: JP, tall: true },
+  { src: `${R}/restecki-harp-guitar.jpg`, label: "Restek – gitara harfowa", alt: "Piotr Restecki gra na gitarze harfowej w turkusowym świetle" },
+  { src: `${A}/mf-kastaniety.jpg`, label: "Kastaniety w Starym Klasztorze", alt: "Uniesione ręce tancerki z kastanietami, w tle uśmiechnięta śpiewaczka", credit: KP },
+  { src: `${A}/nfm18-publicznosc.jpg`, label: "Pełna Sala Główna NFM przed koncertem Cooka", alt: "Pełna widownia Sali Głównej NFM: parter i balkony", credit: JP, wide: true },
+  { src: `${A}/restek-chiny-scena.jpg`, label: "Restek po koncercie w Chinach", alt: "Piotr Restecki w czerwonej koszuli z gitarą pokrytą podpisami, za nim scena i słuchacze", credit: "fot. materiały prasowe artysty" },
+  { src: `${A}/restek-drej-portret.jpg`, label: "Restek przy gitarze", alt: "Piotr Restecki pochylony nad gitarą akustyczną, gra z kapodastrem", credit: "fot. Tomasz Drej", tall: true },
+  { src: `${A}/mf-trio-scena.jpg`, label: "Taniec, śpiew i gitara – Mujeres Flamencas", alt: "Tancerka w zielonej sukni tańczy, śpiewaczka wybija palmas, gitarzystka gra", credit: KP, wide: true },
+  { src: `${A}/nfm18-final.jpg`, label: "Finał koncertu Jessego Cooka w NFM", alt: "Jesse Cook i zespół na krawędzi sceny NFM, muzycy klaszczą", credit: JP },
   { src: `${R}/restecki-handpan.jpg`, label: "Restek i handpan", alt: "Piotr Restecki gra na handpanie", credit: "fot. Michał Leszczyński" },
-  { src: null, label: "Festiwal 2026 – flamenco puro", alt: "" },
-  { src: `${R}/art-mleczarnia-scena.jpg`, label: "Mleczarnia, Wrocław", alt: "Piotr Restecki na scenie Klubokawiarni Mleczarnia", tall: true },
-  { src: null, label: "Warsztaty i Hiszpańska Przygoda", alt: "", wide: true },
-  { src: `${R}/restecki-portret.jpg`, label: "Restek – portret", alt: "Czarno-biały portret Piotra Resteckiego z gitarą harfową", credit: "fot. Dorota Wólczyńska" },
-  { src: "/img/jesse-cook-16x9.jpg", label: "Jesse Cook – 2027 w NFM i Filharmonii Narodowej", alt: "Jesse Cook z gitarą", wide: true },
-  { src: null, label: "Wieczory Flamenco", alt: "" },
+  { src: `${A}/mf-portret.jpg`, label: "Artystki Mujeres Flamencas po koncercie", alt: "Trzy artystki siedzą razem na krawędzi sceny i uśmiechają się", credit: KP, wide: true },
+  { src: `${R}/art-mleczarnia-scena.jpg`, label: "Restek w Mleczarni, Wrocław", alt: "Piotr Restecki na scenie Klubokawiarni Mleczarnia" },
+  { src: `${A}/restek-guitar-day-2013.jpg`, label: "Guitar Day 2013, Wrocław", alt: "Piotr Restecki z gitarą akustyczną na scenie w świetle reflektorów", credit: "fot. Andrzej Olechnowski" },
 ];
 
 const ico = {
