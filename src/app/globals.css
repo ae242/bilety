@@ -121,6 +121,13 @@ ul.cart button{border:0;background:none;color:var(--mut);font-size:20px;width:36
 .t-teal{--ic:light-dark(#0b7a5a,#38d9a9);--ic-bg:light-dark(#e3f7ef,#14302a)}
 .t-pink{--ic:light-dark(#c2255c,#f783ac);--ic-bg:light-dark(#fdebf2,#3a1a28)}
 .t-gray{--ic:light-dark(#495057,#adb5bd);--ic-bg:light-dark(#eef0f2,#26282b)}
+.adm-bar{display:contents}
+.adm-drawer{display:contents}
+.adm-burger{display:none;width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;position:relative;padding:0}
+.adm-burger span{position:absolute;left:13px;right:13px;height:2px;border-radius:2px;background:var(--ink);transition:transform .3s,opacity .2s,top .3s}
+.adm-burger span:nth-child(1){top:15px}.adm-burger span:nth-child(2){top:21px}.adm-burger span:nth-child(3){top:27px}
+.adm-burger.on span:nth-child(1){top:21px;transform:rotate(45deg)}.adm-burger.on span:nth-child(2){opacity:0}.adm-burger.on span:nth-child(3){top:21px;transform:rotate(-45deg)}
+@keyframes admDrop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .adm-user{margin-top:auto;padding:12px 10px 4px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:8px}
 .adm-user b{color:var(--ink);font-size:14px}
 .adm-main{padding:26px clamp(16px,3vw,40px) 60px;min-width:0}
@@ -183,19 +190,17 @@ dl.kv dd{margin:0;overflow-wrap:anywhere}
 .bars i{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
 @media(max-width:860px){
   .adm{grid-template-columns:minmax(0,1fr)}
-  .adm-side{position:sticky;top:0;z-index:30;height:auto;flex-direction:row;align-items:center;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);overflow:visible}
-  .adm-brand{padding:0 8px 0 4px;font-size:17px;flex:0 0 auto;white-space:nowrap}
+  .adm-side{position:sticky;top:0;z-index:30;height:auto;padding:0;border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+  .adm-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 8px 6px;min-height:58px}
+  .adm-brand{padding:0 4px;font-size:18px;white-space:nowrap}
   .adm-brand small{display:none}
-  .adm-nav{flex-direction:row;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;min-width:0;gap:4px;
-    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
-  .adm-nav::-webkit-scrollbar{display:none}
-  .adm-nav a{flex:0 0 auto;padding:7px 10px;font-size:14px}
-  .adm-nav .sep{display:none}
-  .adm-grp{flex-direction:row;gap:4px}
-  .adm-grp+.adm-grp{margin-top:0;padding-left:6px;border-left:1px solid var(--line)}
-  .adm-grp-h{display:none}
-  .adm-ic{width:24px;height:24px;border-radius:7px}
-  .adm-user{display:none}
+  .adm-burger{display:block}
+  .adm-drawer{display:none;position:fixed;left:0;right:0;top:59px;bottom:0;z-index:31;background:var(--card);overflow-y:auto;overscroll-behavior:contain;padding:10px 14px 28px;flex-direction:column;gap:6px}
+  html.adm-open .adm-drawer{display:flex;animation:admDrop .2s ease-out}
+  html.adm-open,html.adm-open body{overflow:hidden}
+  .adm-nav a{padding:9px 10px 9px 7px;font-size:16px}
+  .adm-grp+.adm-grp{margin-top:14px}
+  .adm-user{margin-top:18px}
   .adm-main{padding:18px 14px 50px}
 }
 /* Plan sprzedaży – kolory sprawdzone walidatorem palety (jasny i ciemny motyw) */

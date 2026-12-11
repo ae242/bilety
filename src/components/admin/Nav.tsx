@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
 import {
   CalendarDays, ChartLine, CircleUser, Hourglass, History, LayoutDashboard, Lock, Mail, Newspaper, Palette, Receipt, Store, Target, UserCog, Users,
   type LucideIcon,
@@ -40,14 +39,8 @@ const GROUPS: Group[] = [
 export default function Nav({ isAdmin, badges = {} }: { isAdmin: boolean; badges?: Partial<Record<"articles" | "reservations", number>> }) {
   const path = usePathname();
   const active = (href: string) => (href === "/admin" ? path === "/admin" : path === href || path.startsWith(href + "/") || (href === "/admin/wydarzenia" && path.startsWith("/admin/sala/")) || (href === "/admin/grupy" && path.startsWith("/admin/przydzial/")));
-  const ref = useRef<HTMLElement>(null);
-  // Na telefonie menu przewija się poziomo – pokaż aktywną zakładkę.
-  useEffect(() => {
-    const nav = ref.current, a = nav?.querySelector<HTMLElement>("a[aria-current=page]");
-    if (nav && a && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: nav.scrollLeft + a.getBoundingClientRect().left - nav.getBoundingClientRect().left - nav.clientWidth / 2 + a.offsetWidth / 2 });
-  }, [path]);
   return (
-    <nav ref={ref} className="adm-nav" aria-label="Panel">
+    <nav className="adm-nav" aria-label="Panel">
       {GROUPS.map((g, gi) => {
         const items = g.items.filter((i) => !i.admin || isAdmin);
         if (!items.length) return null;
