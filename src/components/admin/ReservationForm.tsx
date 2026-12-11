@@ -52,15 +52,15 @@ export default function ReservationForm({ events, hours }: { events: Ev[]; hours
     <form onSubmit={submit} className="card" style={{ display: "grid", gap: 14 }}>
       <h2 style={{ margin: 0 }}>Nowa rezerwacja</h2>
       <p className="note" style={{ margin: 0 }}>Klient dostanie maila z linkiem do płatności ważnym {hours} h. Do tego czasu miejsc nie kupi nikt inny. Po płatności bilety wyjdą automatycznie, bez płatności miejsca same wrócą do sprzedaży.</p>
-      <label>Koncert
-        <select value={evId} onChange={(e) => { setEvId(e.target.value); setSeats([]); }}>
+      <div><label htmlFor="rz-ev">Koncert</label>
+        <select id="rz-ev" value={evId} onChange={(e) => { setEvId(e.target.value); setSeats([]); }}>
           {events.map((e) => <option key={e.id} value={e.id}>{e.title} · {e.when} · wolnych {e.free}</option>)}
         </select>
-      </label>
+      </div>
       {ev?.ga ? (
-        <label style={{ maxWidth: 220 }}>Liczba biletów (po {zl(ev.price)})
-          <input type="number" min={1} max={Math.min(50, ev.free)} value={qty} onChange={(e) => setQty(Math.max(1, Math.min(50, Number(e.target.value) || 1)))} required />
-        </label>
+        <div style={{ maxWidth: 240 }}><label htmlFor="rz-qty">Liczba biletów (po {zl(ev.price)})</label>
+          <input id="rz-qty" type="number" min={1} max={Math.min(50, ev.free)} value={qty} onChange={(e) => setQty(Math.max(1, Math.min(50, Number(e.target.value) || 1)))} required />
+        </div>
       ) : ev ? (
         <div>
           <AdminSeatMap key={ev.id} eventId={ev.id} levels={ev.levels} seatRadius={ev.seatRadius} categories={ev.categories} select={setSeats} />
@@ -68,10 +68,10 @@ export default function ReservationForm({ events, hours }: { events: Ev[]; hours
         </div>
       ) : null}
       <div className="grid2" style={{ gap: 12 }}>
-        <label>Imię i nazwisko<input value={f.fullName} onChange={(e) => setF({ ...f, fullName: e.target.value })} required minLength={3} maxLength={120} autoComplete="off" /></label>
-        <label>E-mail klienta<input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} required maxLength={200} autoComplete="off" /></label>
-        <label>Telefon (opcjonalnie)<input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} maxLength={30} autoComplete="off" /></label>
-        <label>Notatka dla obsługi (opcjonalnie)<input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} maxLength={1000} placeholder="np. mail z 11.12, prosi o miejsca obok siebie" /></label>
+        <div><label htmlFor="rz-name">Imię i nazwisko</label><input id="rz-name" value={f.fullName} onChange={(e) => setF({ ...f, fullName: e.target.value })} required minLength={3} maxLength={120} autoComplete="off" /></div>
+        <div><label htmlFor="rz-email">E-mail klienta</label><input id="rz-email" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} required maxLength={200} autoComplete="off" /></div>
+        <div><label htmlFor="rz-phone">Telefon (opcjonalnie)</label><input id="rz-phone" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} maxLength={30} autoComplete="off" /></div>
+        <div><label htmlFor="rz-note">Notatka dla obsługi (opcjonalnie)</label><input id="rz-note" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} maxLength={1000} placeholder="np. mail z 11.12, prosi o miejsca obok siebie" /></div>
       </div>
       <label className="row" style={{ gap: 8, alignItems: "center" }}><input type="checkbox" checked={send} onChange={(e) => setSend(e.target.checked)} style={{ width: "auto" }} /> Wyślij klientowi maila z linkiem do płatności</label>
       <div className="row" style={{ alignItems: "center", gap: 14 }}>
