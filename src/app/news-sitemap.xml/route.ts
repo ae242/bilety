@@ -13,7 +13,7 @@ export async function GET() {
   const urls = (await liveArticles("bilety")).map((a) => `<url>
 <loc>${s}/aktualnosci/${a.slug}</loc>
 <news:news>
-<news:publication><news:name>Jesse Cook w Polsce</news:name><news:language>pl</news:language></news:publication>
+<news:publication><news:name>Bilety El Fandango</news:name><news:language>pl</news:language></news:publication>
 <news:publication_date>${a.published}</news:publication_date>
 <news:title>${esc(a.title)}</news:title>
 </news:news>

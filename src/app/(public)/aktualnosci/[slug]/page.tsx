@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: { absolute: a.seoTitle ?? (a.title.length > 45 ? a.title : `${a.title} | Jesse Cook w Polsce`) },
     description: a.lead.slice(0, 160),
     keywords: a.keywords,
-    alternates: { canonical: articleUrl(a, site()) },
+    alternates: { canonical: articleUrl(a, site()), ...{ types: { "application/rss+xml": [{ url: "/rss.xml", title: "Bilety El Fandango – aktualności" }] } } },
     authors: [{ name: PEOPLE[articleAuthor(a)].name, url: `/autor/${articleAuthor(a)}` }],
     openGraph: { type: "article", locale: "pl_PL", title: a.title, description: a.lead, url: `/aktualnosci/${a.slug}`, publishedTime: a.published, modifiedTime: (await live(a)).modified ?? a.published, authors: [`/autor/${articleAuthor(a)}`], section: a.section, tags: a.keywords, images: [{ url: articleImage(a).src, width: articleImage(a).w, height: articleImage(a).h, alt: articleImage(a).alt }] },
     twitter: { card: "summary_large_image", title: a.title, description: a.lead, images: [articleImage(a).src] },

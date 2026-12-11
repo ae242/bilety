@@ -10,7 +10,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: { absolute: "Aktualności – Fandango Polska: koncerty, flamenco, gitara" },
   description: "Wywiady, zapowiedzi i poradniki o koncertach Fandango Polska we Wrocławiu i Warszawie: Jesse Cook, Piotr Restecki, flamenco.",
-  alternates: { canonical: `${FD_SITE}/aktualnosci` },
+  alternates: { canonical: `${FD_SITE}/aktualnosci`, types: { "application/rss+xml": [{ url: "https://elfandango.pl/rss.xml", title: "Fandango Polska – aktualności" }] } },
 };
 const day = (s: string) => new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, day: "numeric", month: "long", year: "numeric" }).format(new Date(s));
 

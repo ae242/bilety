@@ -210,23 +210,32 @@ export { EN_SUMMARY };
 
 export const LOGO = "/icon.png";
 
+/** Kadry 4:3 i 1:1 zdjęcia głównego artykułu (Google Discover zaleca kilka proporcji, min. 1200 px). */
+function heroCrops(src: string): { src: string; w: number; h: number }[] {
+  const m = src.match(/^(\/img\/artykuly\/h-.+)-16x9\.jpg$/);
+  return m ? [{ src: `${m[1]}-4x3.jpg`, w: 1440, h: 1080 }, { src: `${m[1]}-1x1.jpg`, w: 1200, h: 1200 }] : [];
+}
+
 export function newsArticle(a: import("./news").Article, modified?: string) {
   const url = articleUrl(a, site());
   return {
     "@type": "NewsArticle",
     "@id": `${url}#article`,
     mainEntityOfPage: url,
-    headline: a.title.slice(0, 110),
+    headline: a.title.length <= 110 ? a.title : (a.seoTitle ?? a.title).slice(0, 110),
     description: a.lead,
     datePublished: a.published,
     dateModified: modified ?? a.updated ?? a.published,
     inLanguage: "pl-PL",
     articleSection: a.section,
     keywords: a.keywords.join(", "),
-    image: a.image ? [a.image, ...a.body.flatMap((b) => ("img" in b ? [b.img] : []))].map((im) => ({ "@type": "ImageObject", url: `${site()}${im.src}`, width: im.w, height: im.h, caption: im.alt })) : IMAGES.map((i) => `${site()}${i}`),
+    image: a.image ? [
+      ...heroCrops(a.image.src).map((c) => ({ "@type": "ImageObject", url: `${site()}${c.src}`, width: c.w, height: c.h, caption: a.image!.alt })),
+      ...[a.image, ...a.body.flatMap((b) => ("img" in b ? [b.img] : []))].map((im) => ({ "@type": "ImageObject", url: `${site()}${im.src}`, width: im.w, height: im.h, caption: im.alt })),
+    ] : IMAGES.map((i) => `${site()}${i}`),
     author: (() => { const p = PEOPLE[a.author ?? DEFAULT_AUTHOR]; return { "@type": "Person", "@id": `${site()}/autor/${p.slug}#person`, name: p.name, url: `${site()}/autor/${p.slug}`, jobTitle: p.jobTitle }; })(),
     publisher: { "@type": "Organization", "@id": id("organizer"), name: env.organizer().name, logo: { "@type": "ImageObject", url: `${site()}${LOGO}`, width: 512, height: 512 } },
-    about: [...(a.artist === "restecki" ? [{ "@id": `${site()}/${a.event}#performer` }] : [{ "@id": id("jesse-cook") }]), ...(a.event ? [{ "@id": `${site()}/${a.event}#event` }] : [])],
+    about: [...(a.artist === "restecki" ? [{ "@id": `${site()}/${a.event}#performer` }] : a.keywords.includes("Jesse Cook") ? [{ "@id": id("jesse-cook") }] : []), ...(a.event ? [{ "@id": `${site()}/${a.event}#event` }] : [])],
     ...(a.city ? { contentLocation: { "@type": "Place", name: a.city, address: { "@type": "PostalAddress", addressLocality: a.city, addressCountry: "PL" } } } : {}),
   };
 }

@@ -5,7 +5,7 @@ import { articleImage, articleUrl } from "@/lib/news";
 import { BILETY, FD_SITE } from "@/lib/fandango";
 import { PEOPLE } from "@/lib/org";
 import { TZ } from "@/lib/format";
-import { jsonLdScript, newsArticle, site } from "@/lib/seo";
+import { breadcrumbs, jsonLdScript, newsArticle, site } from "@/lib/seo";
 import ArticleBody from "@/components/news/ArticleBody";
 import FdShell from "@/components/fandango/FdShell";
 
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: { absolute: `${a.seoTitle ?? a.title} – Fandango Polska` },
     description: a.lead.slice(0, 160),
-    alternates: { canonical: articleUrl(a, site()) },
+    alternates: { canonical: articleUrl(a, site()), ...{ types: { "application/rss+xml": [{ url: "https://elfandango.pl/rss.xml", title: "Fandango Polska – aktualności" }] } } },
     openGraph: { type: "article", locale: "pl_PL", title: a.title, description: a.lead, url: articleUrl(a, site()), publishedTime: a.published, images: [{ url: `${BILETY}${img.src}`, width: img.w, height: img.h, alt: img.alt }] },
     twitter: { card: "summary_large_image", title: a.title, description: a.lead, images: [`${BILETY}${img.src}`] },
     robots: { "max-image-preview": "large", "max-snippet": -1 },
@@ -38,7 +38,7 @@ export default async function FdArticle({ params }: { params: Promise<{ slug: st
   const ctas = a.ctaLinks ?? (a.event ? [{ href: `/${a.event}`, label: a.cta ?? "Bilety" }] : [{ href: "/jesse-cook-wroclaw-2027", label: "Jesse Cook – Wrocław 28.11" }, { href: "/jesse-cook-warszawa-2027", label: "Jesse Cook – Warszawa 1.12" }]);
   return (
     <FdShell>
-      {<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([newsArticle(a)]) }} />}
+      {<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([newsArticle(a), breadcrumbs([{ name: "Fandango Polska", url: `${FD_SITE}/` }, { name: "Aktualności", url: `${FD_SITE}/aktualnosci` }, { name: a.title, url: articleUrl(a, site()) }])]) }} />}
       <article className="fd-wrap fd-article article">
         <p className="fd-kicker"><a href={`${FD_SITE}/aktualnosci`}>Aktualności</a> · {a.section}{a.city ? ` · ${a.city}` : ""}</p>
         <h1>{a.title}</h1>

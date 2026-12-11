@@ -22,10 +22,10 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
-<title>Jesse Cook w Polsce 2027 – aktualności</title>
+<title>Bilety El Fandango – aktualności</title>
 <link>${s}/aktualnosci</link>
 <atom:link href="${s}/rss.xml" rel="self" type="application/rss+xml"/>
-<description>Zapowiedzi i poradniki przed koncertami Jessego Cooka we Wrocławiu i Warszawie.</description>
+<description>Zapowiedzi, rozmowy i poradniki przed koncertami Fandango Polska we Wrocławiu i Warszawie.</description>
 <language>pl</language>
 <lastBuildDate>${new Date((await liveArticles("bilety"))[0]?.published ?? Date.now()).toUTCString()}</lastBuildDate>
 ${items}
