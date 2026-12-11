@@ -18,7 +18,7 @@ const SRC = {
 
 export const RESTEK_MBTM: Draft = {
   no: 1,
-  updated: "2026-12-11T11:30:00+01:00",
+  updated: "2026-12-11T09:10:00+01:00",
   slug: "piotr-restecki-15-lat-po-finale-must-be-the-music",
   title: "Restek 15 lat po finale „Must Be the Music”: trzepaczka do dywanów, plakaty we Wrocławiu i zmęczenie sławą",
   seoTitle: "Piotr Restecki 15 lat po „Must Be the Music”",
