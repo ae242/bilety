@@ -83,11 +83,11 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
             <span>Fandango<small>Polska</small></span>
           </a>
           <nav className="fd-nav" aria-label="Sekcje">
+            {news.length > 0 && <a href="#aktualnosci">Aktualności</a>}
             <a href="#kalendarz">Kalendarz</a>
             <a href="#festiwal">Festiwal</a>
             <a href="#przygoda">Hiszpańska Przygoda</a>
             <a href="#galeria">Galeria</a>
-            {news.length > 0 && <a href="#aktualnosci">Aktualności</a>}
             <a href="#o-nas">O nas</a>
             <a href="#kontakt">Kontakt</a>
           </nav>
@@ -110,6 +110,26 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
             <div data-reveal><b data-count={100}>0</b><span>gości na Wieczorach Flamenco</span></div>
           </div>
         </section>
+
+        {news.length > 0 && (
+          <section id="aktualnosci" className="fd-sec" aria-labelledby="fd-akt-h">
+            <div className="fd-wrap">
+              <header className="fd-sec-h" data-reveal>
+                <p className="fd-kicker">Aktualności</p>
+                <h2 id="fd-akt-h">Z <em>bliska</em></h2>
+              </header>
+              <ul className="fd-latest" data-reveal>
+                {news.map((a) => { const img = articleImage(a); return (
+                  <li key={a.slug}><a href={`https://elfandango.pl/aktualnosci/${a.slug}`}>
+                    <Image src={img.src} alt={img.alt} width={img.w} height={img.h} sizes="(max-width: 860px) 100vw, 380px" />
+                    <small>{a.section} · {day(a.published)}</small><b>{a.title}</b>
+                  </a></li>
+                ); })}
+              </ul>
+              <p style={{ marginTop: 20 }}><a className="fd-btn ghost sm" href="https://elfandango.pl/aktualnosci">Wszystkie artykuły →</a></p>
+            </div>
+          </section>
+        )}
 
         <section id="kalendarz" className="fd-sec">
           <div className="fd-wrap">
@@ -194,26 +214,6 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
             </div>
           </div>
         </section>
-
-        {news.length > 0 && (
-          <section id="aktualnosci" className="fd-sec" aria-labelledby="fd-akt-h">
-            <div className="fd-wrap">
-              <header className="fd-sec-h" data-reveal>
-                <p className="fd-kicker">Aktualności</p>
-                <h2 id="fd-akt-h">Z <em>bliska</em></h2>
-              </header>
-              <ul className="fd-latest" data-reveal>
-                {news.map((a) => { const img = articleImage(a); return (
-                  <li key={a.slug}><a href={`https://elfandango.pl/aktualnosci/${a.slug}`}>
-                    <Image src={img.src} alt={img.alt} width={img.w} height={img.h} sizes="(max-width: 860px) 100vw, 380px" />
-                    <small>{a.section} · {day(a.published)}</small><b>{a.title}</b>
-                  </a></li>
-                ); })}
-              </ul>
-              <p style={{ marginTop: 20 }}><a className="fd-btn ghost sm" href="https://elfandango.pl/aktualnosci">Wszystkie artykuły →</a></p>
-            </div>
-          </section>
-        )}
 
         <section id="o-nas" className="fd-sec">
           <div className="fd-wrap fd-about">
