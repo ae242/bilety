@@ -625,3 +625,69 @@ describe("artykuły do publikacji", () => {
     expect((await db.query(`select count(*)::int n from article_schedule`)).rows[0]).toEqual({ n: 2 });
   });
 });
+
+describe("rezerwacje 24 h (obsługa)", () => {
+  const R = "piotr-restecki-wroclaw-2027";
+  const eid = async (slug: string) => (await db.query<{ id: string }>(`select id from events where slug=$1`, [slug])).rows[0].id;
+  const create = (ev: string, seats: number[] | null, qty: number | null) =>
+    db.query<{ id: string; total_grosze: number; expires_at: string; reservation: boolean; status: string }>(
+      `select * from admin_create_reservation($1, $2::bigint[], $3, 'k@k.pl', 'Klient Testowy', null, 'z maila', null)`, [ev, seats, qty]).then((r) => r.rows[0]);
+
+  it("tylko przy otwartej sprzedaży", async () => {
+    await db.query(`update events set sales_open = false where slug=$1`, [R]);
+    expect(await err(create(await eid(R), null, 2))).toContain("SALES_CLOSED");
+  });
+
+  it("bez numeracji: trzyma N miejsc 24 h, cena z cennika, statystyki i stan 'r'", async () => {
+    const id = await eid(R);
+    await db.query(`update events set sales_open = true, sales_from = null, sales_end = null where id=$1`, [id]);
+    const o = await create(id, null, 3);
+    expect(o.reservation).toBe(true);
+    expect(o.status).toBe("pending");
+    const price = (await db.query<{ p: number }>(`select max(price_grosze) p from price_categories where event_id=$1`, [id])).rows[0].p;
+    expect(o.total_grosze).toBe(price * 3);
+    const hrs = (new Date(o.expires_at).getTime() - Date.now()) / 3600000;
+    expect(hrs).toBeGreaterThan(23.9);
+    expect(hrs).toBeLessThan(24.1);
+    const held = await db.query<{ n: number }>(`select count(*)::int n from event_seats where order_id=$1 and status='held'`, [o.id]);
+    expect(held.rows[0].n).toBe(3);
+    const st = (await db.query<{ j: { reserved: number; in_cart: number } }>(`select admin_event_stats($1) j`, [id])).rows[0].j;
+    expect(st.reserved).toBeGreaterThanOrEqual(3);
+    const map = (await db.query<{ j: unknown[][] }>(`select admin_seat_state($1) j`, [id])).rows[0].j;
+    expect(map.filter((s) => s[8] === "r").length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("przedłużenie o 24 h; po terminie wygasa i zwalnia miejsca", async () => {
+    const id = await eid(R);
+    const o = await create(id, null, 1);
+    const ext = (await db.query<{ e: string }>(`select admin_extend_reservation($1, 24) e`, [o.id])).rows[0].e;
+    expect((new Date(ext).getTime() - Date.now()) / 3600000).toBeGreaterThan(47.9);
+    await db.query(`update orders set expires_at = now() - interval '1 minute' where id=$1`, [o.id]);
+    await db.query(`select expire_stale_orders()`);
+    const r = await db.query<{ status: string }>(`select status from orders where id=$1`, [o.id]);
+    expect(r.rows[0].status).toBe("expired");
+    const held = await db.query<{ n: number }>(`select count(*)::int n from event_seats where order_id=$1`, [o.id]);
+    expect(held.rows[0].n).toBe(0);
+    expect(await err(db.query(`select admin_extend_reservation($1, 24)`, [o.id]))).toContain("RESERVATION_CLOSED");
+  });
+
+  it("opłacona rezerwacja daje bilety jak zwykłe zamówienie", async () => {
+    const o = await create(await eid(R), null, 2);
+    expect((await db.query<{ s: string }>(`select mark_order_paid($1) s`, [o.id])).rows[0].s).toBe("paid");
+    const t = await db.query<{ n: number }>(`select count(*)::int n from tickets where order_id=$1`, [o.id]);
+    expect(t.rows[0].n).toBe(2);
+    await db.query(`update events set sales_open = false, sales_from = null, sales_end = '2027-02-21T00:00:00+01:00' where slug=$1`, [R]);
+  });
+
+  it("numerowane: zajęte miejsce odrzucone, wolne zarezerwowane", async () => {
+    const id = await eid(N);
+    await db.query(`update events set sales_open = true, sales_from = null, sales_end = null where id=$1`, [id]);
+    const ids = await seatIds(N, 3);
+    await hold(N, ids.slice(0, 1));
+    expect(await err(create(id, ids, null))).toContain("SEATS_UNAVAILABLE");
+    const o = await create(id, ids.slice(1), null);
+    const r = await db.query<{ n: number }>(`select count(*)::int n from event_seats where order_id=$1 and status='held'`, [o.id]);
+    expect(r.rows[0].n).toBe(2);
+    await db.query(`update events set sales_open = false where id=$1`, [id]);
+  });
+});
