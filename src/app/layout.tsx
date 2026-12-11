@@ -15,6 +15,18 @@ export const metadata: Metadata = {
   applicationName: "Jesse Cook w Polsce 2027",
   alternates: { types: { "application/rss+xml": [{ url: "/rss.xml", title: "Jesse Cook w Polsce – aktualności" }] } },
   formatDetection: { telephone: false },
+  // Ikony w rozmiarach wielokrotności 48 px – takie Google pokazuje przy wynikach wyszukiwania.
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
+      { url: "/icon-48.png", sizes: "48x48", type: "image/png" },
+      { url: "/icon-96.png", sizes: "96x96", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon.png", sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
+  },
 };
 
 export const viewport = { themeColor: "#0b0a09" };

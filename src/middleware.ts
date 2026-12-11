@@ -48,5 +48,5 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   // pliki statyczne, obrazy i API zostają wspólne dla obu domen
-  matcher: ["/((?!_next/|api/|img/|fonts/|favicon\\.ico|icon\\.png|apple-icon\\.png|manifest\\.webmanifest|regulamin\\.pdf).*)"],
+  matcher: ["/((?!_next/|api/|img/|fonts/|favicon\\.ico|icon[-0-9]*\\.png|apple-icon\\.png|manifest\\.webmanifest|regulamin\\.pdf).*)"],
 };
