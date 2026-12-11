@@ -44,6 +44,7 @@ const SHOTS: Shot[] = [
   { src: `${R}/art-mleczarnia-scena.jpg`, label: "Restek w Mleczarni, Wrocław", alt: "Piotr Restecki na scenie Klubokawiarni Mleczarnia" },
   { src: `${A}/restek-guitar-day-2013.jpg`, label: "Guitar Day 2013, Wrocław", alt: "Piotr Restecki z gitarą akustyczną na scenie w świetle reflektorów", credit: "fot. Andrzej Olechnowski", wide: true },
   { src: `${A}/cook-2010-cajon.jpg`, label: "Jesse Cook i cajón, 2010", alt: "Jesse Cook gra na gitarze, obok uśmiechnięty perkusista gra na cajonie", credit: JP },
+  { src: `${A}/nfm18-uklon.jpg`, label: "Jesse Cook dziękuje publiczności NFM", alt: "Jesse Cook z rozłożoną ręką dziękuje publiczności, w pierwszych rzędach ludzie klaszczą", credit: JP },
 ];
 
 const ico = {
