@@ -57,12 +57,12 @@ export default function ShopCart({ discs, shipping }: { discs: ShopDisc[]; shipp
           return (
             <article key={d.slug} className="cd" id={d.slug}>
               <div className="cd-art">
-                <div className={`cd-cover${playing && d.tracks.some((t) => t.preview === playing) ? " spin" : ""}`} style={{ ["--c1" as string]: d.tone[0], ["--c2" as string]: d.tone[1] }}>
+                <span className={`cd-vinyl${playing && d.tracks.some((t) => t.preview === playing) ? " spin" : ""}`} style={{ ["--c2" as string]: d.tone[1] }} aria-hidden="true" />
+                <div className="cd-cover" style={{ ["--c1" as string]: d.tone[0], ["--c2" as string]: d.tone[1] }}>
                   {d.cover
                     // eslint-disable-next-line @next/next/no-img-element
                     ? <img src={d.cover} alt={`Okładka płyty ${d.artist} – ${d.title}`} />
                     : <span className="cd-ph"><small>{d.artist}</small><b>{d.title}</b></span>}
-                  <span className="cd-vinyl" aria-hidden="true" />
                 </div>
                 {first && <button type="button" className="cd-play" aria-label={playing === first ? `Zatrzymaj: ${d.title}` : `Posłuchaj fragmentu: ${d.title}`} onClick={() => play(first)}>
                   {playing === first ? <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg> : <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>}

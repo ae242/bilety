@@ -23,7 +23,7 @@ const SELECT = "id,ref,public_token,status,email,full_name,phone,delivery,ship_n
  */
 export const DISCS: Record<string, { cover: string | null; tone: [string, string]; year?: string; tracks: { title: string; preview?: string }[]; longText: string[] }> = {
   "mix-flamenco": {
-    cover: null, tone: ["#b3261e", "#f2c14e"],
+    cover: "/covers/flamenko-bueno.jpg", tone: ["#b3261e", "#f2c14e"],
     tracks: [
       { title: "Paco de Lucía – Solo Quiero Caminar" },
       { title: "Michel Camilo, Tomatito – La Fiesta" },
@@ -40,7 +40,7 @@ export const DISCS: Record<string, { cover: string | null; tone: [string, string
     ],
   },
   "los-duendes-mezalians": {
-    cover: null, tone: ["#1f3a5f", "#e8a24a"], year: "2023",
+    cover: "/covers/los-duendes-mezalians.jpg", tone: ["#1f3a5f", "#e8a24a"], year: "2023",
     tracks: [{ title: "Ederlezi", preview: "/audio/los-duendes-ederlezi-30s.mp3" }],
     longText: [
       "Los Duendes to wrocławski zespół, który założył śpiewak z Sewilli Borja Soto. „Mezalians” to ich album z 2023 roku.",
