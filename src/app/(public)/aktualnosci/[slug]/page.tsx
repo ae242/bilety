@@ -16,6 +16,7 @@ export const revalidate = 300;
 /** Wydarzenia, których dotyczy artykuł, i data ostatniej zmiany ważnej dla czytelnika (artykuł albo sprzedaż/ceny). */
 async function live(a: Article): Promise<{ events: EventFull[]; modified?: string }> {
   let events: EventFull[] = [];
+  if (a.noTickets) return { events, modified: a.updated };
   try { events = a.event ? [await getEvent(a.event)].filter((e): e is EventFull => !!e) : await getEvents(); } catch { events = []; }
   const times = [a.updated, ...events.map(infoChangedAt)].filter((x): x is string => !!x).map((x) => new Date(x).getTime());
   const max = times.length ? Math.max(...times) : 0;

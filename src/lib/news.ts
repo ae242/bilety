@@ -11,6 +11,7 @@ export type Article = {
   section: "Zapowiedzi" | "Poradnik widza" | "Muzyka"; keywords: string[]; body: Block[];
   /** slug autora z PEOPLE (lib/org); domyślnie Katarzyna Krzysztyniak */ author?: string;
   /** gdzie jest wersja kanoniczna: bilety.elfandango.pl (domyślnie) albo elfandango.pl */ home?: "bilety" | "fandango";
+  /** bez ramki „Bilety – stan na dziś” (np. recenzja płyty) */ noTickets?: boolean;
   /** własne przyciski pod artykułem (zamiast domyślnych) */ ctaLinks?: { href: string; label: string }[];
   /** źródła (wywiady, artykuły), z których pochodzą cytaty i fakty */ sources?: { title: string; url: string }[];
 };
