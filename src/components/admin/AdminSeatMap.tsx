@@ -1,10 +1,11 @@
 "use client";
+import HallDecor, { hallView, type HallLevel } from "@/components/HallDecor";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SEAT_STATES, STATE_COLOR, STATE_LABEL } from "@/lib/admin/states";
 import { api } from "./api";
 
-type Level = { id: string; name: string; stage: [number, number, number, number]; stageLabel?: string };
+type Level = HallLevel;
 type Cat = { code: string; name: string; price_grosze: number; color: string };
 type Seat = { id: number; level: string; section: string; row: string; num: number; x: number; y: number; cat: string; st: string; alloc: string | null; ref: string | null };
 type Raw = [number, string, string, string, number, number, number, string, string, string | null, string | null];
@@ -71,13 +72,7 @@ export default function AdminSeatMap({ eventId, levels, seatRadius, categories, 
 
   const level = levels.find((l) => l.id === lvl)!;
   const list = useMemo(() => seats.filter((s) => s.level === lvl), [seats, lvl]);
-  const view = useMemo(() => {
-    const [sx, sy, sw, sh] = level.stage;
-    if (!list.length) return `${sx - 40} ${sy - 40} ${sw + 80} ${sh + 400}`;
-    const xs = list.map((s) => s.x).concat([sx, sx + sw]), ys = list.map((s) => s.y).concat([sy, sy + sh]);
-    const x0 = Math.min(...xs) - 40, x1 = Math.max(...xs) + 40, y0 = Math.min(...ys) - 30, y1 = Math.max(...ys) + 30;
-    return `${x0} ${y0} ${x1 - x0} ${y1 - y0}`;
-  }, [list, level]);
+  const view = useMemo(() => hallView(level, list), [list, level]);
 
   const mine = (s: Seat) => (allocation ? s.alloc === allocation.id : !!pick && s.ref === pick.orderRef);
   const desc = (s: Seat) => {
@@ -251,8 +246,7 @@ export default function AdminSeatMap({ eventId, levels, seatRadius, categories, 
         <div className="map amap">
           <svg ref={svgRef} viewBox={view} style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%`, cursor: editable ? "crosshair" : "pointer", userSelect: "none" }}
             role="img" aria-label={`Plan sali: ${level.name}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={() => setHover("")}>
-            <rect x={level.stage[0]} y={level.stage[1]} width={level.stage[2]} height={level.stage[3]} rx={18} fill="none" style={{ stroke: "var(--stage)" }} strokeWidth={2} />
-            <text x={level.stage[0] + level.stage[2] / 2} y={level.stage[1] + level.stage[3] / 2 + 6} textAnchor="middle" style={{ fill: "var(--stage-ink)" }} fontSize={18}>{level.stageLabel ?? "Scena"}</text>
+            <HallDecor level={level} />
             {list.map((s) => (
               <circle key={s.id} cx={s.x} cy={s.y} r={seatRadius} className={`seat${mine(s) ? " mine" : ""}${sel.has(s.id) ? " pick" : ""}`} style={{ fill: fill(s), cursor: "inherit", opacity: assign && mode === "price" && sold(s) ? 0.35 : undefined }} />
             ))}

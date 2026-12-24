@@ -1,11 +1,12 @@
 "use client";
+import HallDecor, { hallView, type HallLevel } from "@/components/HallDecor";
 import CheckoutConsents from "./CheckoutConsents";
 import InvoiceFields, { invoiceFromForm } from "@/components/InvoiceFields";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { abVariant, activeTheme, track } from "./track";
 import { dl } from "./Analytics";
 
-type Level = { id: string; name: string; stage: [number, number, number, number]; stageLabel?: string };
+type Level = HallLevel;
 type Cat = { code: string; name: string; description: string | null; price_grosze: number; color: string; reduced_price_grosze?: number | null };
 type Seat = { id: number; level: string; section: string; row: string; num: number; x: number; y: number; cat: string; free: boolean };
 type Props = { slug: string; title: string; maxPerOrder: number; levels: Level[]; seatRadius: number; categories: Cat[]; salesOpen: boolean; showPrices?: boolean; soonTitle?: string;
@@ -171,13 +172,7 @@ export default function SeatPicker(p: Props) {
 
   const level = p.levels.find((l) => l.id === lvl)!;
   const list = seats.filter((s) => s.level === lvl);
-  const view = useMemo(() => {
-    const [sx, sy, sw, sh] = level.stage;
-    if (!list.length) return `${sx - 40} ${sy - 40} ${sw + 80} ${sh + 400}`;
-    const xs = list.map((s) => s.x).concat([sx, sx + sw]), ys = list.map((s) => s.y).concat([sy, sy + sh]);
-    const x0 = Math.min(...xs) - 40, x1 = Math.max(...xs) + 40, y0 = Math.min(...ys) - 30, y1 = Math.max(...ys) + 30;
-    return `${x0} ${y0} ${x1 - x0} ${y1 - y0}`;
-  }, [list, level]);
+  const view = useMemo(() => hallView(level, list), [list, level]);
   /** Linie pomocnicze: rzędy (linia przez miejsca + numer rzędu z obu stron) i obrysy sektorów. */
   const guides = useMemo(() => {
     const r = p.seatRadius;
@@ -302,8 +297,7 @@ export default function SeatPicker(p: Props) {
           </div>
         <div className="map" ref={mapRef}>
           <svg ref={svgRef} viewBox={view} style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }} role="img" aria-label={`Plan sali: ${level.name}`} onClick={onMapClick}>
-            <rect x={level.stage[0]} y={level.stage[1]} width={level.stage[2]} height={level.stage[3]} rx={18} fill="none" style={{ stroke: "var(--stage)" }} strokeWidth={2} />
-            <text x={level.stage[0] + level.stage[2] / 2} y={level.stage[1] + level.stage[3] / 2 + 6} textAnchor="middle" style={{ fill: "var(--stage-ink)" }} fontSize={18}>{level.stageLabel ?? "Scena"}</text>
+            <HallDecor level={level} />
             <g className="guides" aria-hidden="true">
               {/* obrys sektora = brzeg sumy pasów wzdłuż rzędów: gruby pas w kolorze linii, na nim o włos węższy w kolorze tła */}
               {guides.sections.map((g) => <g key={g.name}>
