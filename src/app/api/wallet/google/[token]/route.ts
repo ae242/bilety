@@ -12,7 +12,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
   if (!/^[a-f0-9]{32,128}$/i.test(token)) return new NextResponse("Nie znaleziono", { status: 404 });
   if (!googleWalletConfigured()) return new NextResponse("Portfel Google nie jest jeszcze dostępny.", { status: 503 });
   const o = await getOrderByToken(token);
-  if (!o || o.status !== "paid") return NextResponse.redirect(`${env.siteUrl()}/zamowienie/${token}`);
+  if (!o || o.status !== "paid" || (o.delivery && o.delivery !== "email")) return NextResponse.redirect(`${env.siteUrl()}/zamowienie/${token}`);
   try {
     return NextResponse.redirect(await googleWalletLink(o));
   } catch (e) {

@@ -8,7 +8,7 @@ import type { ConcertContent } from "@/lib/concerts";
 import { dateLong, time, zl } from "@/lib/format";
 
 /** Strona koncertu spoza cyklu Jesse Cook – bilety nienumerowane. */
-export default function ConcertPage({ e, c, jsonLd }: { e: EventFull; c: ConcertContent; jsonLd: string }) {
+export default function ConcertPage({ e, c, jsonLd, shipping }: { e: EventFull; c: ConcertContent; jsonLd: string; shipping?: import("./DeliveryFields").ShipOption[] }) {
   const cat = e.categories[0];
   const ended = salesEnded(e);
   const open = e.sales_open && !ended;
@@ -73,6 +73,7 @@ export default function ConcertPage({ e, c, jsonLd }: { e: EventFull; c: Concert
               doorNote={door}
               soonTitle={notYet ? soonLabel(e) : undefined}
               reduced={e.reduced_enabled && cat?.reduced_price_grosze != null ? { price: cat.reduced_price_grosze, info: e.reduced_info } : undefined}
+              shipping={shipping}
             />
             <div className="about-card cp-side">
               <h3>Bilety w skrócie</h3>

@@ -12,11 +12,12 @@ export type Reservation = {
   id: string; ref: string; public_token: string; status: string; email: string; full_name: string; phone: string | null;
   total_grosze: number; expires_at: string; created_at: string; paid_at: string | null; reservation_note: string | null;
   provider: string | null; provider_payment_id: string | null;
+  delivery: "email" | "paczkomat" | "kurier"; shipping_grosze: number; ship_locker: string | null; ship_street: string | null; ship_postcode: string | null; ship_city: string | null;
   event: { slug: string; title: string; starts_at: string; venue: { name: string; hall: string; city: string; street: string | null } };
   items: { seat_id: number; category_name: string; price_grosze: number; seat: { section: string; row_label: string; number: number } }[];
 };
 
-const SELECT = "id,ref,public_token,status,email,full_name,phone,total_grosze,expires_at,created_at,paid_at,reservation_note,provider,provider_payment_id,event:events(slug,title,starts_at,venue:venues(name,hall,city,street)),items:order_items(seat_id,category_name,price_grosze,seat:seats(section,row_label,number))";
+const SELECT = "id,ref,public_token,status,email,full_name,phone,total_grosze,delivery,shipping_grosze,ship_locker,ship_street,ship_postcode,ship_city,expires_at,created_at,paid_at,reservation_note,provider,provider_payment_id,event:events(slug,title,starts_at,venue:venues(name,hall,city,street)),items:order_items(seat_id,category_name,price_grosze,seat:seats(section,row_label,number))";
 
 export async function reservationByToken(token: string): Promise<Reservation | null> {
   if (!/^[0-9a-f]{64}$/.test(token)) return null;
@@ -50,6 +51,7 @@ export async function startReservationPayment(token: string): Promise<{ url: str
     const l = lines.get(k) ?? { name: `${r.event.title} – ${it.category_name}`, priceGrosze: it.price_grosze, quantity: 0 };
     l.quantity++; lines.set(k, l);
   }
+  if (r.shipping_grosze > 0) lines.set("ship", { name: r.delivery === "paczkomat" ? "Dostawa biletów – Paczkomat InPost" : "Dostawa biletów – kurier", priceGrosze: r.shipping_grosze, quantity: 1 });
   const { paymentId, checkoutUrl } = await p.createCheckout({
     orderId: r.id, publicToken: r.public_token, email: r.email, totalGrosze: r.total_grosze, expiresAt: r.expires_at,
     description: `${r.event.title} – rezerwacja ${r.ref}`, lines: [...lines.values()],
@@ -76,7 +78,7 @@ export async function sendReservationEmail(r: Reservation, kind: "new" | "resend
 <div style="background:#141416;color:#fff;padding:22px 28px;font-size:13px">${esc(org.name)} · rezerwacja ${r.ref}</div>
 <div style="padding:28px">
 <h1 style="margin:0 0 10px;font-size:26px;line-height:1.15">${esc(r.full_name.split(" ")[0])}, ${lead}</h1>
-<p style="margin:0 0 18px;color:#3a3a40">Miejsca czekają na Ciebie do <b>${esc(until(r.expires_at))}</b>. Opłać je przez link poniżej (BLIK, karta, przelew). Po płatności od razu dostaniesz bilety PDF mailem. Jeśli nie zapłacisz w tym czasie, rezerwacja wygaśnie, a miejsca wrócą do sprzedaży.</p>
+<p style="margin:0 0 18px;color:#3a3a40">Miejsca czekają na Ciebie do <b>${esc(until(r.expires_at))}</b>. Opłać je przez link poniżej (BLIK, karta, przelew). ${r.delivery === "email" ? "Po płatności od razu dostaniesz bilety PDF mailem." : `Po płatności wydrukujemy bilety kolekcjonerskie i wyślemy je ${r.delivery === "paczkomat" ? `do Paczkomatu ${esc(r.ship_locker ?? "")}` : `kurierem na adres: ${esc([r.ship_street, `${r.ship_postcode} ${r.ship_city}`].join(", "))}`} (dostawa ${zl(r.shipping_grosze)} w cenie).`} Jeśli nie zapłacisz w tym czasie, rezerwacja wygaśnie, a miejsca wrócą do sprzedaży.</p>
 <p style="margin:0 0 18px;font-size:16px"><b>${esc(ev.title)}</b><br>${esc(dateLong(ev.starts_at))}, ${time(ev.starts_at)}<br>${esc(ev.venue.name)}${ev.venue.hall ? `, ${esc(ev.venue.hall)}` : ""} · ${esc([ev.venue.street, ev.venue.city].filter(Boolean).join(", "))}</p>
 <table style="width:100%;border-collapse:collapse;font-size:15px">${rows}
 <tr><td style="padding:12px 0;font-weight:bold">Do zapłaty</td><td style="padding:12px 0;text-align:right;font-weight:bold">${zl(r.total_grosze)}</td></tr></table>

@@ -10,12 +10,13 @@ export default function OrderStatus({ token, initial, email, orderRef, eventTitl
   const [st, setSt] = useState(initial);
   const [items, setItems] = useState<Item[]>([]);
   const [total, setTotal] = useState(0);
+  const [ship, setShip] = useState<{ delivery: string; shipped: boolean; tracking: string | null }>({ delivery: "email", shipped: false, tracking: null });
 
   useEffect(() => {
     let stop = false, n = 0;
     async function tick() {
       const r = await fetch(`/api/orders/${token}`, { cache: "no-store" });
-      if (r.ok) { const j = await r.json(); setSt(j.status); setItems(j.items); setTotal(j.total); if (j.status !== "pending") return; }
+      if (r.ok) { const j = await r.json(); setSt(j.status); setItems(j.items); setTotal(j.total); setShip({ delivery: j.delivery ?? "email", shipped: !!j.shipped, tracking: j.tracking ?? null }); if (j.status !== "pending") return; }
       if (!stop && ++n < 120) setTimeout(tick, n < 10 ? 2000 : 5000);
     }
     tick();
@@ -36,7 +37,9 @@ export default function OrderStatus({ token, initial, email, orderRef, eventTitl
   return (
     <section className="card" style={{ marginTop: 18 }} aria-live="polite">
       {st === "pending" && <><h2>Czekamy na potwierdzenie płatności…</h2><p className="muted">Zwykle trwa to kilka sekund. Nie zamykaj tej strony. Jeśli przerwałeś płatność, miejsca wrócą do sprzedaży po kilkudziesięciu minutach.</p></>}
-      {st === "paid" && <><h2>Płatność przyjęta. Bilety są gotowe!</h2><p className="muted">Wysłaliśmy je też na adres <b>{email}</b>. Sprawdź folder spam, jeśli nie widzisz wiadomości.</p>
+      {st === "paid" && ship.delivery !== "email" && <><h2>Płatność przyjęta. Bilet kolekcjonerski wyślemy pocztą</h2>
+        <p className="muted">{ship.shipped ? <>Paczka jest w drodze{ship.tracking ? <> – numer przesyłki <b>{ship.tracking}</b></> : null}.</> : <>Wydrukujemy bilety i nadamy je {ship.delivery === "paczkomat" ? "do wybranego Paczkomatu InPost" : "kurierem pod podany adres"}. Potwierdzenie wysłaliśmy na <b>{email}</b>.</>} Do wejścia służy kod QR na wydrukowanym bilecie – zabierz go na koncert.</p></>}
+      {st === "paid" && ship.delivery === "email" && <><h2>Płatność przyjęta. Bilety są gotowe!</h2><p className="muted">Wysłaliśmy je też na adres <b>{email}</b>. Sprawdź folder spam, jeśli nie widzisz wiadomości.</p>
         <div className="row" style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
           <a className="btn" href={`/api/orders/${token}/tickets`}>Pobierz bilety (PDF)</a>
           {googleWallet && <a className="btn ghost wallet-btn" href={`/api/wallet/google/${token}`} rel="nofollow"><GWalletIcon /> Dodaj do Portfela Google</a>}
@@ -47,6 +50,7 @@ export default function OrderStatus({ token, initial, email, orderRef, eventTitl
       {items.length > 0 && (
         <table style={{ marginTop: 16 }}><tbody>
           {items.map((i) => <tr key={`${i.section}${i.row_label}${i.number}`}><td>{i.section === "Wejściówka" ? "Bilet nienumerowany – wolny wybór miejsca" : `${i.section}, rząd ${i.row_label}, miejsce ${i.number}`}<br /><span className="note">{i.category}</span></td><td className="r">{zl(i.price)}</td></tr>)}
+          {ship.delivery !== "email" && <tr><td>Dostawa – {ship.delivery === "paczkomat" ? "Paczkomat InPost" : "kurier"}</td><td className="r">{zl(total - items.reduce((a, i) => a + i.price, 0))}</td></tr>}
           <tr><td><b>Razem</b></td><td className="r"><b>{zl(total)}</b></td></tr>
         </tbody></table>
       )}

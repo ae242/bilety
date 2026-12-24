@@ -1,4 +1,5 @@
 "use client";
+import DeliveryFields, { deliveryFromForm, type ShipOption } from "./DeliveryFields";
 import CheckoutConsents from "./CheckoutConsents";
 import InvoiceFields, { invoiceFromForm } from "@/components/InvoiceFields";
 import { useCallback, useEffect, useState } from "react";
@@ -8,7 +9,9 @@ import { dl } from "./Analytics";
 type Cat = { code: string; name: string; description: string | null; price_grosze: number; color: string };
 type Props = { slug: string; title: string; maxPerOrder: number; category: Cat; salesOpen: boolean; salesEnded: boolean; showPrices: boolean; soonNote: string; doorNote?: string; soonTitle?: string;
   /** bilety ulgowe: cena i kto ma prawo do ulgi (brak = tylko normalne) */
-  reduced?: { price: number; info: string | null } };
+  reduced?: { price: number; info: string | null };
+  /** bilet kolekcjonerski z wysyłką (pusta lista = tylko e-bilety) */
+  shipping?: ShipOption[] };
 
 const ERR: Record<string, string> = {
   SEATS_UNAVAILABLE: "Nie ma już tylu wolnych biletów. Wybierz mniejszą liczbę.",
@@ -19,6 +22,7 @@ const ERR: Record<string, string> = {
   PAYMENT_ERROR: "Nie udało się uruchomić płatności. Spróbuj ponownie za chwilę.",
   INVALID_INPUT: "Sprawdź dane w formularzu.",
   REDUCED_UNAVAILABLE: "Bilety ulgowe nie są już dostępne. Zmień rodzaj biletów.",
+  SHIPPING_INVALID: "Sprawdź dane wysyłki: kod Paczkomatu (np. WRO01M) albo adres, oraz telefon (min. 9 cyfr).", COLLECTOR_UNAVAILABLE: "Bilety kolekcjonerskie nie są już dostępne – wybierz e-bilet.", SHIPPING_UNAVAILABLE: "Ten sposób dostawy jest chwilowo niedostępny.",
 };
 const zl = (g: number) => (g / 100).toLocaleString("pl-PL") + " zł";
 const nTickets = (n: number) => `${n} ${n === 1 ? "bilet" : [2, 3, 4].includes(n % 10) && (n < 10 || n > 20) ? "bilety" : "biletów"}`;
@@ -131,7 +135,7 @@ export default function GaPicker(p: Props) {
     dl("begin_checkout", { ecommerce: { currency: "PLN", value: sum(hold.qty, hold.red ?? 0) / 100, items: items(hold.qty) } });
     const r = await fetch("/api/orders", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ holdId: hold.id, fullName: f.get("name"), email: f.get("email"), phone: f.get("phone") || undefined, invoice: invoiceFromForm(f), terms: f.get("terms") === "on", marketing: f.get("marketing") === "on", abVariant: abVariant(), theme: activeTheme(), reducedSeatIds: (hold.seatIds ?? []).slice(0, hold.red ?? 0) }),
+      body: JSON.stringify({ delivery: p.shipping?.length ? deliveryFromForm(f) : undefined, holdId: hold.id, fullName: f.get("name"), email: f.get("email"), phone: f.get("phone") || undefined, invoice: invoiceFromForm(f), terms: f.get("terms") === "on", marketing: f.get("marketing") === "on", abVariant: abVariant(), theme: activeTheme(), reducedSeatIds: (hold.seatIds ?? []).slice(0, hold.red ?? 0) }),
     });
     const j = await r.json();
     if (!r.ok) { setBusy(false); setMsg(ERR[j.error] ?? "Coś poszło nie tak."); if (j.error === "HOLD_EXPIRED") { setHold(null); setStep("select"); load(); } return; }
@@ -143,6 +147,8 @@ export default function GaPicker(p: Props) {
   const n = qty;
   const nr = red;
   const total = sum(n, nr);
+  const [ship, setShip] = useState(0);
+  const [shipMethod, setShipMethod] = useState("email");
   const editable = step !== "pay" && !busy;
   // dwa liczniki: normalne i ulgowe (łącznie maks. `max`)
   // przy limicie „+” po jednej stronie zamienia bilet z drugiej (np. normalny → ulgowy)
@@ -203,10 +209,12 @@ export default function GaPicker(p: Props) {
           <form onSubmit={pay}>
             <label htmlFor="name">Imię i nazwisko</label><input id="name" name="name" type="text" required minLength={3} autoComplete="name" />
             <label htmlFor="email">E-mail na bilety</label><input id="email" name="email" type="email" required autoComplete="email" />
-            <label htmlFor="phone">Telefon (opcjonalnie)</label><input id="phone" name="phone" type="tel" autoComplete="tel" />
+            <label htmlFor="phone">{shipMethod === "email" ? "Telefon (opcjonalnie)" : "Telefon (do kuriera lub SMS z Paczkomatu)"}</label><input id="phone" name="phone" type="tel" autoComplete="tel" required={shipMethod !== "email"} minLength={shipMethod !== "email" ? 9 : undefined} />
+            {p.shipping && p.shipping.length > 0 && <DeliveryFields options={p.shipping} allowEmail onMethod={(c, pr) => { setShipMethod(c); setShip(pr); }} />}
+            {ship > 0 && <div className="total"><span>Bilety {zl(total)} + dostawa {zl(ship)}</span><span className="big">{zl(total + ship)}</span></div>}
             <InvoiceFields />
             <CheckoutConsents />
-            <button className="btn block" disabled={busy || rehold}>{busy ? "Przechodzę do płatności…" : rehold ? "Aktualizuję rezerwację…" : `Kupuję i płacę ${zl(total)}`}</button>
+            <button className="btn block" disabled={busy || rehold}>{busy ? "Przechodzę do płatności…" : rehold ? "Aktualizuję rezerwację…" : `Kupuję i płacę ${zl(total + ship)}`}</button>
             <p className="note">BLIK, przelew, karta, Apple Pay lub Google Pay na bezpiecznej stronie operatora płatności.</p>
             <button type="button" className="btn ghost block" style={{ marginTop: 8 }} onClick={() => { setStep("select"); setMsg(""); }} disabled={busy}>Zmień bilety</button>
           </form>

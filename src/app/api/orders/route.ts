@@ -15,6 +15,12 @@ const Body = z.object({
   theme: z.enum(["light", "pantone", "dark"]).nullish(),
   /** miejsca z rezerwacji kupowane jako bilety ulgowe (cenę i prawo do ulgi sprawdza baza) */
   reducedSeatIds: z.array(z.number().int().positive()).max(20).optional(),
+  /** bilet kolekcjonerski: wysyłka do Paczkomatu albo kurierem (koszt z bazy) */
+  delivery: z.discriminatedUnion("method", [
+    z.object({ method: z.literal("email") }),
+    z.object({ method: z.literal("paczkomat"), locker: z.string().trim().min(4).max(12) }),
+    z.object({ method: z.literal("kurier"), street: z.string().trim().min(3).max(200), postcode: z.string().trim().regex(/^\d{2}-\d{3}$/), city: z.string().trim().min(2).max(100) }),
+  ]).optional(),
   /** faktura na firmę zamiast paragonu */
   invoice: z.discriminatedUnion("kind", [
     z.object({
@@ -49,7 +55,21 @@ export async function POST(req: Request) {
     p_reduced_seat_ids: b.reducedSeatIds ?? [],
   });
   if (error) return NextResponse.json({ error: dbErrorCode(error) }, { status: 409 });
-  const o = order as { id: string; public_token: string; email: string; total_grosze: number; expires_at: string; event_id: string };
+  let o = order as { id: string; public_token: string; email: string; total_grosze: number; expires_at: string; event_id: string; shipping_grosze?: number; delivery?: string };
+  if (b.delivery && b.delivery.method !== "email") {
+    const d = b.delivery;
+    if (!b.phone || b.phone.replace(/\D/g, "").length < 9) { await db().rpc("mark_order_failed", { p_order_id: o.id, p_status: "cancelled" }); return NextResponse.json({ error: "SHIPPING_INVALID" }, { status: 400 }); }
+    const { data: od, error: de } = await db().rpc("set_order_delivery", {
+      p_order_id: o.id, p_method: d.method, p_name: b.fullName, p_phone: b.phone,
+      p_street: d.method === "kurier" ? d.street : null, p_postcode: d.method === "kurier" ? d.postcode : null, p_city: d.method === "kurier" ? d.city : null,
+      p_locker: d.method === "paczkomat" ? d.locker : null,
+    });
+    if (de) {
+      await db().rpc("mark_order_failed", { p_order_id: o.id, p_status: "cancelled" });
+      return NextResponse.json({ error: dbErrorCode(de) }, { status: 400 });
+    }
+    o = od as typeof o;
+  }
   if (b.invoice) {
     const { error: ie } = await db().rpc("set_order_invoice", { p_order_id: o.id, p_nip: b.invoice.kind === "company" ? b.invoice.nip : "", p_name: b.invoice.name, p_street: b.invoice.street ?? "", p_postcode: b.invoice.postcode ?? "", p_city: b.invoice.city });
     if (ie) {
@@ -70,6 +90,7 @@ export async function POST(req: Request) {
     l.quantity++; lines.set(k, l);
   }
 
+  if (o.shipping_grosze) lines.set("ship", { name: o.delivery === "paczkomat" ? "Dostawa biletów – Paczkomat InPost" : "Dostawa biletów – kurier", priceGrosze: o.shipping_grosze, quantity: 1 });
   const p = provider();
   try {
     const { paymentId, checkoutUrl } = await p.createCheckout({

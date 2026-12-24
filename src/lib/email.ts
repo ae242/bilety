@@ -28,6 +28,8 @@ export async function sendTicketsEmail(order: OrderView, to?: string, doc?: Issu
   const ev = order.event;
   const link = `${env.siteUrl()}/zamowienie/${order.public_token}`;
   const org = env.organizer();
+  const collector = !!order.delivery && order.delivery !== "email";
+  if (collector) return sendCollectorEmail(order, to, doc);
   const rows = order.items.map((i) => `<tr><td style="padding:8px 0;border-bottom:1px solid #ecebe6">${esc(seatLabel(i.seat))}<br><span style="color:#55555c;font-size:13px">${esc(i.category_name)}${i.ticket_type === "reduced" ? " · bilet ulgowy" : ""}</span></td><td style="padding:8px 0;border-bottom:1px solid #ecebe6;text-align:right;white-space:nowrap">${zl(i.price_grosze)}</td></tr>`).join("");
   const html = `<!doctype html><html lang="pl"><body style="margin:0;background:#efeee9;font-family:Arial,Helvetica,sans-serif;color:#141416">
 <div style="max-width:600px;margin:0 auto;padding:24px">
@@ -77,5 +79,52 @@ export async function sendDocEmail(order: OrderView, doc: IssuedDoc, to?: string
     subject: `${label} do zamówienia ${ref} – ${order.event.title}`,
     html, attachments: [{ filename: docFilename(doc, order.id), content: doc.pdf }],
   });
+  if (error) throw new Error(error.message);
+}
+
+/** Potwierdzenie zakupu biletów kolekcjonerskich: bez PDF z kodami (jedyny bilet to wydruk wysłany pocztą). */
+async function sendCollectorEmail(order: OrderView, to?: string, doc?: IssuedDoc | null): Promise<void> {
+  const key = env.resendKey();
+  if (!key) return;
+  const ev = order.event;
+  const org = env.organizer();
+  const dest = order.delivery === "paczkomat" ? `Paczkomat InPost ${order.ship_locker} (${order.ship_name}, tel. ${order.ship_phone})` : `${order.ship_name}, ${order.ship_street}, ${order.ship_postcode} ${order.ship_city}, tel. ${order.ship_phone}`;
+  const rows = order.items.map((i) => `<tr><td style="padding:8px 0;border-bottom:1px solid #ecebe6">${esc(seatLabel(i.seat))}<br><span style="color:#55555c;font-size:13px">${esc(i.category_name)}${i.ticket_type === "reduced" ? " · bilet ulgowy" : ""} · bilet kolekcjonerski</span></td><td style="padding:8px 0;border-bottom:1px solid #ecebe6;text-align:right;white-space:nowrap">${zl(i.price_grosze)}</td></tr>`).join("")
+    + `<tr><td style="padding:8px 0;border-bottom:1px solid #ecebe6">Dostawa – ${order.delivery === "paczkomat" ? "Paczkomat InPost" : "kurier"}</td><td style="padding:8px 0;border-bottom:1px solid #ecebe6;text-align:right">${zl(order.shipping_grosze ?? 0)}</td></tr>`;
+  const html = `<!doctype html><html lang="pl"><body style="margin:0;background:#efeee9;font-family:Arial,Helvetica,sans-serif;color:#141416">
+<div style="max-width:600px;margin:0 auto;padding:24px"><div style="background:#fff;border-radius:14px;overflow:hidden">
+<div style="background:#141416;color:#fff;padding:22px 28px;font-size:13px">${esc(org.name)} · zamówienie ${order.id.slice(0, 8).toUpperCase()}</div>
+<div style="padding:28px">
+<h1 style="margin:0 0 10px;font-size:26px;line-height:1.15">Dziękujemy, ${esc(order.full_name.split(" ")[0])}! Bilety kolekcjonerskie są zamówione.</h1>
+<p style="margin:0 0 18px;color:#3a3a40">Płatność została przyjęta. Wydrukujemy bilety i wyślemy je na: <b>${esc(dest)}</b>. Gdy paczka wyjdzie, dostaniesz maila z numerem przesyłki. Do wejścia na koncert służy kod QR na wydrukowanym bilecie.${doc ? ` W załączniku ${doc.type === "fas" ? "faktura" : "paragon"}${doc.number ? ` ${esc(doc.number)}` : ""}.` : ""}</p>
+<p style="margin:0 0 18px;font-size:16px"><b>${esc(ev.title)}</b><br>${esc(dateLong(ev.starts_at))}, ${time(ev.starts_at)}<br>${esc(ev.venue.name)}, ${esc(ev.venue.hall)}</p>
+<table style="width:100%;border-collapse:collapse;font-size:15px">${rows}
+<tr><td style="padding:12px 0;font-weight:bold">Razem</td><td style="padding:12px 0;text-align:right;font-weight:bold">${zl(order.total_grosze)}</td></tr></table>
+<p style="margin:18px 0 0;font-size:14px;color:#3a3a40">Status zamówienia: ${env.siteUrl()}/zamowienie/${order.public_token}</p>
+</div></div>
+<p style="font-size:12px;color:#55555c;padding:14px 4px">Pytania: ${esc(org.supportEmail)} · ${esc(org.name)} · ${esc(org.details)}<br>Regulamin sprzedaży: ${env.siteUrl()}/regulamin</p>
+</div></body></html>`;
+  const reg = await regulamin();
+  const { error } = await new Resend(key).emails.send({
+    from: env.emailFrom(), to: to ?? order.email,
+    subject: `Bilety kolekcjonerskie: ${ev.title} – zamówienie ${order.id.slice(0, 8).toUpperCase()}`,
+    html, attachments: [...(doc ? [{ filename: docFilename(doc, order.id), content: doc.pdf }] : []), ...(reg ? [reg] : [])],
+  });
+  if (error) throw new Error(error.message);
+}
+
+/** Mail „wysłaliśmy bilety” z numerem przesyłki. */
+export async function sendTicketsShippedEmail(order: OrderView): Promise<void> {
+  const key = env.resendKey();
+  if (!key) return;
+  const org = env.organizer();
+  const ref = order.id.slice(0, 8).toUpperCase();
+  const track = order.tracking_no && order.delivery === "paczkomat" ? `https://inpost.pl/sledzenie-przesylek?number=${encodeURIComponent(order.tracking_no)}` : null;
+  const html = `<!doctype html><html lang="pl"><body style="margin:0;background:#efeee9;font-family:Arial,Helvetica,sans-serif;color:#141416">
+<div style="max-width:600px;margin:0 auto;padding:24px"><div style="background:#fff;border-radius:14px;padding:28px">
+<h1 style="margin:0 0 12px;font-size:24px">Wysłaliśmy Twoje bilety kolekcjonerskie</h1>
+<p style="margin:0 0 12px;color:#3a3a40">Bilety na <b>${esc(order.event.title)}</b> (zamówienie ${ref}) są w drodze${order.tracking_no ? ` – numer przesyłki: <b>${esc(order.tracking_no)}</b>${track ? ` (<a href="${track}">śledź przesyłkę</a>)` : ""}` : ""}. Zabierz je na koncert – wejście na podstawie kodu QR z biletu.</p>
+</div><p style="font-size:12px;color:#55555c;padding:14px 4px">Pytania: ${esc(org.supportEmail)} · ${esc(org.name)}</p></div></body></html>`;
+  const { error } = await new Resend(key).emails.send({ from: env.emailFrom(), to: order.email, subject: `Bilety wysłane – ${order.event.title} (${ref})`, html });
   if (error) throw new Error(error.message);
 }

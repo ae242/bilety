@@ -714,3 +714,44 @@ describe("edytor kategorii cen", () => {
     expect(r.rows).toHaveLength(0);
   });
 });
+
+describe("bilety kolekcjonerskie i sklep z płytami", () => {
+  async function pendingOrder() {
+    const ids = await seatIds(W, 2);
+    const h = await hold(W, ids);
+    const r = await db.query<{ id: string; total_grosze: number }>(`select id, total_grosze from create_order($1, 'k@ex.pl', 'Jan Kolekcjoner')`, [h]);
+    return r.rows[0];
+  }
+  it("wysyłka tylko gdy wydarzenie ma bilety kolekcjonerskie; koszt dostawy z bazy doliczony do sumy", async () => {
+    const o = await pendingOrder();
+    expect(await err(db.query(`select set_order_delivery($1, 'paczkomat', 'Jan Kolekcjoner', '600100200', null, null, null, 'WRO01M')`, [o.id]))).toContain("COLLECTOR_UNAVAILABLE");
+    await db.query(`update events set collector_enabled = true where slug = $1`, [W]);
+    expect(await err(db.query(`select set_order_delivery($1, 'paczkomat', 'Jan Kolekcjoner', '600100200', null, null, null, 'zły kod')`, [o.id]))).toContain("SHIPPING_INVALID");
+    const r = await db.query<{ total_grosze: number; shipping_grosze: number; ship_locker: string }>(`select total_grosze, shipping_grosze, ship_locker from set_order_delivery($1, 'paczkomat', 'Jan Kolekcjoner', '600 100 200', null, null, null, 'wro01m')`, [o.id]);
+    expect(r.rows[0]).toEqual({ total_grosze: o.total_grosze + 1700, shipping_grosze: 1700, ship_locker: "WRO01M" });
+    const k = await db.query<{ total_grosze: number }>(`select total_grosze from set_order_delivery($1, 'kurier', 'Jan Kolekcjoner', '600100200', 'Prosta 1', '50-001', 'Wrocław')`, [o.id]);
+    expect(k.rows[0].total_grosze).toBe(o.total_grosze + 1950);
+    const back = await db.query<{ total_grosze: number }>(`select total_grosze from set_order_delivery($1, 'email')`, [o.id]);
+    expect(back.rows[0].total_grosze).toBe(o.total_grosze);
+    await db.query(`update events set collector_enabled = false where slug = $1`, [W]);
+  });
+  it("obsługa może dać wysyłkę bez włączonej sprzedaży kolekcjonerskiej; przeliczenie zostawia dostawę", async () => {
+    const o = await pendingOrder();
+    await db.query(`select set_order_delivery($1, 'kurier', 'Jan Kolekcjoner', '600100200', 'Prosta 1', '50-001', 'Wrocław', null, true)`, [o.id]);
+    const r = await db.query<{ t: number }>(`select admin_order_recalc($1) t`, [o.id]);
+    expect(r.rows[0].t).toBe(o.total_grosze + 1950);
+  });
+  it("zamówienie płyt: cena i dostawa z bazy, magazyn zmniejszany po opłaceniu", async () => {
+    await db.query(`update products set stock = 3, price_grosze = 5000, active = true where slug = 'mix-flamenco'`); await db.query(`update products set active = true where slug = 'los-duendes-mezalians'`);
+    expect(await err(db.query(`select create_shop_order('[{"slug":"mix-flamenco","qty":4}]'::jsonb, 'a@b.pl', 'Anna Nowak', null, false, 'paczkomat', 'Anna Nowak', '600100200', null, null, null, 'WRO01M')`))).toContain("OUT_OF_STOCK");
+    const r = await db.query<{ id: string; total_grosze: number; ref: string }>(`select id, total_grosze, ref from create_shop_order('[{"slug":"mix-flamenco","qty":2},{"slug":"los-duendes-mezalians","qty":1}]'::jsonb, 'a@b.pl', 'Anna Nowak', null, false, 'kurier', 'Anna Nowak', '600100200', 'Prosta 1', '50-001', 'Wrocław', null)`);
+    const price = (await db.query<{ p: number }>(`select price_grosze p from products where slug = 'los-duendes-mezalians'`)).rows[0].p;
+    expect(r.rows[0].total_grosze).toBe(2 * 5000 + price + 1950);
+    expect(r.rows[0].ref).toMatch(/^P[0-9A-F]{7}$/);
+    expect((await db.query<{ s: string }>(`select mark_shop_order_paid($1) s`, [r.rows[0].id])).rows[0].s).toBe("paid");
+    expect((await db.query<{ s: string }>(`select mark_shop_order_paid($1) s`, [r.rows[0].id])).rows[0].s).toBe("already_paid");
+    expect((await db.query<{ stock: number }>(`select stock from products where slug = 'mix-flamenco'`)).rows[0].stock).toBe(1);
+    await db.query(`select admin_mark_shipped('shop', $1, 'INP123')`, [r.rows[0].id]);
+    expect((await db.query<{ t: string }>(`select tracking_no t from shop_orders where id = $1`, [r.rows[0].id])).rows[0].t).toBe("INP123");
+  });
+});

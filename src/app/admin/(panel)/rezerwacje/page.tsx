@@ -1,3 +1,4 @@
+import { shippingMethods } from "@/lib/shop";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { adminEvents, eventStats } from "@/lib/admin/data";
@@ -39,7 +40,7 @@ export default async function ReservationsPage() {
   return (
     <>
       <div className="adm-head"><div><h1>Rezerwacje 24 h</h1><p>Gdy ktoś prosi mailem o rezerwację: załóż ją tutaj, a klient dostanie link do płatności ważny {RESERVATION_HOURS} h.</p></div></div>
-      <ReservationForm events={formEvents} hours={RESERVATION_HOURS} />
+      <ReservationForm events={formEvents} hours={RESERVATION_HOURS} shipping={(await shippingMethods()).map((x) => ({ code: x.code, name: x.name, price_grosze: x.price_grosze }))} />
 
       <h2 style={{ marginTop: 28 }}>Rezerwacje {waiting.length > 0 && <span className="badge b-pending">{waiting.length} czeka na płatność</span>}</h2>
       <div className="tbl-wrap">

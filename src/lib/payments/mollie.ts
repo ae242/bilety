@@ -24,14 +24,15 @@ export const mollie: PaymentProvider = {
   name: "mollie",
   async createCheckout(i) {
     const site = env.siteUrl();
+    const back = i.kind === "shop" ? `${site}/plyty/zamowienie/${i.publicToken}` : `${site}/zamowienie/${i.publicToken}`;
     const p = await client().payments.create({
       amount: { currency: "PLN", value: (i.totalGrosze / 100).toFixed(2) },
       description: i.description.slice(0, 255),
-      redirectUrl: `${site}/zamowienie/${i.publicToken}`,
-      cancelUrl: `${site}/zamowienie/${i.publicToken}`,
+      redirectUrl: back,
+      cancelUrl: back,
       webhookUrl: site.startsWith("https://") ? `${site}/api/webhooks/mollie` : undefined,
       locale: Locale.pl_PL,
-      metadata: { orderId: i.orderId },
+      metadata: { orderId: i.orderId, kind: i.kind ?? "tickets" },
     });
     const url = p.getCheckoutUrl();
     if (!url) throw new Error("Mollie nie zwróciło adresu płatności");
@@ -39,8 +40,8 @@ export const mollie: PaymentProvider = {
   },
   async getOutcome(paymentId) {
     const p = await client().payments.get(paymentId);
-    const meta = p.metadata as { orderId?: string } | null;
-    return { orderId: meta?.orderId ?? null, outcome: toOutcome(p.status) };
+    const meta = p.metadata as { orderId?: string; kind?: string } | null;
+    return { orderId: meta?.orderId ?? null, outcome: toOutcome(p.status), kind: meta?.kind === "shop" ? "shop" : "tickets" };
   },
   async cancel(paymentId) {
     try { await client().payments.cancel(paymentId); } catch { /* płatność nie do anulowania (np. już opłacona) */ }

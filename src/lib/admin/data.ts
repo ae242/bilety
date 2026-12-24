@@ -9,13 +9,13 @@ export type Stats = {
   sales_by_day: { day: string; tickets: number; revenue: number }[];
 };
 
-export type AdminEvent = { id: string; slug: string; title: string; starts_at: string; doors_at: string | null; sales_open: boolean; show_prices: boolean; sales_from: string | null; sales_end: string | null; price_change_at: string | null; reduced_enabled: boolean; reduced_info: string | null; entry_note: string | null; venue: { name: string; hall: string; city: string; layout: { levels: { id: string; name: string; stage: [number, number, number, number]; stageLabel?: string }[]; seatRadius: number; generalAdmission?: boolean } }; categories: { code: string; name: string; price_grosze: number; next_price_grosze: number | null; reduced_price_grosze: number | null; color: string; sort: number }[] };
+export type AdminEvent = { id: string; slug: string; title: string; starts_at: string; doors_at: string | null; collector_enabled: boolean; sales_open: boolean; show_prices: boolean; sales_from: string | null; sales_end: string | null; price_change_at: string | null; reduced_enabled: boolean; reduced_info: string | null; entry_note: string | null; venue: { name: string; hall: string; city: string; layout: { levels: { id: string; name: string; stage: [number, number, number, number]; stageLabel?: string }[]; seatRadius: number; generalAdmission?: boolean } }; categories: { code: string; name: string; price_grosze: number; next_price_grosze: number | null; reduced_price_grosze: number | null; color: string; sort: number }[] };
 
 export async function adminEvents(): Promise<AdminEvent[]> {
   await db().rpc("apply_price_changes");
   const { data, error } = await db()
     .from("events")
-    .select("id,slug,title,starts_at,doors_at,sales_open,show_prices,sales_from,sales_end,price_change_at,reduced_enabled,reduced_info,entry_note,venue:venues(name,hall,city,layout),categories:price_categories(code,name,price_grosze,next_price_grosze,reduced_price_grosze,color,sort)")
+    .select("id,slug,title,starts_at,doors_at,collector_enabled,sales_open,show_prices,sales_from,sales_end,price_change_at,reduced_enabled,reduced_info,entry_note,venue:venues(name,hall,city,layout),categories:price_categories(code,name,price_grosze,next_price_grosze,reduced_price_grosze,color,sort)")
     .order("starts_at");
   if (error) throw error;
   return (data as unknown as AdminEvent[]).map((e) => ({ ...e, categories: [...e.categories].sort((a, b) => a.sort - b.sort) }));
@@ -61,7 +61,7 @@ export async function listOrders(f: { event?: string; status?: string; source?: 
 export type OrderDetail = {
   id: string; ref: string; public_token: string; status: string; source: string; email: string; full_name: string; phone: string | null;
   marketing_consent: boolean; total_grosze: number; provider: string | null; provider_payment_id: string | null; created_at: string;
-  paid_at: string | null; emailed_at: string | null; cancelled_at: string | null; expires_at: string; reservation?: boolean; reservation_note?: string | null; admin_note: string | null; allocation_id: string | null;
+  paid_at: string | null; emailed_at: string | null; cancelled_at: string | null; expires_at: string; reservation?: boolean; reservation_note?: string | null; delivery?: string; shipping_grosze?: number; ship_name?: string | null; ship_phone?: string | null; ship_street?: string | null; ship_postcode?: string | null; ship_city?: string | null; ship_locker?: string | null; shipped_at?: string | null; tracking_no?: string | null; admin_note: string | null; allocation_id: string | null;
   invoice_requested: boolean; buyer_type: string | null; buyer_nip: string | null; buyer_name: string | null; buyer_street: string | null; buyer_postcode: string | null; buyer_city: string | null;
   doc_type: "par" | "fas" | null; doc_status: string; doc_number: string | null; doc_error: string | null; doc_attempts: number; doc_issued_at: string | null; doc_emailed_at: string | null; doc_firmino_id: number | null;
   event: { slug: string; title: string; starts_at: string; venue: { city: string; name: string } };
@@ -73,7 +73,7 @@ export async function getOrder(id: string): Promise<OrderDetail | null> {
   if (!/^[0-9a-f-]{36}$/.test(id)) return null;
   const { data, error } = await db()
     .from("orders")
-    .select("id,ref,public_token,status,source,reservation,reservation_note,email,full_name,phone,marketing_consent,total_grosze,provider,provider_payment_id,created_at,paid_at,emailed_at,cancelled_at,expires_at,admin_note,allocation_id,invoice_requested,buyer_type,buyer_nip,buyer_name,buyer_street,buyer_postcode,buyer_city,doc_type,doc_status,doc_number,doc_error,doc_attempts,doc_issued_at,doc_emailed_at,doc_firmino_id,event:events(slug,title,starts_at,venue:venues(city,name)),items:order_items(seat_id,category_name,price_grosze,seat:seats(section,row_label,number)),tickets(id,seat_id,status,used_at,used_by)")
+    .select("id,ref,public_token,status,source,reservation,reservation_note,delivery,shipping_grosze,ship_name,ship_phone,ship_street,ship_postcode,ship_city,ship_locker,shipped_at,tracking_no,email,full_name,phone,marketing_consent,total_grosze,provider,provider_payment_id,created_at,paid_at,emailed_at,cancelled_at,expires_at,admin_note,allocation_id,invoice_requested,buyer_type,buyer_nip,buyer_name,buyer_street,buyer_postcode,buyer_city,doc_type,doc_status,doc_number,doc_error,doc_attempts,doc_issued_at,doc_emailed_at,doc_firmino_id,event:events(slug,title,starts_at,venue:venues(city,name)),items:order_items(seat_id,category_name,price_grosze,seat:seats(section,row_label,number)),tickets(id,seat_id,status,used_at,used_by)")
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;

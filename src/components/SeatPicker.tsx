@@ -1,6 +1,7 @@
 "use client";
 import HallDecor, { hallView, type HallLevel } from "@/components/HallDecor";
 import CheckoutConsents from "./CheckoutConsents";
+import DeliveryFields, { deliveryFromForm, type ShipOption } from "./DeliveryFields";
 import InvoiceFields, { invoiceFromForm } from "@/components/InvoiceFields";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { abVariant, activeTheme, track } from "./track";
@@ -11,9 +12,12 @@ type Cat = { code: string; name: string; description: string | null; price_grosz
 type Seat = { id: number; level: string; section: string; row: string; num: number; x: number; y: number; cat: string; free: boolean };
 type Props = { slug: string; title: string; maxPerOrder: number; levels: Level[]; seatRadius: number; categories: Cat[]; salesOpen: boolean; showPrices?: boolean; soonTitle?: string;
   /** bilety ulgowe włączone (ceny ulgowe w kategoriach) i kto ma prawo do ulgi */
-  reducedEnabled?: boolean; reducedInfo?: string | null };
+  reducedEnabled?: boolean; reducedInfo?: string | null;
+  /** bilet kolekcjonerski (wysyłka drukowanego biletu): sposoby i koszty dostawy z bazy; pusta lista = tylko e-bilety */
+  shipping?: ShipOption[] };
 
 const ERR: Record<string, string> = {
+  SHIPPING_INVALID: "Sprawdź dane wysyłki: kod Paczkomatu (np. WRO01M) albo adres, oraz telefon (min. 9 cyfr).", COLLECTOR_UNAVAILABLE: "Bilety kolekcjonerskie nie są już dostępne na ten koncert – wybierz e-bilet.", SHIPPING_UNAVAILABLE: "Ten sposób dostawy jest chwilowo niedostępny.",
   SEATS_UNAVAILABLE: "Część wybranych miejsc właśnie ktoś zarezerwował. Plan sali jest odświeżony, wybierz inne.",
   SALES_CLOSED: "Sprzedaż na ten koncert jest zamknięta.",
   BAD_SEAT_COUNT: "Wybierz od 1 do 10 miejsc.",
@@ -161,7 +165,7 @@ export default function SeatPicker(p: Props) {
     dl("begin_checkout", { ecommerce: { currency: "PLN", value: total / 100, items: chosen.map((s) => ({ item_id: `${p.slug}-${s.id}`, item_name: p.title, item_category: cats[s.cat]?.name, price: (cats[s.cat]?.price_grosze ?? 0) / 100, quantity: 1 })) } });
     const r = await fetch("/api/orders", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ holdId: hold.id, fullName: f.get("name"), email: f.get("email"), phone: f.get("phone") || undefined, invoice: invoiceFromForm(f), terms: f.get("terms") === "on", marketing: f.get("marketing") === "on", abVariant: abVariant(), theme: activeTheme(), reducedSeatIds: redSeats.filter((id) => sel.includes(id)) }),
+      body: JSON.stringify({ delivery: p.shipping?.length ? deliveryFromForm(f) : undefined, holdId: hold.id, fullName: f.get("name"), email: f.get("email"), phone: f.get("phone") || undefined, invoice: invoiceFromForm(f), terms: f.get("terms") === "on", marketing: f.get("marketing") === "on", abVariant: abVariant(), theme: activeTheme(), reducedSeatIds: redSeats.filter((id) => sel.includes(id)) }),
     });
     const j = await r.json();
     if (!r.ok) { setBusy(false); setMsg(ERR[j.error] ?? "Coś poszło nie tak."); if (j.error === "HOLD_EXPIRED") { setHold(null); setStep("select"); load(); } return; }
@@ -200,6 +204,8 @@ export default function SeatPicker(p: Props) {
   const isRed = (s: Seat) => redSeats.includes(s.id) && redPrice(s) != null;
   const seatPrice = (s: Seat) => (isRed(s) ? redPrice(s)! : cats[s.cat].price_grosze);
   const total = chosen.reduce((t, s) => t + seatPrice(s), 0);
+  const [ship, setShip] = useState(0);
+  const [shipMethod, setShipMethod] = useState("email");
   const left = hold ? Math.max(0, Math.round((hold.exp - now) / 1000)) : 0;
   const prices = p.showPrices !== false;
   const desc = (s: Seat) => `${s.section} · rząd ${s.row} · miejsce ${s.num} · ${cats[s.cat]?.name}${prices ? ` · ${zl(cats[s.cat]?.price_grosze ?? 0)}` : ""}`;
@@ -371,10 +377,12 @@ export default function SeatPicker(p: Props) {
           <form onSubmit={pay}>
             <label htmlFor="name">Imię i nazwisko</label><input id="name" name="name" type="text" required minLength={3} autoComplete="name" />
             <label htmlFor="email">E-mail na bilety</label><input id="email" name="email" type="email" required autoComplete="email" />
-            <label htmlFor="phone">Telefon (opcjonalnie)</label><input id="phone" name="phone" type="tel" autoComplete="tel" />
+            <label htmlFor="phone">{shipMethod === "email" ? "Telefon (opcjonalnie)" : "Telefon (do kuriera lub SMS z Paczkomatu)"}</label><input id="phone" name="phone" type="tel" autoComplete="tel" required={shipMethod !== "email"} minLength={shipMethod !== "email" ? 9 : undefined} />
+            {p.shipping && p.shipping.length > 0 && <DeliveryFields options={p.shipping} allowEmail onMethod={(c, pr) => { setShipMethod(c); setShip(pr); }} />}
+            {ship > 0 && <div className="total"><span>Bilety {zl(total)} + dostawa {zl(ship)}</span><span className="big">{zl(total + ship)}</span></div>}
             <InvoiceFields />
             <CheckoutConsents />
-            <button className="btn block" disabled={busy}>{busy ? "Przechodzę do płatności…" : `Kupuję i płacę ${zl(total)}`}</button>
+            <button className="btn block" disabled={busy}>{busy ? "Przechodzę do płatności…" : `Kupuję i płacę ${zl(total + ship)}`}</button>
             <p className="note">BLIK, przelew, karta, Apple Pay lub Google Pay na bezpiecznej stronie operatora płatności.</p>
             <button type="button" className="btn ghost block" style={{ marginTop: 8 }} onClick={() => { setStep("select"); setMsg(""); }} disabled={busy}>Zmień miejsca</button>
           </form>

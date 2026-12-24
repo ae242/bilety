@@ -7,7 +7,7 @@ import { DEFAULT_ENTRY_NOTE } from "@/lib/format";
 type Cat = { code: string; name: string; price_grosze: number; next_price_grosze?: number | null; reduced_price_grosze?: number | null };
 type Props = {
   eventId: string; city: string; salesOpen: boolean; showPrices: boolean; categories: Cat[];
-  startsAt: string; doorsAt: string | null; salesFrom: string | null; salesEnd: string | null; priceChangeAt: string | null;
+  startsAt: string; doorsAt: string | null; collectorEnabled: boolean; salesFrom: string | null; salesEnd: string | null; priceChangeAt: string | null;
   reducedEnabled: boolean; reducedInfo: string | null; entryNote: string | null;
 };
 const toZl = (g: number) => (g / 100).toFixed(2).replace(".", ",").replace(",00", "");
@@ -46,6 +46,7 @@ export default function EventSettings(p: Props) {
   const [vals, setVals] = useState<Record<string, string>>(Object.fromEntries(p.categories.map((c) => [c.code, toZl(c.price_grosze)])));
   const [next, setNext] = useState<Record<string, string>>(Object.fromEntries(p.categories.map((c) => [c.code, c.next_price_grosze != null ? toZl(c.next_price_grosze) : ""])));
   const [redOn, setRedOn] = useState(p.reducedEnabled);
+  const [coll, setColl] = useState(p.collectorEnabled);
   const [redVals, setRedVals] = useState<Record<string, string>>(Object.fromEntries(p.categories.map((c) => [c.code, c.reduced_price_grosze != null ? toZl(c.reduced_price_grosze) : ""])));
   const [redInfo, setRedInfo] = useState(p.reducedInfo ?? "");
   const [entry, setEntry] = useState(p.entryNote ?? "");
@@ -84,7 +85,7 @@ export default function EventSettings(p: Props) {
       starts_at: fromLocal(start), doors_at: fromLocal(doors),
       sales_open: sales, show_prices: prices, prices: parsed,
       sales_from: fromLocal(from), sales_end: fromLocal(end), price_change_at: fromLocal(change), next_prices: nextParsed,
-      reduced_enabled: redOn, reduced_prices: redParsed, reduced_info: redInfo.trim() || null,
+      collector_enabled: coll, reduced_enabled: redOn, reduced_prices: redParsed, reduced_info: redInfo.trim() || null,
       entry_note: entry.trim() && entry.trim() !== DEFAULT_ENTRY_NOTE ? entry.trim() : null,
     });
     setBusy(false);
@@ -149,6 +150,11 @@ export default function EventSettings(p: Props) {
           <input type="text" maxLength={200} value={redInfo} placeholder="np. uczniowie, studenci do 26 lat, seniorzy 65+" onChange={(e) => setRedInfo(e.target.value)} />
           <span className="note">Klient widzi to przy wyborze biletu, a na bilecie ulgowym jest prośba o okazanie dokumentu. Ceny ulgowe wpisz w kolumnie „Ulgowy” – kategoria bez ceny nie ma ulgi.</span>
         </label>}
+      </fieldset>
+      <fieldset className="ev-dates one">
+        <legend>Bilety kolekcjonerskie</legend>
+        <label className="check" style={{ margin: 0, flexDirection: "row", fontWeight: 600 }}><input type="checkbox" checked={coll} onChange={(e) => setColl(e.target.checked)} />Sprzedawaj bilety kolekcjonerskie z wysyłką (Paczkomat / kurier)</label>
+        <span className="note">Klient wybiera miejsce jak zwykle, a zamiast e-biletu dostaje drukowany bilet (format DL) pocztą. Koszt dostawy doliczany do zamówienia – ustawisz go w „Sklep i wysyłki”. Zamówienia do nadania są w „Wysyłki”.</span>
       </fieldset>
       <fieldset className="ev-dates">
         <legend>Zmiana ceny <span className="note">(np. koniec przedsprzedaży)</span></legend>

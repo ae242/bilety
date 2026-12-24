@@ -10,11 +10,13 @@ import { db } from "@/lib/db";
 /** Liczniki w menu: artykuły czekające na decyzję i rezerwacje 24 h czekające na płatność. */
 async function badges() {
   try {
-    const [d, { count }] = await Promise.all([
+    const [d, { count }, { count: t }, { count: s }] = await Promise.all([
       draftStates(),
       db().from("orders").select("id", { count: "exact", head: true }).eq("reservation", true).eq("status", "pending").gt("expires_at", new Date().toISOString()),
+      db().from("orders").select("id", { count: "exact", head: true }).eq("status", "paid").neq("delivery", "email").is("shipped_at", null),
+      db().from("shop_orders").select("id", { count: "exact", head: true }).eq("status", "paid").is("shipped_at", null),
     ]);
-    return { articles: d.filter((x) => x.state === "pending").length, reservations: count ?? 0 };
+    return { articles: d.filter((x) => x.state === "pending").length, reservations: count ?? 0, shipping: (t ?? 0) + (s ?? 0) };
   } catch { return {}; }
 }
 

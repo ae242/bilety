@@ -47,7 +47,12 @@ export async function applyOutcome(orderId: string, outcome: PaymentOutcome): Pr
 /** Sprawdza płatność w bramce i aktualizuje zamówienie. */
 export async function syncPayment(providerName: string, paymentId: string, rawPayload?: unknown): Promise<string> {
   const p = provider(providerName);
-  const { orderId, outcome } = await p.getOutcome(paymentId);
+  const { orderId, outcome, kind } = await p.getOutcome(paymentId);
+  if (kind === "shop") {
+    if (!orderId) return "no_order";
+    const { applyShopOutcome } = await import("./shop");
+    return applyShopOutcome(orderId, outcome);
+  }
   await db().from("payment_events").insert({ provider: p.name, external_id: paymentId, order_id: orderId, payload: rawPayload ?? { outcome } });
   if (!orderId) return "no_order";
   return applyOutcome(orderId, outcome);

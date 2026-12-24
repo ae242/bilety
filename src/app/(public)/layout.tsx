@@ -25,6 +25,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             <Link href="/#muzyka">Muzyka</Link>
             <Link href="/#inne-koncerty">Inne koncerty</Link>
             <Link href="/aktualnosci">Aktualności</Link>
+            <Link href="/plyty">Płyty</Link>
             <Link href="/#faq">Pytania</Link>
             <a href="https://elfandango.pl/">Fandango Polska</a>
           </nav>
@@ -57,6 +58,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
               <li><Link href="/#faq">Najczęstsze pytania</Link></li>
               <li><Link href="/#inne-koncerty">Inne koncerty</Link></li>
               <li><Link href="/aktualnosci">Aktualności</Link></li>
+              <li><Link href="/plyty">Płyty CD</Link></li>
               <li><Link href="/dla-mediow">Dla mediów</Link></li>
               <li><Link href="/o-nas">O nas</Link></li>
               <li><Link href="/kontakt">Kontakt</Link></li>

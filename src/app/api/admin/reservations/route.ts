@@ -15,6 +15,12 @@ const Body = z.discriminatedUnion("action", [
     seatIds: z.array(z.number().int().positive()).max(50).optional(), qty: z.number().int().min(1).max(50).optional(),
     email: z.string().trim().email().max(200), fullName: z.string().trim().min(3).max(120),
     phone: z.string().trim().max(30).optional(), note: z.string().trim().max(1000).optional(), send: z.boolean().default(true),
+    /** bilet kolekcjonerski z wysyłką (koszt dostawy doliczany do płatności) */
+    delivery: z.discriminatedUnion("method", [
+      z.object({ method: z.literal("email") }),
+      z.object({ method: z.literal("paczkomat"), locker: z.string().trim().min(4).max(12) }),
+      z.object({ method: z.literal("kurier"), street: z.string().trim().min(3).max(200), postcode: z.string().trim().regex(/^\d{2}-\d{3}$/), city: z.string().trim().min(2).max(100) }),
+    ]).optional(),
   }),
   z.object({ action: z.literal("resend"), id: Id }),
   z.object({ action: z.literal("extend"), id: Id }),
@@ -36,10 +42,19 @@ export async function POST(req: Request) {
     });
     if (error) return rpcFail(error);
     const id = (data as { id: string }).id;
+    if (b.delivery && b.delivery.method !== "email") {
+      const d = b.delivery;
+      const { error: de } = await db().rpc("set_order_delivery", {
+        p_order_id: id, p_method: d.method, p_name: b.fullName, p_phone: b.phone ?? "",
+        p_street: d.method === "kurier" ? d.street : null, p_postcode: d.method === "kurier" ? d.postcode : null, p_city: d.method === "kurier" ? d.city : null,
+        p_locker: d.method === "paczkomat" ? d.locker : null, p_staff: true,
+      });
+      if (de) { await db().rpc("mark_order_failed", { p_order_id: id, p_status: "cancelled" }); return rpcFail(de); }
+    }
     const r = (await reservationById(id))!;
     let emailed = false, emailError: string | null = null;
     if (b.send) { try { await sendReservationEmail(r, "new"); emailed = true; } catch (e) { emailError = (e as Error).message; } }
-    await audit(u, "reservation_create", "order", id, { email: r.email, seats: r.items.length, total: r.total_grosze, emailed });
+    await audit(u, "reservation_create", "order", id, { email: r.email, seats: r.items.length, total: r.total_grosze, emailed, delivery: b.delivery?.method ?? "email" });
     return ok({ id, link: reservationLink(r), emailed, emailError });
   }
 

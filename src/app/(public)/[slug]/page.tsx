@@ -1,3 +1,4 @@
+import { shippingMethods } from "@/lib/shop";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -56,9 +57,11 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       breadcrumbs([{ name: "Strona główna", url: `${site()}/` }, { name: `${c.artistShort} – ${c.program}`, url: `${site()}/${e.slug}` }]),
       faqPage(c.faq),
     ];
-    return <ConcertPage e={e} c={c} jsonLd={jsonLdScript(graph)} />;
+    const gaShip = e.collector_enabled ? (await shippingMethods()).map((x) => ({ code: x.code, name: x.name, price_grosze: x.price_grosze })) : [];
+    return <ConcertPage e={e} c={c} jsonLd={jsonLdScript(graph)} shipping={gaShip} />;
   }
-  const [all, avail] = await Promise.all([getEvents(), availability(e.slug)]);
+  const [all, avail, shipAll] = await Promise.all([getEvents(), availability(e.slug), e.collector_enabled ? shippingMethods() : Promise.resolve([])]);
+  const ship = shipAll.map((x) => ({ code: x.code, name: x.name, price_grosze: x.price_grosze }));
   const pc = priceChange(e);
   const soonTitle = soonLabel(e) === "Sprzedaż wkrótce" ? undefined : soonLabel(e);
   const v = VENUES[e.venue.slug];
@@ -92,7 +95,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       <div className="wrap" id="wybor-miejsc">
         <h2 className="pick-h">{e.sales_open ? "Wybierz miejsca na planie sali" : "Plan sali"}</h2>
         {!e.sales_open && <p className="soon-note" style={{ marginTop: 0 }}>{soonTitle ?? "Sprzedaż biletów ruszy wkrótce"} – wtedy wybierzesz tu miejsca.{e.show_prices ? "" : " Ceny ogłosimy razem ze startem sprzedaży."}</p>}
-        <SeatPicker slug={e.slug} title={e.title} maxPerOrder={e.max_per_order} levels={e.venue.layout.levels} seatRadius={e.venue.layout.seatRadius} categories={e.categories} salesOpen={e.sales_open} showPrices={e.show_prices} soonTitle={soonTitle} reducedEnabled={e.reduced_enabled} reducedInfo={e.reduced_info} />
+        <SeatPicker slug={e.slug} title={e.title} maxPerOrder={e.max_per_order} levels={e.venue.layout.levels} seatRadius={e.venue.layout.seatRadius} categories={e.categories} salesOpen={e.sales_open} showPrices={e.show_prices} soonTitle={soonTitle} reducedEnabled={e.reduced_enabled} reducedInfo={e.reduced_info} shipping={e.collector_enabled ? ship : []} />
         {pc && <p className="note" style={{ marginTop: 12 }}>Ceny obowiązują do {whenPl(pc.at)}. Od tego momentu: {pc.cats.map((c) => `${c.name} – ${zl(c.to)}`).join(", ")}.</p>}
       </div>
 

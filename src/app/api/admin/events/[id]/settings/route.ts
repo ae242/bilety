@@ -21,6 +21,8 @@ const B = z.object({
   next_prices: z.record(z.string().max(20), z.number().int().min(0).max(10_000_00).nullable()).optional(),
   /** bilety ulgowe: włącznik, ceny ulgowe kategorii (null = brak ulgi), kto ma prawo do ulgi */
   reduced_enabled: z.boolean().optional(),
+  /** bilety kolekcjonerskie z wysyłką */
+  collector_enabled: z.boolean().optional(),
   reduced_prices: z.record(z.string().max(20), z.number().int().min(0).max(10_000_00).nullable()).optional(),
   reduced_info: z.string().trim().max(200).nullable().optional(),
   /** tekst „Przed wejściem” na bilecie (null/pusty = domyślny) */
@@ -34,7 +36,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
   const p = B.safeParse(await body(req));
   if (!isId(id) || !p.success) return fail("INVALID_INPUT");
-  const { starts_at, doors_at, sales_open, show_prices, prices, sales_from, sales_end, price_change_at, next_prices, reduced_enabled, reduced_prices, reduced_info, entry_note } = p.data;
+  const { collector_enabled, starts_at, doors_at, sales_open, show_prices, prices, sales_from, sales_end, price_change_at, next_prices, reduced_enabled, reduced_prices, reduced_info, entry_note } = p.data;
 
   const { data: before } = await db().from("events").select("starts_at,doors_at,sales_open,show_prices,sales_from,sales_end,price_change_at,categories:price_categories(code,price_grosze,next_price_grosze)").eq("id", id).maybeSingle();
   if (!before) return fail("EVENT_NOT_FOUND", 404);
@@ -79,6 +81,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
   const dates: Record<string, string | boolean | null> = {};
   if (reduced_enabled !== undefined) dates.reduced_enabled = reduced_enabled;
+  if (collector_enabled !== undefined) dates.collector_enabled = collector_enabled;
   if (reduced_info !== undefined) dates.reduced_info = reduced_info || null;
   if (entry_note !== undefined) dates.entry_note = entry_note || null;
   if (starts_at !== undefined && t(starts_at) !== t(before.starts_at)) dates.starts_at = starts_at;

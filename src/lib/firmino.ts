@@ -105,7 +105,7 @@ export async function issueOrderDoc(orderId: string): Promise<IssuedDoc | null> 
   if (ce) throw ce;
 
   const { data: o, error } = await db().from("orders")
-    .select("id,email,full_name,paid_at,invoice_requested,buyer_nip,buyer_name,buyer_street,buyer_postcode,buyer_city,doc_type,doc_firmino_id,doc_number,event:events(title,starts_at,venue:venues(name,city)),items:order_items(category_name,price_grosze,ticket_type,seat:seats(section))")
+    .select("id,email,full_name,paid_at,delivery,shipping_grosze,invoice_requested,buyer_nip,buyer_name,buyer_street,buyer_postcode,buyer_city,doc_type,doc_firmino_id,doc_number,event:events(title,starts_at,venue:venues(name,city)),items:order_items(category_name,price_grosze,ticket_type,seat:seats(section))")
     .eq("id", orderId).single();
   if (error || !o) throw error ?? new Error("ORDER_NOT_FOUND");
 
@@ -136,7 +136,11 @@ export async function issueOrderDoc(orderId: string): Promise<IssuedDoc | null> 
         documentDate: date,
         saleDate: date,
         customer: { id: customerId },
-        items: [...lines.values()].map((l) => ({ name: l.name, unit: "szt", vatRate: cfg.vatRate, price: (l.price / 100).toFixed(2), quantity: String(l.quantity) })),
+        items: [
+          ...[...lines.values()].map((l) => ({ name: l.name, unit: "szt", vatRate: cfg.vatRate, price: (l.price / 100).toFixed(2), quantity: String(l.quantity) })),
+          // bilet kolekcjonerski: dostawa jako osobna pozycja ze stawką VAT biletu (świadczenie pomocnicze)
+          ...(o.shipping_grosze > 0 ? [{ name: o.delivery === "paczkomat" ? "Dostawa biletów – Paczkomat InPost" : "Dostawa biletów – kurier", unit: "usł", vatRate: cfg.vatRate, price: (o.shipping_grosze / 100).toFixed(2), quantity: "1" }] : []),
+        ],
         payment: { method: cfg.paymentMethod, termDate: date },
         printNotes: [`Zamówienie ${o.id.slice(0, 8).toUpperCase()}`, type === "par" ? [o.full_name, o.email].filter(Boolean).join(", ") : null, "bilety.elfandango.pl · zapłacono online"].filter(Boolean).join(" · ").slice(0, 500),
       });
@@ -167,3 +171,44 @@ export async function firminoPing(): Promise<{ ok: boolean; error?: string }> {
 
 export const docLabel = (t: "par" | "fas") => (t === "fas" ? "Faktura" : "Paragon");
 export const docFilename = (d: IssuedDoc, orderId: string) => `${d.type === "fas" ? "faktura" : "paragon"}-${(d.number ?? orderId.slice(0, 8)).replace(/[^\w.-]+/g, "-")}.pdf`;
+
+/** Paragon do opłaconego zamówienia ze sklepu (płyty + dostawa, VAT według pozycji). Zwraca null bez konfiguracji Firmino. */
+export async function issueShopDoc(orderId: string): Promise<IssuedDoc | null> {
+  const cfg = env.firmino();
+  if (!cfg) return null;
+  const { data: o, error } = await db().from("shop_orders")
+    .select("id,ref,email,full_name,paid_at,delivery,shipping_grosze,doc_firmino_id,doc_number,items:shop_order_items(title,qty,price_grosze,vat_rate)")
+    .eq("id", orderId).single();
+  if (error || !o) throw error ?? new Error("ORDER_NOT_FOUND");
+  if (o.doc_firmino_id) return { type: "par", number: o.doc_number, pdf: await downloadPdf(Number(o.doc_firmino_id)) };
+  // ten sam paragon nie może powstać dwa razy: zajmujemy zamówienie znacznikiem „busy”
+  const { data: claimed } = await db().from("shop_orders").update({ doc_status: "busy" }).eq("id", orderId).is("doc_firmino_id", null).or("doc_status.is.null,doc_status.eq.error").select("id");
+  if (!claimed?.length) return null;
+  try {
+    const items = o.items as unknown as { title: string; qty: number; price_grosze: number; vat_rate: number }[];
+    const main = Math.max(...items.map((i) => i.vat_rate)); // dostawa dzieli stawkę VAT towaru
+    const date = day(o.paid_at ?? new Date());
+    const doc = await call<Doc>("sale-documents/add", {
+      documentType: "par", priceType: "gross", documentDate: date, saleDate: date,
+      customer: { id: await retailCustomerId() },
+      items: [
+        ...items.map((i) => ({ name: `Płyta CD: ${i.title}`.slice(0, 250), unit: "szt", vatRate: String(i.vat_rate), price: (i.price_grosze / 100).toFixed(2), quantity: String(i.qty) })),
+        ...(o.shipping_grosze > 0 ? [{ name: o.delivery === "paczkomat" ? "Dostawa – Paczkomat InPost" : "Dostawa kurierska", unit: "usł", vatRate: String(main), price: (o.shipping_grosze / 100).toFixed(2), quantity: "1" }] : []),
+      ],
+      payment: { method: cfg.paymentMethod, termDate: date },
+      printNotes: `Zamówienie ${o.ref} · ${[o.full_name, o.email].join(", ")} · bilety.elfandango.pl/plyty · zapłacono online`.slice(0, 500),
+    });
+    const id = Number(doc.id);
+    if (!id) throw new FirminoError(`Firmino nie zwróciło id dokumentu: ${JSON.stringify(doc).slice(0, 200)}`);
+    let number = docNumber(doc);
+    await db().from("shop_orders").update({ doc_firmino_id: id, doc_number: number, doc_type: "par" }).eq("id", orderId);
+    try { await call(`sale-documents/payoff/${id}`); } catch (e) { console.warn("Firmino: rozliczenie dokumentu", id, (e as Error).message); }
+    if (!number) { try { number = docNumber(await call<Doc>(`sale-documents/get/${id}`)); } catch { /* numer nie jest konieczny */ } }
+    const pdf = await downloadPdf(id);
+    await db().from("shop_orders").update({ doc_status: "issued", doc_number: number, doc_error: null, doc_issued_at: new Date().toISOString() }).eq("id", orderId);
+    return { type: "par", number, pdf };
+  } catch (e) {
+    await db().from("shop_orders").update({ doc_status: "error", doc_error: (e as Error).message.slice(0, 500) }).eq("id", orderId);
+    throw e;
+  }
+}

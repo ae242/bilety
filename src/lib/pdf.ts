@@ -179,3 +179,84 @@ export async function ticketsPdf(order: OrderView): Promise<Uint8Array> {
   }
   return pdf.save();
 }
+
+/**
+ * Bilety kolekcjonerskie do druku: format DL (210 × 99 mm, poziomo), jeden bilet na stronę.
+ * `blank` = druk na gotowym blankiecie: same dane i kod QR, bez tła, ramek i logo (szata graficzna jest na blankiecie).
+ * Drukować w skali 100% („rzeczywisty rozmiar”), bez dopasowania do strony.
+ */
+export async function collectorTicketsPdf(order: OrderView, opts: { blank?: boolean } = {}): Promise<Uint8Array> {
+  const pdf = await PDFDocument.create();
+  pdf.registerFontkit(fontkit);
+  pdf.setTitle(`Bilety kolekcjonerskie – ${order.event.title} – ${order.id.slice(0, 8).toUpperCase()}`);
+  const [reg, bold, cond] = await Promise.all(
+    ["DejaVuSans.ttf", "DejaVuSans-Bold.ttf", "DejaVuSansCondensed-Bold.ttf"].map(async (f) => pdf.embedFont(await readFile(join(fontDir, f)), { subset: true })),
+  );
+  const logo = opts.blank ? null : await pdf.embedPng(await readFile(join(process.cwd(), "src/assets/fandango-logo.png")));
+  const org = env.organizer();
+  const ev = order.event, v = ev.venue;
+  const mm = (x: number) => (x * 72) / 25.4;
+  const PW = mm(210), PH = mm(99);
+  const valid = order.tickets.filter((t) => t.status !== "void");
+  const [headline, subtitle] = splitTitle(ev.title);
+
+  for (const [i, t] of valid.entries()) {
+    const item = order.items.find((it) => it.seat_id === t.seat_id)!;
+    const page = pdf.addPage([PW, PH]);
+    const stubW = mm(62);              // odcinek kontrolny z kodem QR po prawej
+    const M = mm(8), mainW = PW - stubW - 2 * M;
+    if (!opts.blank) {
+      page.drawRectangle({ x: 0, y: 0, width: PW - stubW, height: PH, color: INK });
+      page.drawRectangle({ x: 0, y: PH - mm(3), width: PW - stubW, height: mm(3), color: ACCENT });
+      page.drawLine({ start: { x: PW - stubW, y: mm(4) }, end: { x: PW - stubW, y: PH - mm(4) }, thickness: 1, color: MUTED, dashArray: [4, 3] });
+    }
+    const light = opts.blank ? INK : rgb(1, 1, 1);
+    const accent = opts.blank ? INK : rgb(1, 0.6, 0.55);
+    let y = PH - mm(12);
+    if (logo) page.drawImage(logo, { x: PW - stubW - M - mm(14), y: PH - M - mm(16), width: mm(14), height: mm(14) });
+    const kick = fit(`BILET KOLEKCJONERSKI · ${v.name} · ${v.hall}`.toUpperCase(), bold, 7.5, mainW - mm(18), 6);
+    page.drawText(kick.text, { x: M, y, size: kick.size, font: bold, color: accent });
+    y -= mm(10);
+    const h = fit(headline, cond, 30, mainW - mm(18), 16);
+    page.drawText(h.text, { x: M, y, size: h.size, font: cond, color: light });
+    if (subtitle) { y -= mm(7); const st = fit(subtitle, cond, 15, mainW, 9); page.drawText(st.text, { x: M, y, size: st.size, font: cond, color: accent }); }
+    y -= mm(8);
+    const when = `${dateLong(ev.starts_at)} · godz. ${time(ev.starts_at)}${ev.doors_at ? ` · drzwi ${time(ev.doors_at)}` : ""}`;
+    const w1 = fit(when.charAt(0).toUpperCase() + when.slice(1), reg, 10, mainW, 7);
+    page.drawText(w1.text, { x: M, y, size: w1.size, font: reg, color: light });
+    y -= mm(5);
+    const a1 = fit([v.street, v.postal_code, v.city].filter(Boolean).join(", "), reg, 8, mainW, 6.5);
+    page.drawText(a1.text, { x: M, y, size: a1.size, font: reg, color: opts.blank ? MUTED : rgb(0.78, 0.78, 0.8) });
+
+    // sektor / rząd / miejsce (albo bilet nienumerowany) + cena
+    const ga = isGa(item.seat.section);
+    const reduced = item.ticket_type === "reduced";
+    const cells: [string, string][] = ga
+      ? [["Bilet", reduced ? "Ulgowy" : item.price_grosze === 0 ? "Zaproszenie" : "Normalny"], ["Miejsce", "Nienumerowane"], ["Cena", item.price_grosze === 0 ? "—" : zl(item.price_grosze)]]
+      : [["Sektor", item.seat.section], ["Rząd", item.seat.row_label], ["Miejsce", String(item.seat.number)], ["Cena", item.price_grosze === 0 ? "—" : zl(item.price_grosze)]];
+    const wts = ga ? [1, 1.4, 1] : [2.2, 0.8, 0.9, 1.1], wsum = wts.reduce((a, b) => a + b, 0), cy = mm(16);
+    cells.forEach(([k, val], c) => {
+      const cw = (mainW * wts[c]) / wsum, cx = M + (mainW * wts.slice(0, c).reduce((a, b) => a + b, 0)) / wsum;
+      page.drawText(k.toUpperCase(), { x: cx, y: cy + mm(8), size: 6.5, font: reg, color: opts.blank ? MUTED : rgb(0.7, 0.7, 0.72) });
+      const f = fit(val, cond, c === 0 && !ga ? 13 : 18, cw - mm(3), 8);
+      page.drawText(f.text, { x: cx, y: cy, size: f.size, font: cond, color: c === cells.length - 2 && !ga ? accent : light });
+    });
+    const foot = fit(`${item.category_name}${reduced ? " · bilet ulgowy – okaż dokument" : ""} · ${org.name}`, reg, 6.5, mainW, 5.5);
+    page.drawText(foot.text, { x: M, y: mm(7), size: foot.size, font: reg, color: opts.blank ? MUTED : rgb(0.7, 0.7, 0.72) });
+
+    // odcinek: QR + numer biletu
+    const sx = PW - stubW, qs = mm(36);
+    const png = await QRCode.toBuffer(t.code, { errorCorrectionLevel: "M", margin: 1, width: 420 });
+    page.drawImage(await pdf.embedPng(png), { x: sx + (stubW - qs) / 2, y: PH - mm(10) - qs, width: qs, height: qs });
+    const code = t.code.slice(0, 12).toUpperCase();
+    page.drawText(code, { x: sx + (stubW - cond.widthOfTextAtSize(code, 10)) / 2, y: PH - mm(16) - qs, size: 10, font: cond, color: INK });
+    const seat = ga ? "Wejście ogólne" : `${item.seat.section} · r. ${item.seat.row_label} · m. ${item.seat.number}`;
+    const s1 = fit(seat, bold, 7.5, stubW - mm(6), 5.5);
+    page.drawText(s1.text, { x: sx + (stubW - bold.widthOfTextAtSize(s1.text, s1.size)) / 2, y: PH - mm(21) - qs, size: s1.size, font: bold, color: INK });
+    const s2 = `Zam. ${order.id.slice(0, 8).toUpperCase()} · ${i + 1}/${valid.length}`;
+    page.drawText(s2, { x: sx + (stubW - reg.widthOfTextAtSize(s2, 6.5)) / 2, y: mm(9), size: 6.5, font: reg, color: MUTED });
+    const s3 = "Kod QR działa jeden raz.";
+    page.drawText(s3, { x: sx + (stubW - reg.widthOfTextAtSize(s3, 6.5)) / 2, y: mm(5.5), size: 6.5, font: reg, color: MUTED });
+  }
+  return pdf.save();
+}

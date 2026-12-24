@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  CalendarDays, ChartLine, CircleUser, Hourglass, History, LayoutDashboard, Lock, Mail, Newspaper, Palette, Receipt, Store, Target, UserCog, Users,
+  CalendarDays, ChartLine, Disc3, Truck, CircleUser, Hourglass, History, LayoutDashboard, Lock, Mail, Newspaper, Palette, Receipt, Store, Target, UserCog, Users,
   type LucideIcon,
 } from "lucide-react";
 
-type Item = { href: string; label: string; icon: LucideIcon; tone: string; badge?: "articles" | "reservations"; admin?: boolean };
+type Item = { href: string; label: string; icon: LucideIcon; tone: string; badge?: "articles" | "reservations" | "shipping"; admin?: boolean };
 type Group = { title?: string; items: Item[] };
 
 /** Menu panelu w kolejności pracy: najpierw sprzedaż, potem analityka, treści i ustawienia. Kolor ikony = grupa. */
@@ -19,6 +19,10 @@ const GROUPS: Group[] = [
     { href: "/admin/grupy", label: "Grupy", icon: Users, tone: "coral" },
     { href: "/admin/pule", label: "Bileterie", icon: Store, tone: "coral" },
     { href: "/admin/blokady", label: "Blokady miejsc", icon: Lock, tone: "coral" },
+  ] },
+  { title: "Sklep i wysyłki", items: [
+    { href: "/admin/wysylki", label: "Wysyłki", icon: Truck, tone: "violet", badge: "shipping" },
+    { href: "/admin/sklep", label: "Płyty i dostawa", icon: Disc3, tone: "violet", admin: true },
   ] },
   { title: "Analityka", items: [
     { href: "/admin/plan", label: "Plan sprzedaży", icon: Target, tone: "teal" },
@@ -36,7 +40,7 @@ const GROUPS: Group[] = [
   ] },
 ];
 
-export default function Nav({ isAdmin, badges = {} }: { isAdmin: boolean; badges?: Partial<Record<"articles" | "reservations", number>> }) {
+export default function Nav({ isAdmin, badges = {} }: { isAdmin: boolean; badges?: Partial<Record<"articles" | "reservations" | "shipping", number>> }) {
   const path = usePathname();
   const active = (href: string) => (href === "/admin" ? path === "/admin" : path === href || path.startsWith(href + "/") || (href === "/admin/wydarzenia" && path.startsWith("/admin/sala/")) || (href === "/admin/grupy" && path.startsWith("/admin/przydzial/")));
   return (

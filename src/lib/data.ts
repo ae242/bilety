@@ -7,7 +7,7 @@ export type Venue = {
 };
 export type Category = { code: string; name: string; description: string | null; price_grosze: number; color: string; next_price_grosze?: number | null; reduced_price_grosze?: number | null };
 export type EventFull = {
-  id: string; slug: string; title: string; description: string | null; starts_at: string; doors_at: string | null;
+  id: string; slug: string; title: string; description: string | null; starts_at: string; doors_at: string | null; collector_enabled?: boolean;
   sales_open: boolean; sales_start?: string | null; max_per_order: number; hold_minutes: number; venue: Venue; categories: Category[];
   /** false = ceny ukryte („sprzedaż wkrótce”): price_grosze w kategoriach jest wtedy 0 i nie trafia na stronę. */
   show_prices: boolean;
@@ -49,7 +49,7 @@ export function priceChange(e: EventFull): { at: string; cats: { name: string; f
   return cats.length ? { at: e.price_change_at, cats } : null;
 }
 
-const SELECT = "id,slug,title,description,starts_at,doors_at,sales_open,show_prices,sales_start,sales_end,sales_from,price_change_at,reduced_enabled,reduced_info,info_updated_at,series,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,next_price_grosze,reduced_price_grosze,color,sort)";
+const SELECT = "id,slug,title,description,starts_at,doors_at,collector_enabled,sales_open,show_prices,sales_start,sales_end,sales_from,price_change_at,reduced_enabled,reduced_info,info_updated_at,series,max_per_order,hold_minutes,venue:venues(*),categories:price_categories(code,name,description,price_grosze,next_price_grosze,reduced_price_grosze,color,sort)";
 
 /** Wprowadza ceny, których termin zmiany minął (cena w bazie pozostaje jedynym źródłem). */
 async function applyPriceChanges() {
@@ -104,6 +104,7 @@ function sortCats(e: EventFull): EventFull {
 
 export type OrderView = {
   id: string; public_token: string; status: string; source?: string; email: string; full_name: string; total_grosze: number;
+  delivery?: "email" | "paczkomat" | "kurier"; shipping_grosze?: number; ship_name?: string | null; ship_phone?: string | null; ship_street?: string | null; ship_postcode?: string | null; ship_city?: string | null; ship_locker?: string | null; shipped_at?: string | null; tracking_no?: string | null;
   provider: string | null; provider_payment_id: string | null; created_at: string; paid_at: string | null; emailed_at: string | null;
   event: { slug: string; title: string; starts_at: string; doors_at: string | null; entry_note?: string | null; reduced_info?: string | null; venue: Pick<Venue, "name" | "hall" | "street" | "postal_code" | "city"> };
   items: { seat_id: number; category_name: string; price_grosze: number; ticket_type?: "normal" | "reduced"; seat: { section: string; row_label: string; number: number } }[];
@@ -114,7 +115,7 @@ export async function getOrderByToken(token: string): Promise<OrderView | null> 
   if (!/^[0-9a-f]{64}$/.test(token)) return null;
   const { data, error } = await db()
     .from("orders")
-    .select("id,public_token,status,source,email,full_name,total_grosze,provider,provider_payment_id,created_at,paid_at,emailed_at,event:events(slug,title,starts_at,doors_at,entry_note,reduced_info,venue:venues(name,hall,street,postal_code,city)),items:order_items(seat_id,category_name,price_grosze,ticket_type,seat:seats(section,row_label,number)),tickets(id,code,seat_id,status)")
+    .select("id,public_token,status,source,email,full_name,total_grosze,delivery,shipping_grosze,ship_name,ship_phone,ship_street,ship_postcode,ship_city,ship_locker,shipped_at,tracking_no,provider,provider_payment_id,created_at,paid_at,emailed_at,event:events(slug,title,starts_at,doors_at,entry_note,reduced_info,venue:venues(name,hall,street,postal_code,city)),items:order_items(seat_id,category_name,price_grosze,ticket_type,seat:seats(section,row_label,number)),tickets(id,code,seat_id,status)")
     .eq("public_token", token)
     .maybeSingle();
   if (error) throw error;

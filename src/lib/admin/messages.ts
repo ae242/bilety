@@ -42,6 +42,10 @@ export const ADMIN_ERRORS: Record<string, string> = {
   BAD_ORIGIN: "Odrzucono żądanie z innej strony.",
   CATEGORY_NOT_FOUND: "Nie ma takiej kategorii w tym wydarzeniu.",
   CATEGORY_IN_USE: "Tej kategorii mają jeszcze miejsca. Najpierw przypisz je do innej kategorii, potem usuń.",
+  SHIPPING_INVALID: "Sprawdź dane wysyłki: kod Paczkomatu (np. WRO01M) albo adres, oraz telefon klienta (min. 9 cyfr).",
+  SHIPPING_UNAVAILABLE: "Ten sposób dostawy jest wyłączony (Sklep i wysyłki).",
+  COLLECTOR_UNAVAILABLE: "Na to wydarzenie nie ma biletów kolekcjonerskich.",
+  ORDER_NOT_PENDING: "To zamówienie nie czeka już na płatność.",
   DB_ERROR: "Błąd bazy danych. Spróbuj ponownie.",
   EMAIL_NOT_CONFIGURED: "Wysyłka e-maili nie jest jeszcze skonfigurowana (brak RESEND_API_KEY).",
 };
