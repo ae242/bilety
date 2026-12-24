@@ -15,12 +15,12 @@ export default async function CategoriesPage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const ev = (await adminEvents()).find((e) => e.slug === slug);
   if (!ev) notFound();
-  const [{ data: cats }, { data: es }] = await Promise.all([
-    db().from("price_categories").select("id,code,name,description,color,price_grosze,sort").eq("event_id", ev.id).order("sort"),
-    db().from("event_seats").select("category_id").eq("event_id", ev.id).range(0, 9999),
-  ]);
-  const count = new Map<number, number>();
-  for (const r of es ?? []) count.set(r.category_id, (count.get(r.category_id) ?? 0) + 1);
+  const { data: cats } = await db().from("price_categories").select("id,code,name,description,color,price_grosze,sort").eq("event_id", ev.id).order("sort");
+  // Liczba miejsc w kategorii: count po stronie bazy (bez limitu 1000 wierszy na zapytanie).
+  const count = new Map<number, number>(await Promise.all((cats ?? []).map(async (c) => {
+    const { count: n } = await db().from("event_seats").select("seat_id", { count: "exact", head: true }).eq("event_id", ev.id).eq("category_id", c.id);
+    return [c.id, n ?? 0] as [number, number];
+  })));
   const list = (cats ?? []).map((c) => ({ code: c.code, name: c.name, description: c.description, color: c.color, price_grosze: c.price_grosze, seats: count.get(c.id) ?? 0 }));
   const ga = !!ev.venue.layout.generalAdmission;
   return (
