@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import LockerPicker from "./LockerPicker";
 
 export type ShipOption = { code: "paczkomat" | "kurier"; name: string; price_grosze: number };
 export type DeliveryValue =
@@ -29,11 +30,7 @@ export default function DeliveryFields({ options, allowEmail, emailLabel, onMeth
         <label key={o.code} className="ship-opt"><input type="radio" name="ship_method" value={o.code} checked={m === o.code} onChange={() => pick(o.code, o.price_grosze)} />
           <span><b>{allowEmail ? `Bilet kolekcjonerski – ${o.code === "paczkomat" ? "Paczkomat InPost" : "kurier"}` : o.name}</b><small>{allowEmail ? "drukowany bilet wysyłamy pocztą · " : ""}dostawa {zl(o.price_grosze)}</small></span></label>
       ))}
-      {m === "paczkomat" && <>
-        <label htmlFor="ship_locker">Kod Paczkomatu</label>
-        <input id="ship_locker" name="ship_locker" type="text" required pattern="[A-Za-z]{3}[0-9]{1,3}[A-Za-z]{0,3}" placeholder="np. WRO01M" autoCapitalize="characters" maxLength={12} />
-        <p className="note" style={{ margin: "2px 0 0" }}>Kod znajdziesz na <a href="https://inpost.pl/znajdz-paczkomat" target="_blank" rel="noreferrer">mapie Paczkomatów InPost</a> (np. WRO01M). Powiadomienie o paczce przyjdzie SMS-em na podany telefon.</p>
-      </>}
+      {m === "paczkomat" && <LockerPicker />}
       {m === "kurier" && <>
         <label htmlFor="ship_street">Ulica i numer</label><input id="ship_street" name="ship_street" type="text" required minLength={3} autoComplete="street-address" />
         <div className="ship-row">
