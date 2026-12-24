@@ -21,6 +21,7 @@ export const ADMIN_ERRORS: Record<string, string> = {
   EMAIL_FAILED: "Nie udało się wysłać maila. Spróbuj ponownie albo skopiuj link i wyślij go sam.",
   SALES_WINDOW_INVALID: "Początek sprzedaży musi być wcześniej niż jej koniec.",
   SALES_END_AFTER_CONCERT: "Koniec sprzedaży online nie może być po koncercie.",
+  DOORS_AFTER_START: "Otwarcie drzwi musi być przed rozpoczęciem koncertu.",
   PRICE_CHANGE_NO_PRICES: "Podaj nowe ceny albo usuń datę zmiany ceny.",
   PRICE_CHANGE_NO_DATE: "Podaj, od kiedy mają obowiązywać nowe ceny.",
   REDUCED_NO_PRICES: "Wpisz cenę ulgową co najmniej w jednej kategorii albo wyłącz bilety ulgowe.",
@@ -39,6 +40,8 @@ export const ADMIN_ERRORS: Record<string, string> = {
   FIRMINO_NOT_CONFIGURED: "Firmino nie jest podłączone – dodaj FIRMINO_LOGIN i FIRMINO_PASSWORD w Vercelu.",
   DOC_NOT_AVAILABLE: "Dokument nie dotyczy tego zamówienia albo właśnie jest wystawiany – spróbuj za chwilę.",
   BAD_ORIGIN: "Odrzucono żądanie z innej strony.",
+  CATEGORY_NOT_FOUND: "Nie ma takiej kategorii w tym wydarzeniu.",
+  CATEGORY_IN_USE: "Tej kategorii mają jeszcze miejsca. Najpierw przypisz je do innej kategorii, potem usuń.",
   DB_ERROR: "Błąd bazy danych. Spróbuj ponownie.",
   EMAIL_NOT_CONFIGURED: "Wysyłka e-maili nie jest jeszcze skonfigurowana (brak RESEND_API_KEY).",
 };

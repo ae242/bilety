@@ -20,16 +20,19 @@ type Props = {
   pick?: { orderRef: string; onPick: (s: PickedSeat) => void };
   /** Tryb zaznaczania wielu wolnych miejsc (np. nowa rezerwacja 24 h) – zwraca listę zaznaczonych. */
   select?: (seats: PickedSeat[]) => void;
+  /** Tryb przypisywania miejsc do kategorii cen (edytor kategorii). */
+  assign?: boolean;
 };
 
 const zl = (g: number) => (g / 100).toLocaleString("pl-PL") + " zł";
 
-export default function AdminSeatMap({ eventId, levels, seatRadius, categories, allocation, pick, select }: Props) {
+export default function AdminSeatMap({ eventId, levels, seatRadius, categories, allocation, pick, select, assign }: Props) {
   const router = useRouter();
   const [seats, setSeats] = useState<Seat[]>([]);
   const [names, setNames] = useState<Record<string, { name: string; kind: string }>>({});
   const [lvl, setLvl] = useState(levels[0].id);
-  const [mode, setMode] = useState<"state" | "price">("state");
+  const [mode, setMode] = useState<"state" | "price">(assign ? "price" : "state");
+  const [target, setTarget] = useState(categories[0]?.code ?? "");
   const [sel, setSel] = useState<Set<number>>(new Set());
   const [hover, setHover] = useState("");
   const [zoom, setZoom] = useState(1);
@@ -40,7 +43,7 @@ export default function AdminSeatMap({ eventId, levels, seatRadius, categories, 
   const drag = useRef<{ x: number; y: number; moved: boolean; remove: boolean } | null>(null);
   const cats = useMemo(() => Object.fromEntries(categories.map((c) => [c.code, c])), [categories]);
   const confirmedGroup = allocation?.kind === "group" && allocation.status === "confirmed";
-  const editable = (!!allocation && (allocation.status === "active" || confirmedGroup)) || !!select;
+  const editable = (!!allocation && (allocation.status === "active" || confirmedGroup)) || !!select || !!assign;
   const [ask, setAsk] = useState(false);
 
   const load = useCallback(async () => {
@@ -82,7 +85,8 @@ export default function AdminSeatMap({ eventId, levels, seatRadius, categories, 
     const who = s.alloc && names[s.alloc] ? ` · ${names[s.alloc].name}` : "";
     return `${s.section} · rząd ${s.row} · miejsce ${s.num} · ${c?.name ?? s.cat} ${c ? zl(c.price_grosze) : ""} · ${STATE_LABEL[s.st] ?? s.st}${who}${s.ref ? ` · zam. ${s.ref}` : ""}`;
   };
-  const fill = (s: Seat) => (mode === "price" ? (s.st === "a" ? cats[s.cat]?.color : "var(--taken)") : STATE_COLOR[s.st]);
+  const fill = (s: Seat) => (mode === "price" ? (s.st === "a" || assign ? cats[s.cat]?.color : "var(--taken)") : STATE_COLOR[s.st]);
+  const sold = (s: Seat) => ["s", "g", "ps", "r", "h"].includes(s.st);
 
   function svgPoint(cx: number, cy: number) {
     const ctm = svgRef.current?.getScreenCTM();
@@ -187,7 +191,30 @@ export default function AdminSeatMap({ eventId, levels, seatRadius, categories, 
           {sel.size > 0 && <button type="button" className="btn sm ghost" onClick={() => setSel(new Set())}>Wyczyść</button>}
         </div>
       )}
-      {editable && !select && (
+      {assign && (
+        <div className="toolbar" aria-live="polite">
+          <span className="grow" style={{ fontSize: 14 }}><b>Zaznaczone: {sel.size}</b>{sel.size === 0 && <span className="muted"> · kliknij miejsca albo przeciągnij myszą prostokąt (z Alt – odznacza)</span>}</span>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14 }}>Kategoria
+            <select value={target} onChange={(e) => setTarget(e.target.value)} style={{ minHeight: 36 }}>
+              {categories.map((c) => <option key={c.code} value={c.code}>{c.name} · {zl(c.price_grosze)}</option>)}
+            </select>
+          </label>
+          <button className="btn sm" disabled={busy || !sel.size || !target} onClick={async () => {
+            setBusy(true); setMsg(null);
+            const ids = [...sel];
+            const r = await api(`/api/admin/events/${eventId}/categories`, "POST", { action: "assign", code: target, seatIds: ids });
+            setBusy(false);
+            if (r.ok) {
+              const d = r.data as { changed: number; skipped: number };
+              setMsg({ t: `Przypisano ${d.changed} miejsc do „${cats[target]?.name}”.${d.skipped ? ` ${d.skipped} pominięto (już w tej kategorii albo sprzedane / w zamówieniu – zachowują swoją cenę).` : ""}`, ok: true });
+              setSel(new Set());
+            } else setMsg({ t: r.message });
+            await load(); router.refresh();
+          }}>Przypisz zaznaczone ({sel.size})</button>
+          {sel.size > 0 && <button className="btn sm ghost" onClick={() => setSel(new Set())}>Wyczyść</button>}
+        </div>
+      )}
+      {editable && !select && !assign && (
         <div className="toolbar" aria-live="polite">
           <span className="grow" style={{ fontSize: 14 }}>
             <b>Zaznaczone: {sel.size}</b>
@@ -227,7 +254,7 @@ export default function AdminSeatMap({ eventId, levels, seatRadius, categories, 
             <rect x={level.stage[0]} y={level.stage[1]} width={level.stage[2]} height={level.stage[3]} rx={18} fill="none" style={{ stroke: "var(--stage)" }} strokeWidth={2} />
             <text x={level.stage[0] + level.stage[2] / 2} y={level.stage[1] + level.stage[3] / 2 + 6} textAnchor="middle" style={{ fill: "var(--stage-ink)" }} fontSize={18}>{level.stageLabel ?? "Scena"}</text>
             {list.map((s) => (
-              <circle key={s.id} cx={s.x} cy={s.y} r={seatRadius} className={`seat${mine(s) ? " mine" : ""}${sel.has(s.id) ? " pick" : ""}`} style={{ fill: fill(s), cursor: "inherit" }} />
+              <circle key={s.id} cx={s.x} cy={s.y} r={seatRadius} className={`seat${mine(s) ? " mine" : ""}${sel.has(s.id) ? " pick" : ""}`} style={{ fill: fill(s), cursor: "inherit", opacity: assign && mode === "price" && sold(s) ? 0.35 : undefined }} />
             ))}
             {lasso && <rect className="lasso" x={Math.min(lasso.x0, lasso.x1)} y={Math.min(lasso.y0, lasso.y1)} width={Math.abs(lasso.x1 - lasso.x0)} height={Math.abs(lasso.y1 - lasso.y0)} />}
           </svg>
@@ -237,7 +264,8 @@ export default function AdminSeatMap({ eventId, levels, seatRadius, categories, 
       <div className="keys">
         {mode === "state"
           ? SEAT_STATES.map((s) => <span key={s.key}><i className="sw" style={{ background: s.color }} />{s.label}: {counts[s.key] ?? 0}</span>)
-          : categories.map((c) => <span key={c.code}><i className="sw" style={{ background: c.color }} />{c.name} · {zl(c.price_grosze)}</span>)}
+          : categories.map((c) => <span key={c.code}><i className="sw" style={{ background: c.color }} />{c.name} · {zl(c.price_grosze)}{assign ? ` · ${seats.filter((s) => s.cat === c.code).length} miejsc` : ""}</span>)}
+        {assign && mode === "price" && <span className="muted">przygaszone = sprzedane lub w zamówieniu (kategoria się nie zmieni)</span>}
         {(allocation || pick) && <span><i className="sw" style={{ background: "transparent", outline: "2px solid var(--acc)" }} />obwódka = {pick ? "to zamówienie" : "ten przydział"}</span>}
       </div>
     </section>

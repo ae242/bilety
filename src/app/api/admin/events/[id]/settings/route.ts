@@ -6,6 +6,9 @@ import { audit, requireAdminApi } from "@/lib/admin/auth";
 import { body, fail, isId, ok, rpcFail } from "@/lib/admin/api";
 
 const B = z.object({
+  /** termin koncertu i otwarcie drzwi (ISO z panelu) */
+  starts_at: z.string().datetime({ offset: true }).optional(),
+  doors_at: z.string().datetime({ offset: true }).nullable().optional(),
   sales_open: z.boolean().optional(),
   show_prices: z.boolean().optional(),
   /** kod kategorii → cena w groszach (nowe ceny obowiązują nowe zamówienia; opłacone zostają bez zmian) */
@@ -31,15 +34,18 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
   const p = B.safeParse(await body(req));
   if (!isId(id) || !p.success) return fail("INVALID_INPUT");
-  const { sales_open, show_prices, prices, sales_from, sales_end, price_change_at, next_prices, reduced_enabled, reduced_prices, reduced_info, entry_note } = p.data;
+  const { starts_at, doors_at, sales_open, show_prices, prices, sales_from, sales_end, price_change_at, next_prices, reduced_enabled, reduced_prices, reduced_info, entry_note } = p.data;
 
-  const { data: before } = await db().from("events").select("starts_at,sales_open,show_prices,sales_from,sales_end,price_change_at,categories:price_categories(code,price_grosze,next_price_grosze)").eq("id", id).maybeSingle();
+  const { data: before } = await db().from("events").select("starts_at,doors_at,sales_open,show_prices,sales_from,sales_end,price_change_at,categories:price_categories(code,price_grosze,next_price_grosze)").eq("id", id).maybeSingle();
   if (!before) return fail("EVENT_NOT_FOUND", 404);
 
   const t = (v: string | null | undefined) => (v ? new Date(v).getTime() : null);
+  const startMs = t(starts_at ?? before.starts_at)!;
+  const doorsMs = doors_at !== undefined ? t(doors_at) : t(before.doors_at);
+  if (doorsMs && doorsMs > startMs) return fail("DOORS_AFTER_START");
   const from = sales_from !== undefined ? t(sales_from) : t(before.sales_from), end = sales_end !== undefined ? t(sales_end) : t(before.sales_end);
   if (from && end && from >= end) return fail("SALES_WINDOW_INVALID");
-  if (end && end > new Date(before.starts_at).getTime() + 6 * 3600e3) return fail("SALES_END_AFTER_CONCERT");
+  if (end && end > startMs + 6 * 3600e3) return fail("SALES_END_AFTER_CONCERT");
   const change = price_change_at !== undefined ? price_change_at : before.price_change_at;
   const nextAny = next_prices ? Object.values(next_prices).some((v) => v != null) : (before.categories as { next_price_grosze: number | null }[]).some((c) => c.next_price_grosze != null);
   if (change && !nextAny) return fail("PRICE_CHANGE_NO_PRICES");
@@ -75,6 +81,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (reduced_enabled !== undefined) dates.reduced_enabled = reduced_enabled;
   if (reduced_info !== undefined) dates.reduced_info = reduced_info || null;
   if (entry_note !== undefined) dates.entry_note = entry_note || null;
+  if (starts_at !== undefined && t(starts_at) !== t(before.starts_at)) dates.starts_at = starts_at;
+  if (doors_at !== undefined) dates.doors_at = doors_at;
   if (sales_from !== undefined) dates.sales_from = sales_from;
   if (sales_end !== undefined) dates.sales_end = sales_end;
   if (price_change_at !== undefined) dates.price_change_at = price_change_at;

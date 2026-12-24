@@ -7,7 +7,7 @@ import { DEFAULT_ENTRY_NOTE } from "@/lib/format";
 type Cat = { code: string; name: string; price_grosze: number; next_price_grosze?: number | null; reduced_price_grosze?: number | null };
 type Props = {
   eventId: string; city: string; salesOpen: boolean; showPrices: boolean; categories: Cat[];
-  startsAt: string; salesFrom: string | null; salesEnd: string | null; priceChangeAt: string | null;
+  startsAt: string; doorsAt: string | null; salesFrom: string | null; salesEnd: string | null; priceChangeAt: string | null;
   reducedEnabled: boolean; reducedInfo: string | null; entryNote: string | null;
 };
 const toZl = (g: number) => (g / 100).toFixed(2).replace(".", ",").replace(",00", "");
@@ -38,6 +38,8 @@ export default function EventSettings(p: Props) {
   const [open, setOpen] = useState(false);
   const [sales, setSales] = useState(p.salesOpen);
   const [prices, setPrices] = useState(p.showPrices);
+  const [start, setStart] = useState(toLocal(p.startsAt));
+  const [doors, setDoors] = useState(toLocal(p.doorsAt));
   const [from, setFrom] = useState(toLocal(p.salesFrom));
   const [end, setEnd] = useState(toLocal(p.salesEnd));
   const [change, setChange] = useState(toLocal(p.priceChangeAt));
@@ -73,10 +75,13 @@ export default function EventSettings(p: Props) {
     const hasNext = Object.values(nextParsed).some((v) => v != null);
     if (change && !hasNext) { setMsg({ t: "Wpisz nowe ceny albo usuń datę zmiany ceny." }); return; }
     if (!change && hasNext) { setMsg({ t: "Podaj, od kiedy obowiązują nowe ceny." }); return; }
+    if (!start) { setMsg({ t: "Podaj datę i godzinę koncertu." }); return; }
+    if (doors && doors > start) { setMsg({ t: "Otwarcie drzwi musi być przed rozpoczęciem koncertu." }); return; }
     if (from && end && from >= end) { setMsg({ t: "Początek sprzedaży musi być wcześniej niż jej koniec." }); return; }
     if (sales && !prices) { setMsg({ t: "Nie można sprzedawać z ukrytymi cenami – włącz też „Pokaż ceny”." }); return; }
     setBusy(true); setMsg(null);
     const r = await api(`/api/admin/events/${p.eventId}/settings`, "POST", {
+      starts_at: fromLocal(start), doors_at: fromLocal(doors),
       sales_open: sales, show_prices: prices, prices: parsed,
       sales_from: fromLocal(from), sales_end: fromLocal(end), price_change_at: fromLocal(change), next_prices: nextParsed,
       reduced_enabled: redOn, reduced_prices: redParsed, reduced_info: redInfo.trim() || null,
@@ -94,13 +99,25 @@ export default function EventSettings(p: Props) {
     : endIso && now >= new Date(endIso).getTime() ? "Sprzedaż online zakończona (minął koniec sprzedaży)."
     : `Sprzedaż trwa${endIso ? ` do ${nice(endIso)}` : " do rozpoczęcia koncertu"}.`;
 
-  if (!open) return <button className="btn sm ghost" onClick={() => setOpen(true)}>Ustawienia sprzedaży i ceny</button>;
+  if (!open) return <button className="btn sm ghost" onClick={() => setOpen(true)}>Termin, sprzedaż i ceny</button>;
   return (
     <div className="toolbar ev-set" style={{ flexDirection: "column", alignItems: "stretch" }}>
-      <b>Ustawienia sprzedaży – {p.city}</b>
+      <b>Termin, sprzedaż i ceny – {p.city}</b>
       <label className="check" style={{ margin: 0 }}><input type="checkbox" checked={sales} onChange={(e) => { setSales(e.target.checked); if (e.target.checked) setPrices(true); }} />Sprzedaż włączona (w ramach dat poniżej)</label>
       <label className="check" style={{ margin: 0 }}><input type="checkbox" checked={prices} disabled={sales} onChange={(e) => setPrices(e.target.checked)} />Pokaż ceny na stronie i w danych dla Google</label>
 
+      <fieldset className="ev-dates">
+        <legend>Termin koncertu <span className="note">(czas polski)</span></legend>
+        <label>Data i godzina rozpoczęcia
+          <input type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} />
+          <span className="note">Zmienia datę na stronie, w Google, na nowych biletach i w mailach.</span>
+        </label>
+        <label>Otwarcie drzwi
+          <input type="datetime-local" value={doors} max={start} onChange={(e) => setDoors(e.target.value)} />
+          <span className="note">Puste = bez godziny otwarcia drzwi.</span>
+        </label>
+        {start && toLocal(p.startsAt) !== start && <p className="note" style={{ gridColumn: "1 / -1", margin: 0 }}>⚠ Nowy termin: {nice(fromLocal(start)!)}. Kupujący, którzy mają już bilety, nie dostaną automatycznie powiadomienia – wyślij im informację osobno (lista w „Zamówieniach online”).</p>}
+      </fieldset>
       <fieldset className="ev-dates">
         <legend>Okres sprzedaży online <span className="note">(czas polski)</span></legend>
         <label>Początek sprzedaży
@@ -108,8 +125,8 @@ export default function EventSettings(p: Props) {
           <span className="note">Puste = od razu po włączeniu sprzedaży.</span>
         </label>
         <label>Koniec sprzedaży
-          <input type="datetime-local" value={end} max={toLocal(p.startsAt)} onChange={(e) => setEnd(e.target.value)} />
-          <span className="note">Puste = do rozpoczęcia koncertu ({nice(p.startsAt)}).</span>
+          <input type="datetime-local" value={end} max={start || toLocal(p.startsAt)} onChange={(e) => setEnd(e.target.value)} />
+          <span className="note">Puste = do rozpoczęcia koncertu ({start ? nice(fromLocal(start)!) : nice(p.startsAt)}).</span>
         </label>
       </fieldset>
       <p className="note" style={{ margin: 0 }}><b>{status}</b></p>

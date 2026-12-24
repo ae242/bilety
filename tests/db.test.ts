@@ -691,3 +691,26 @@ describe("rezerwacje 24 h (obsługa)", () => {
     await db.query(`update events set sales_open = false where id=$1`, [id]);
   });
 });
+
+describe("edytor kategorii cen", () => {
+  const ev = async () => (await db.query<{ id: string }>(`select id from events where slug=$1`, [N])).rows[0].id;
+  it("przypisuje wolne miejsca do nowej kategorii; sprzedanych nie rusza", async () => {
+    const id = await ev();
+    await db.query(`insert into price_categories (event_id, code, name, price_grosze, color, sort) values ($1,'9','Kategoria VIP',49900,'#ffaa00',9)`, [id]);
+    const [a, b] = await seatIds(N, 2);
+    await db.query(`update event_seats set status='sold', order_id=gen_random_uuid() where event_id=$1 and seat_id=$2`, [id, b]);
+    const n = await db.query<{ n: number }>(`select admin_assign_category($1, $2::bigint[], '9') n`, [id, [a, b]]);
+    expect(n.rows[0].n).toBe(1);
+    const c = await db.query<{ code: string }>(`select pc.code from event_seats es join price_categories pc on pc.id=es.category_id where es.event_id=$1 and es.seat_id=$2`, [id, a]);
+    expect(c.rows[0].code).toBe("9");
+    expect(await err(db.query(`select admin_assign_category($1, $2::bigint[], 'nie-ma')`, [id, [a]]))).toContain("CATEGORY_NOT_FOUND");
+  });
+  it("kategorii z miejscami nie da się usunąć; pustą tak", async () => {
+    const id = await ev();
+    expect(await err(db.query(`select admin_delete_category($1, '9')`, [id]))).toContain("CATEGORY_IN_USE");
+    await db.query(`insert into price_categories (event_id, code, name, price_grosze) values ($1,'10','Pusta',100)`, [id]);
+    await db.query(`select admin_delete_category($1, '10')`, [id]);
+    const r = await db.query(`select 1 from price_categories where event_id=$1 and code='10'`, [id]);
+    expect(r.rows).toHaveLength(0);
+  });
+});
