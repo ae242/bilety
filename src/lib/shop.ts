@@ -18,12 +18,12 @@ export type ShopOrder = {
 const SELECT = "id,ref,public_token,status,email,full_name,phone,delivery,ship_name,ship_phone,ship_street,ship_postcode,ship_city,ship_locker,shipping_grosze,total_grosze,provider,provider_payment_id,expires_at,created_at,paid_at,emailed_at,shipped_at,tracking_no,admin_note,doc_status,doc_number,items:shop_order_items(title,qty,price_grosze)";
 
 /**
- * Treści płyt na stronie (okładka, utwory, fragmenty 30 s). Ceny, stan magazynu i aktywność są w bazie (panel → Sklep).
- * Okładka null = okładka zastępcza w kolorach płyty, dopóki nie dostaniemy pliku.
+ * Treści płyt na stronie (okładka, utwory, fragmenty 30 s). Ceny, stan magazynu, aktywność i cena zestawu są w bazie (panel → Sklep).
  */
-export const DISCS: Record<string, { cover: string | null; tone: [string, string]; year?: string; tracks: { title: string; preview?: string }[]; longText: string[] }> = {
+export const DISCS: Record<string, { cover: string; kicker: string; subtitle: string; blurb: string; badges?: [string, string][]; year?: string; navy?: boolean; tracks: { title: string; preview?: string }[] }> = {
   "mix-flamenco": {
-    cover: "/covers/flamenko-bueno.jpg", tone: ["#b3261e", "#f2c14e"],
+    cover: "/covers/flamenko-bueno.jpg", kicker: "Składanka · 8 nagrań", subtitle: "Paco de Lucía, Tomatito, José Mercé i inni",
+    blurb: "Od gitary Paco de Lucíi po współczesne brzmienia. Gra też Manuel Montero, gość pierwszej edycji Festiwalu Flamenco Miasto Krasnali.",
     tracks: [
       { title: "Paco de Lucía – Solo Quiero Caminar" },
       { title: "Michel Camilo, Tomatito – La Fiesta" },
@@ -34,20 +34,20 @@ export const DISCS: Record<string, { cover: string | null; tone: [string, string
       { title: "Danza del Fuego – Por Qué No" },
       { title: "Ultra High Flamenco – Positango" },
     ],
-    longText: [
-      "Osiem nagrań, które pokazują, jak szeroki jest dziś świat flamenco: od gitary Paco de Lucíi i duetu Michela Camilo z Tomatito, przez cante José Mercé, po współczesne brzmienia Ultra High Flamenco i Danza del Fuego.",
-      "Na płycie jest też Manuel Montero – gitarzysta, który zagrał na pierwszej edycji Festiwalu Flamenco Miasto Krasnali we Wrocławiu.",
-    ],
   },
   "los-duendes-mezalians": {
-    cover: "/covers/los-duendes-mezalians.jpg", tone: ["#1f3a5f", "#e8a24a"], year: "2023",
+    cover: "/covers/los-duendes-mezalians.jpg", kicker: "Album · 2023", subtitle: "Los Duendes · na okładce „Misalliance”", year: "2023", navy: true,
+    blurb: "Wrocławski zespół, który założył śpiewak z Sewilli Borja Soto.",
+    badges: [["7. miejsce", "folkowa lista Dobrzyńskiego"], ["1. miejsce", "„Fantasía”, lista Radia Wnet"]],
     tracks: [{ title: "Ederlezi", preview: "/audio/los-duendes-ederlezi-30s.mp3" }],
-    longText: [
-      "Los Duendes to wrocławski zespół, który założył śpiewak z Sewilli Borja Soto. „Mezalians” (na okładce „Misalliance”) to ich album z 2023 roku.",
-      "Album dotarł do 7. miejsca folkowej listy Dobrzyńskiego, a utwór „Fantasía” – do 1. miejsca listy Radia Wnet.",
-    ],
   },
 };
+
+export type Bundle = { slugs: string[]; price_grosze: number; active: boolean };
+export async function shopBundle(): Promise<Bundle | null> {
+  const { data } = await db().from("shop_bundle").select("slugs,price_grosze,active").eq("id", 1).maybeSingle();
+  return (data as Bundle | null) ?? null;
+}
 
 export async function shopProducts(all = false): Promise<Product[]> {
   let q = db().from("products").select("id,slug,title,artist,description,price_grosze,vat_rate,stock,active,sort").order("sort");

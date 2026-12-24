@@ -27,7 +27,7 @@ export default async function ShopOrderPage({ params }: { params: Promise<{ toke
           : "Płatność nie została zakończona. Zamówienie jest anulowane – możesz złożyć je ponownie."}
       </div>
       <ul className="cart">
-        {o.items.map((i) => <li key={i.title}><div><b>{i.title}</b><br />{i.qty} × {zl(i.price_grosze)}</div><span className="p">{zl(i.qty * i.price_grosze)}</span></li>)}
+        {o.items.map((i) => <li key={`${i.title}-${i.price_grosze}`}><div><b>{i.title}</b><br />{i.qty} × {zl(i.price_grosze)}</div><span className="p">{zl(i.qty * i.price_grosze)}</span></li>)}
         <li><div>{o.delivery === "paczkomat" ? "Dostawa – Paczkomat InPost" : "Dostawa kurierska"}</div><span className="p">{zl(o.shipping_grosze)}</span></li>
       </ul>
       <div className="total"><span>Razem</span><span className="big">{zl(o.total_grosze)}</span></div>

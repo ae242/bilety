@@ -9,7 +9,7 @@ const toZl = (g: number) => (g / 100).toFixed(2).replace(".", ",").replace(",00"
 const num = (s: string) => Number(s.replace(/\s/g, "").replace(",", "."));
 
 /** Płyty (cena, stan, opis, widoczność w sprzedaży) i koszty dostawy. */
-export default function ShopAdmin({ products, shipping }: { products: P[]; shipping: S[] }) {
+export default function ShopAdmin({ products, shipping, bundle }: { products: P[]; shipping: S[]; bundle: { price_grosze: number; active: boolean } | null }) {
   const router = useRouter();
   const [msg, setMsg] = useState<{ t: string; ok?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -24,6 +24,16 @@ export default function ShopAdmin({ products, shipping }: { products: P[]; shipp
     const r = await api("/api/admin/shop", "POST", { action: "product", slug: p.slug, price_grosze: Math.round(v * 100), stock: p.st === "" ? null : Number(p.st), active: p.active, description: p.desc.trim() || null });
     setBusy(false);
     setMsg(r.ok ? { t: `Zapisano: ${p.artist} – ${p.title}.`, ok: true } : { t: r.message });
+    if (r.ok) router.refresh();
+  }
+  const [bu, setBu] = useState({ price: bundle ? toZl(bundle.price_grosze) : "", active: bundle?.active ?? false });
+  async function saveB() {
+    const v = num(bu.price);
+    if (!Number.isFinite(v) || v <= 0) { setMsg({ t: "Sprawdź cenę zestawu." }); return; }
+    setBusy(true); setMsg(null);
+    const r = await api("/api/admin/shop", "POST", { action: "bundle", price_grosze: Math.round(v * 100), active: bu.active });
+    setBusy(false);
+    setMsg(r.ok ? { t: "Zapisano zestaw.", ok: true } : { t: r.message });
     if (r.ok) router.refresh();
   }
   async function saveS(i: number) {
@@ -56,6 +66,17 @@ export default function ShopAdmin({ products, shipping }: { products: P[]; shipp
         </table>
       </div>
       <p className="note">Płyta z odznaczonym „W sprzedaży” jest widoczna na /plyty z dopiskiem „Wkrótce w sprzedaży”. Stan magazynu zmniejsza się po każdej opłaconej płycie; przy zerze płyta jest „Wyprzedana”.</p>
+
+      {bundle && <>
+        <h2 className="adm-h2" style={{ marginTop: 26 }}>Zestaw obu płyt</h2>
+        <div className="card row" style={{ padding: 16, gap: 14, flexWrap: "wrap", alignItems: "center" }}>
+          <label style={{ display: "flex", alignItems: "center", gap: 8 }}>Cena zestawu (zł)
+            <input type="text" inputMode="decimal" value={bu.price} onChange={(e) => setBu({ ...bu, price: e.target.value })} style={{ width: 90, textAlign: "right" }} /></label>
+          <label className="check" style={{ margin: 0 }}><input type="checkbox" checked={bu.active} onChange={(e) => setBu({ ...bu, active: e.target.checked })} />aktywny</label>
+          <button type="button" className="btn sm" disabled={busy} onClick={saveB}>Zapisz</button>
+        </div>
+        <p className="note">Po dodaniu obu płyt do koszyka klient płaci cenę zestawu. Działa tylko, gdy obie płyty są w sprzedaży, a cena zestawu jest niższa niż suma cen.</p>
+      </>}
 
       <h2 className="adm-h2" style={{ marginTop: 26 }}>Koszty dostawy</h2>
       <div className="card" style={{ padding: 0, overflowX: "auto" }}>

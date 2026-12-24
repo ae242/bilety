@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DISCS, shippingMethods, shopProducts } from "@/lib/shop";
+import { DISCS, shippingMethods, shopBundle, shopProducts } from "@/lib/shop";
 import { breadcrumbs, jsonLdScript, organization, site } from "@/lib/seo";
 import ShopCart, { type ShopDisc } from "@/components/ShopCart";
 
@@ -11,11 +11,14 @@ export const metadata: Metadata = {
 };
 
 export default async function Plyty() {
-  const [all, shipping] = await Promise.all([shopProducts(true), shippingMethods()]);
+  const [all, shipping, bundle] = await Promise.all([shopProducts(true), shippingMethods(), shopBundle()]);
   const discs: ShopDisc[] = all.filter((p) => DISCS[p.slug]).map((p) => ({
     slug: p.slug, title: p.title, artist: p.artist, description: p.description, price_grosze: p.price_grosze,
     available: p.active && (p.stock == null || p.stock > 0) && shipping.length > 0, soldOut: p.active && p.stock === 0, ...DISCS[p.slug],
   }));
+  const parts = bundle?.active ? discs.filter((d) => bundle.slugs.includes(d.slug) && d.available) : [];
+  const full = parts.reduce((s, d) => s + d.price_grosze, 0);
+  const set = bundle && parts.length === bundle.slugs.length && full > bundle.price_grosze ? { slugs: bundle.slugs, price_grosze: bundle.price_grosze, full_grosze: full } : null;
   const minShip = Math.min(...shipping.map((s) => s.price_grosze));
   const graph = [
     organization(),
@@ -43,12 +46,7 @@ export default async function Plyty() {
   return (
     <main className="wrap shop">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(graph) }} />
-      <header className="shop-h">
-        <p className="kicker">Fandango Polska · płyty CD</p>
-        <h1>Flamenco do słuchania w domu</h1>
-        <p className="lead">Dwie płyty od organizatorów Festiwalu Flamenco Miasto Krasnali. Posłuchaj fragmentów – przycisk ▶ na płycie albo przy utworze – i zamów z dostawą do Paczkomatu InPost ({(shipping.find((s) => s.code === "paczkomat")?.price_grosze ?? 0) / 100} zł) albo kurierem ({((shipping.find((s) => s.code === "kurier")?.price_grosze ?? 0) / 100).toFixed(2).replace(".", ",")} zł).</p>
-      </header>
-      <ShopCart discs={discs} shipping={shipping.map((s) => ({ code: s.code, name: s.name, price_grosze: s.price_grosze }))} />
+      <ShopCart discs={discs} bundle={set} shipping={shipping.map((s) => ({ code: s.code, name: s.name, price_grosze: s.price_grosze }))} />
     </main>
   );
 }

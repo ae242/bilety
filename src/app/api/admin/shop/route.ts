@@ -11,6 +11,7 @@ const B = z.discriminatedUnion("action", [
     price_grosze: z.number().int().min(0).max(100_000_00), stock: z.number().int().min(0).max(100000).nullable(),
     active: z.boolean(), description: z.string().trim().max(600).nullable(),
   }),
+  z.object({ action: z.literal("bundle"), price_grosze: z.number().int().min(1).max(100_000_00), active: z.boolean() }),
   z.object({ action: z.literal("shipping"), code: z.enum(["paczkomat", "kurier"]), price_grosze: z.number().int().min(0).max(1000_00), active: z.boolean() }),
 ]);
 
@@ -26,6 +27,10 @@ export async function POST(req: Request) {
     if (error) return fail("DB_ERROR", 500);
     if (!data?.length) return fail("INVALID_INPUT", 404);
     await audit(u, "product_update", "product", data[0].id, b);
+  } else if (b.action === "bundle") {
+    const { error } = await db().from("shop_bundle").update({ price_grosze: b.price_grosze, active: b.active }).eq("id", 1);
+    if (error) return fail("DB_ERROR", 500);
+    await audit(u, "bundle_update", "bundle", undefined, b);
   } else {
     const { error } = await db().from("shipping_methods").update({ price_grosze: b.price_grosze, active: b.active }).eq("code", b.code);
     if (error) return fail("DB_ERROR", 500);

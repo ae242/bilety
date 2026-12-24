@@ -716,6 +716,17 @@ describe("edytor kategorii cen", () => {
 });
 
 describe("bilety kolekcjonerskie i sklep z płytami", () => {
+  it("zestaw: obie płyty w cenie zestawu, nadwyżka w cenie pojedynczej, stan magazynu liczony razem", async () => {
+    await db.query(`update products set active = true, price_grosze = 4900, stock = 10`);
+    await db.query(`update shop_bundle set active = true, price_grosze = 8899`);
+    const o = (await db.query<{ id: string; total_grosze: number; shipping_grosze: number }>(`select id, total_grosze, shipping_grosze from create_shop_order('[{"slug":"mix-flamenco","qty":2},{"slug":"los-duendes-mezalians","qty":1}]'::jsonb, 'a@b.pl', 'Anna Nowak', null, false, 'paczkomat', 'Anna Nowak', '600100200', null, null, null, 'WRO01M')`)).rows[0];
+    expect(o.total_grosze).toBe(8899 + 4900 + o.shipping_grosze);
+    await db.query(`select mark_shop_order_paid('${o.id}')`);
+    const stock = (await db.query<{ stock: number }>(`select stock from products order by sort`)).rows.map((r) => r.stock);
+    expect(stock).toEqual([8, 9]);
+    const one = (await db.query<{ total_grosze: number; shipping_grosze: number }>(`select total_grosze, shipping_grosze from create_shop_order('[{"slug":"mix-flamenco","qty":1}]'::jsonb, 'a@b.pl', 'Anna Nowak', null, false, 'paczkomat', 'Anna Nowak', '600100200', null, null, null, 'WRO01M')`)).rows[0];
+    expect(one.total_grosze).toBe(4900 + one.shipping_grosze);
+  });
   it("nazwy płyt są zgodne z okładkami", async () => {
     const r = await db.query<{ title: string }>(`select title from products order by sort`);
     expect(r.rows.map((x) => x.title)).toEqual(["Flamenko Bueno", "Mezalians (Misalliance)"]);
@@ -747,6 +758,7 @@ describe("bilety kolekcjonerskie i sklep z płytami", () => {
   });
   it("zamówienie płyt: cena i dostawa z bazy, magazyn zmniejszany po opłaceniu", async () => {
     await db.query(`update products set stock = 3, price_grosze = 5000, active = true where slug = 'mix-flamenco'`); await db.query(`update products set active = true where slug = 'los-duendes-mezalians'`);
+    await db.query(`update shop_bundle set active = false`);
     expect(await err(db.query(`select create_shop_order('[{"slug":"mix-flamenco","qty":4}]'::jsonb, 'a@b.pl', 'Anna Nowak', null, false, 'paczkomat', 'Anna Nowak', '600100200', null, null, null, 'WRO01M')`))).toContain("OUT_OF_STOCK");
     const r = await db.query<{ id: string; total_grosze: number; ref: string }>(`select id, total_grosze, ref from create_shop_order('[{"slug":"mix-flamenco","qty":2},{"slug":"los-duendes-mezalians","qty":1}]'::jsonb, 'a@b.pl', 'Anna Nowak', null, false, 'kurier', 'Anna Nowak', '600100200', 'Prosta 1', '50-001', 'Wrocław', null)`);
     const price = (await db.query<{ p: number }>(`select price_grosze p from products where slug = 'los-duendes-mezalians'`)).rows[0].p;
