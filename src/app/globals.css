@@ -630,7 +630,7 @@ input:-webkit-autofill:focus{-webkit-text-fill-color:var(--ink);-webkit-box-shad
 .cd-play{position:absolute;left:10px;top:10px;width:48px;height:48px;border-radius:50%;border:0;background:var(--acc);color:var(--acc-on);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px -8px rgb(0 0 0/.6)}
 .cd-title{min-width:0}
 .cd-title p{margin:0}
-.cd h2{font:700 clamp(28px,3.4vw,42px)/1 var(--font-barlow),sans-serif;margin:4px 0 6px;text-transform:uppercase;overflow-wrap:break-word}
+.cd h2{font:700 clamp(28px,2.7vw,36px)/1.05 var(--font-barlow),sans-serif;margin:4px 0 6px;text-transform:uppercase;overflow-wrap:break-word}
 .cd-badges{display:flex;flex-wrap:wrap;gap:12px;list-style:none;margin:0;padding:0}
 .cd-badges li{flex:1 1 160px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .cd-badges b{display:block;font:700 28px var(--font-barlow),sans-serif;color:var(--acc)}
