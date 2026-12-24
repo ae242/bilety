@@ -20,7 +20,7 @@ const SELECT = "id,ref,public_token,status,email,full_name,phone,delivery,ship_n
 /**
  * Treści płyt na stronie (okładka, utwory, fragmenty 30 s). Ceny, stan magazynu, aktywność i cena zestawu są w bazie (panel → Sklep).
  */
-export const DISCS: Record<string, { cover: string; kicker: string; subtitle: string; blurb: string; badges?: [string, string][]; year?: string; navy?: boolean; tracks: { title: string; preview?: string }[] }> = {
+export const DISCS: Record<string, { cover: string; kicker: string; subtitle: string; blurb: string; badges?: [string, string][]; year?: string; navy?: boolean; full?: boolean; tracks: { title: string; preview?: string }[] }> = {
   "mix-flamenco": {
     cover: "/covers/flamenko-bueno.jpg", kicker: "Składanka · 8 nagrań", subtitle: "Paco de Lucía, Tomatito, José Mercé i inni",
     blurb: "Od gitary Paco de Lucíi po współczesne brzmienia. Gra też Manuel Montero, gość pierwszej edycji Festiwalu Flamenco Miasto Krasnali.",
@@ -39,7 +39,17 @@ export const DISCS: Record<string, { cover: string; kicker: string; subtitle: st
     cover: "/covers/los-duendes-mezalians.jpg", kicker: "Album · 2023", subtitle: "Los Duendes · na okładce „Misalliance”", year: "2023", navy: true,
     blurb: "Wrocławski zespół, który założył śpiewak z Sewilli Borja Soto.",
     badges: [["7. miejsce", "folkowa lista Dobrzyńskiego"], ["1. miejsce", "„Fantasía”, lista Radia Wnet"]],
-    tracks: [{ title: "Ederlezi", preview: "/audio/los-duendes-ederlezi-30s.mp3" }],
+    full: true,
+    tracks: [
+      { title: "Misalliance" },
+      { title: "Jugando a vivir" },
+      { title: "Fantasía" },
+      { title: "Llorona" },
+      { title: "Abluvion" },
+      { title: "Ederlezi", preview: "/audio/los-duendes-ederlezi-30s.mp3" },
+      { title: "Soluna" },
+      { title: "Esclavo de mi deseo" },
+    ],
   },
 };
 

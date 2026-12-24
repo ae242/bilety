@@ -5,7 +5,7 @@ import DeliveryFields, { deliveryFromForm, type ShipOption } from "./DeliveryFie
 
 export type ShopDisc = {
   slug: string; title: string; artist: string; description: string | null; price_grosze: number; available: boolean; soldOut: boolean;
-  cover: string; kicker: string; subtitle: string; blurb: string; badges?: [string, string][]; year?: string; navy?: boolean; tracks: { title: string; preview?: string }[];
+  cover: string; kicker: string; subtitle: string; blurb: string; badges?: [string, string][]; year?: string; navy?: boolean; full?: boolean; tracks: { title: string; preview?: string }[];
 };
 export type ShopSet = { slugs: string[]; price_grosze: number; full_grosze: number };
 
@@ -93,7 +93,7 @@ export default function ShopCart({ discs, shipping, bundle }: { discs: ShopDisc[
         {discs.map((d) => {
           const first = d.tracks.find((t) => t.preview)?.preview;
           // zwinięta lista pokazuje 3 utwory, w pierwszej kolejności te z odsłuchem
-          const shown = new Set([...d.tracks.filter((t) => t.preview), ...d.tracks.filter((t) => !t.preview)].slice(0, 3));
+          const shown = new Set(d.full ? d.tracks : [...d.tracks.filter((t) => t.preview), ...d.tracks.filter((t) => !t.preview)].slice(0, 3));
           const rest = d.tracks.length - shown.size;
           return (
             <article key={d.slug} className={`cd${d.navy ? " navy" : ""}`} id={d.slug}>
