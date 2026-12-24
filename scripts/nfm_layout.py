@@ -47,7 +47,7 @@ def place(ss, path_len, point, reverse=False):
         ts = [path_len - t for t in ts]
     for s, t in zip(ss, ts):
         x, y = point(t)
-        s[4], s[5] = round(x, 1), round(y, 1)
+        s[4], s[5] = round(x), round(y)
 
 
 def left_to_right(ss):
@@ -102,7 +102,7 @@ def vertical(ss, x, y_top):
     # wyrównanie do y_top (początek rzędu przy estradzie)
     m = min(s[5] for s in ss)
     for s in ss:
-        s[5] = round(s[5] - m + y_top, 1)
+        s[5] = round(s[5] - m + y_top)
 
 
 ROM = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII"]
