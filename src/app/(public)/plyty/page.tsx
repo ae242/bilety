@@ -5,8 +5,8 @@ import ShopCart, { type ShopDisc } from "@/components/ShopCart";
 
 export const revalidate = 300;
 export const metadata: Metadata = {
-  title: { absolute: "Płyty flamenco: Mix Flamenco i Los Duendes „Mezalians” | Fandango Polska" },
-  description: "Płyty CD od Fandango Polska: składanka Mix Flamenco (Paco de Lucía, Tomatito, José Mercé i inni) i album Los Duendes „Mezalians”. Posłuchaj fragmentów i zamów z dostawą do Paczkomatu albo kurierem.",
+  title: { absolute: "Płyty: Flamenko Bueno i Los Duendes „Mezalians” | Fandango Polska" },
+  description: "Płyty CD od Fandango Polska: składanka Flamenko Bueno (Paco de Lucía, Tomatito, José Mercé i inni) i album Los Duendes „Mezalians” (Misalliance). Posłuchaj fragmentów i zamów z dostawą do Paczkomatu albo kurierem.",
   alternates: { canonical: "/plyty" },
 };
 

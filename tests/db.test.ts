@@ -716,6 +716,10 @@ describe("edytor kategorii cen", () => {
 });
 
 describe("bilety kolekcjonerskie i sklep z płytami", () => {
+  it("nazwy płyt są zgodne z okładkami", async () => {
+    const r = await db.query<{ title: string }>(`select title from products order by sort`);
+    expect(r.rows.map((x) => x.title)).toEqual(["Flamenko Bueno", "Mezalians (Misalliance)"]);
+  });
   async function pendingOrder() {
     const ids = await seatIds(W, 2);
     const h = await hold(W, ids);

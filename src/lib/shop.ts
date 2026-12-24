@@ -43,7 +43,7 @@ export const DISCS: Record<string, { cover: string | null; tone: [string, string
     cover: "/covers/los-duendes-mezalians.jpg", tone: ["#1f3a5f", "#e8a24a"], year: "2023",
     tracks: [{ title: "Ederlezi", preview: "/audio/los-duendes-ederlezi-30s.mp3" }],
     longText: [
-      "Los Duendes to wrocławski zespół, który założył śpiewak z Sewilli Borja Soto. „Mezalians” to ich album z 2023 roku.",
+      "Los Duendes to wrocławski zespół, który założył śpiewak z Sewilli Borja Soto. „Mezalians” (na okładce „Misalliance”) to ich album z 2023 roku.",
       "Album dotarł do 7. miejsca folkowej listy Dobrzyńskiego, a utwór „Fantasía” – do 1. miejsca listy Radia Wnet.",
     ],
   },
