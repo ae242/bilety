@@ -20,26 +20,25 @@ const SELECT = "id,ref,public_token,status,email,full_name,phone,delivery,ship_n
 /**
  * Treści płyt na stronie (okładka, utwory, fragmenty 30 s). Ceny, stan magazynu, aktywność i cena zestawu są w bazie (panel → Sklep).
  */
-export const DISCS: Record<string, { cover: string; kicker: string; subtitle: string; blurb: string; badges?: [string, string][]; year?: string; navy?: boolean; full?: boolean; tracks: { title: string; preview?: string }[] }> = {
+export const DISCS: Record<string, { cover: string; kicker: string; subtitle: string; blurb: string; badges?: [string, string][]; year?: string; navy?: boolean; tracks: { title: string; preview?: string }[] }> = {
   "mix-flamenco": {
     cover: "/covers/flamenko-bueno.jpg", kicker: "Składanka · 8 nagrań", subtitle: "Paco de Lucía, Tomatito, José Mercé i inni",
     blurb: "Od gitary Paco de Lucíi po współczesne brzmienia. Gra też Manuel Montero, gość pierwszej edycji Festiwalu Flamenco Miasto Krasnali.",
     tracks: [
-      { title: "Paco de Lucía – Solo Quiero Caminar" },
-      { title: "Michel Camilo, Tomatito – La Fiesta" },
-      { title: "José Mercé – La vida sale" },
-      { title: "Rafael Cortés – En Último Domingo" },
-      { title: "Carlos Piñana – Cairo" },
+      { title: "Paco de Lucía – Solo Quiero Caminar", preview: "/audio/mix-paco-caminar-30s.mp3" },
+      { title: "Michel Camilo, Tomatito – La Fiesta", preview: "/audio/mix-camilo-fiesta-30s.mp3" },
+      { title: "José Mercé – La vida sale", preview: "/audio/mix-merce-vida-30s.mp3" },
+      { title: "Rafael Cortés – En Último Domingo", preview: "/audio/mix-cortes-domingo-30s.mp3" },
+      { title: "Carlos Piñana – Cairo", preview: "/audio/mix-pinana-cairo-30s.mp3" },
       { title: "Manuel Montero – Samba", preview: "/audio/mix-montero-samba-30s.mp3" },
-      { title: "Danza del Fuego – Por Qué No" },
-      { title: "Ultra High Flamenco – Positango" },
+      { title: "Danza del Fuego – Por Qué No", preview: "/audio/mix-danza-porque-30s.mp3" },
+      { title: "Ultra High Flamenco – Positango", preview: "/audio/mix-uhf-positango-30s.mp3" },
     ],
   },
   "los-duendes-mezalians": {
     cover: "/covers/los-duendes-mezalians.jpg", kicker: "Album · 2023", subtitle: "Los Duendes · na okładce „Misalliance”", year: "2023", navy: true,
     blurb: "Wrocławski zespół, który założył śpiewak z Sewilli Borja Soto.",
     badges: [["7. miejsce", "folkowa lista Dobrzyńskiego"], ["1. miejsce", "„Fantasía”, lista Radia Wnet"]],
-    full: true,
     tracks: [
       { title: "Misalliance" },
       { title: "Jugando a vivir" },
