@@ -139,7 +139,7 @@ V["layout"] = {
     "seatRadius": 5.6,
     "levels": [
         {"id": "P", "name": "Parter i Amfiteatr", "stage": [340, 92, 320, 160], "stageLabel": "Scena", **common,
-         "labels": [lab(500, 262, "rzędy Ia–Ie (przed sceną)", 11), lab(500, 750, "Parter", 18), lab(500, 900, "Amfiteatr", 18)]},
+         "labels": [lab(500, 748, "Parter", 18), lab(500, 900, "Amfiteatr", 18)]},
         {"id": "B1", "name": "Balkon 1 i Chór", "stage": [340, 92, 320, 160], "stageLabel": "Scena", **common,
          "labels": [lab(500, -20, "Chór", 18), lab(500, 900, "Balkon 1", 18)]},
         {"id": "B2", "name": "Balkon 2", "stage": [340, 92, 320, 160], "stageLabel": "Scena", **common,
