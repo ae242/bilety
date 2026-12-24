@@ -19,6 +19,7 @@ import Gallery, { type Shot } from "./Gallery";
 import { liveArticles } from "@/lib/articles";
 import { articleImage } from "@/lib/news";
 import { TZ } from "@/lib/format";
+import { DISCS } from "@/lib/shop";
 
 const R = "/img/restecki";
 const A = "/img/artykuly";
@@ -87,6 +88,7 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
             <a href="#kalendarz">Kalendarz</a>
             <a href="#festiwal">Festiwal</a>
             <a href="#przygoda">Hiszpańska Przygoda</a>
+            <a href="#plyty">Płyty</a>
             <a href="#galeria">Galeria</a>
             <a href="#o-nas">O nas</a>
             <a href="#kontakt">Kontakt</a>
@@ -190,6 +192,26 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
               ))}
             </div>
             <p className="fd-muted small" data-reveal>{ADVENTURE.funding} Partnerzy: {ADVENTURE.partners.join(", ")}.</p>
+          </div>
+        </section>
+
+        <section id="plyty" className="fd-sec" aria-labelledby="fd-cd-h">
+          <div className="fd-wrap">
+            <header className="fd-sec-h" data-reveal>
+              <p className="fd-kicker">Płyty CD</p>
+              <h2 id="fd-cd-h">Flamenco <em>na płycie</em></h2>
+              <p className="fd-muted">Posłuchaj 30-sekundowych fragmentów i zamów płytę z wysyłką do Paczkomatu lub kurierem.</p>
+            </header>
+            <ul className="fd-cds" data-reveal>
+              {Object.values(DISCS).map((d) => (
+                <li key={d.path}><a href={`${BILETY}/plyty/${d.path}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`${BILETY}${d.cover}`} alt={`Okładka płyty CD – ${d.subtitle}`} width={400} height={400} loading="lazy" />
+                  <small>{d.kicker}</small><b>{d.path === "flamenko-bueno" ? "Flamenko Bueno" : "Los Duendes – Mezalians"}</b><span>{d.subtitle}</span>
+                </a></li>
+              ))}
+            </ul>
+            <p data-reveal><a className="fd-btn ghost" href={`${BILETY}/plyty`}>Obie płyty i zestaw →</a></p>
           </div>
         </section>
 

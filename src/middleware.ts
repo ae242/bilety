@@ -24,6 +24,10 @@ export function middleware(req: NextRequest) {
     // dawny podgląd wariantu B – wybrany wariant jest już na stronie głównej
     if (pathname === "/wersja-b" || pathname.startsWith("/wersja-b/")) { const home = req.nextUrl.clone(); home.pathname = "/"; return NextResponse.redirect(home, 301); }
     if (pathname === "/regulamin" || pathname === "/polityka-prywatnosci") return NextResponse.redirect(`https://bilety.elfandango.pl${pathname}`, 308);
+    // strony, które istnieją tylko w bileterii (koncerty, płyty, kontakt) – inaczej 404
+    if (/^\/((jesse-cook|piotr-restecki)-[a-z]+-\d{4}|plyty(\/[a-z0-9-]+)?|o-nas|kontakt|dla-mediow)\/?$/.test(pathname)) {
+      return NextResponse.redirect(`https://bilety.elfandango.pl${pathname}${req.nextUrl.search}`, 301);
+    }
     // stare adresy WordPressa: dokumenty do bileterii, reszta na stronę główną
     if (/^\/wp-content\/uploads\/.*polityka/i.test(pathname)) return NextResponse.redirect("https://bilety.elfandango.pl/polityka-prywatnosci", 301);
     if (/^\/wp-content\/uploads\/.*regulamin/i.test(pathname)) return NextResponse.redirect("https://bilety.elfandango.pl/regulamin", 301);

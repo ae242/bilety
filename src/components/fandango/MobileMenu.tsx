@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 const LINKS = [
   ["#aktualnosci", "Aktualności"], ["#kalendarz", "Kalendarz"], ["#festiwal", "Festiwal"], ["#przygoda", "Hiszpańska Przygoda"],
-  ["#galeria", "Galeria"], ["#o-nas", "O nas"], ["#newsletter", "Newsletter"], ["#kontakt", "Kontakt"],
+  ["#plyty", "Płyty"], ["#galeria", "Galeria"], ["#o-nas", "O nas"], ["#newsletter", "Newsletter"], ["#kontakt", "Kontakt"],
 ] as const;
 
 /** Menu na telefonie: przycisk z trzema kreskami otwiera pełnoekranową nawigację. */

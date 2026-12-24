@@ -4,7 +4,7 @@ import { FESTIVAL, PLACES } from "./fandango";
 
 export type EdEvent = { date: string; time?: string; kind: "koncert" | "finał" | "inauguracja" | "warsztaty" | "targi"; title: string; who?: string; place: string; text?: string };
 export type Edition = {
-  year: number; n: string; slug: string; dates: string; motto?: string; lead: string; intro: string[];
+  year: number; n: string; slug: string; dates: string; /** dane schema.org */ start: string; end: string; venue: { name: string; address: string }; motto?: string; lead: string; intro: string[];
   hero: { src: string; alt: string; credit: string };
   stats: { n: string; label: string }[];
   program: EdEvent[];
@@ -20,6 +20,8 @@ export type Edition = {
 const F = "/img/festiwal";
 const shot = (file: string, alt: string, label: string, credit: string, o: Partial<Shot> = {}): Shot => ({ src: `${F}/${file}`, alt, label, credit, ...o });
 const SK = PLACES.klasztor.name + ", Wrocław";
+const KLASZTOR = { name: PLACES.klasztor.name, address: PLACES.klasztor.address };
+const NFM = { name: "Narodowe Forum Muzyki", address: "pl. Wolności 1, Wrocław" };
 
 const C23 = { jp: "fot. Jarek Pępkowski", kb: "fot. Kamil Bartnik", tr: "fot. Tomasz Rykała" };
 const C24 = "fot. Ewa Golanowska";
@@ -27,7 +29,7 @@ const C25 = { kb: "fot. Kamil Bartnik", kp: "fot. Kuba Pitner" };
 
 export const EDITIONS: Edition[] = [
   {
-    year: 2026, n: "IV edycja", slug: "2026", dates: "15–22 listopada 2026", motto: FESTIVAL.motto,
+    year: 2026, n: "IV edycja", slug: "2026", start: "2026-11-15", end: "2026-11-22", venue: KLASZTOR, dates: "15–22 listopada 2026", motto: FESTIVAL.motto,
     lead: "Mniej tańca, więcej muzyki: trzy wieczory i trzy zupełnie różne oblicza flamenco – fusion, fortepian i flamenco puro.",
     intro: FESTIVAL.intro,
     hero: { src: `${F}/2026-que-passa.jpg`, alt: "Dwóch gitarzystów zespołu Que Passa na scenie", credit: "Que Passa, fot. Paweł Stańko" },
@@ -41,7 +43,7 @@ export const EDITIONS: Edition[] = [
     support: `${FESTIVAL.supporters} Patronat medialny: Radio Wrocław, Radio RAM, DTV, Artystyczne Spojrzenie.`,
   },
   {
-    year: 2025, n: "III edycja", slug: "2025", dates: "9, 16 i 23 listopada 2025",
+    year: 2025, n: "III edycja", slug: "2025", start: "2025-11-09", end: "2025-11-23", venue: KLASZTOR, dates: "9, 16 i 23 listopada 2025",
     lead: "Trzy niedziele w Sali Witrażowej Starego Klasztoru: debiut młodych artystów, Międzynarodowy Dzień Flamenco z Los Duendes i finałowy „Flamenco Cabaré” z Sewilli.",
     intro: [
       "Trzecia edycja przeniosła festiwal na listopadowe niedziele. Otworzył ją koncert „Mi primer paso” – pierwszy krok na scenie dla artystów, którzy dopiero budują swoją drogę we flamenco, zakończony wspólnym fin de fiesta.",
@@ -69,7 +71,7 @@ export const EDITIONS: Edition[] = [
     support: "Festiwal współfinansował Urząd Marszałkowski Województwa Dolnośląskiego, wsparcie: Ambasada Królestwa Hiszpanii w Polsce. Sponsorzy: Co to Wino / Vinos Soto i Bodegas Barbadillo.",
   },
   {
-    year: 2024, n: "II edycja", slug: "2024", dates: "12–20 października 2024",
+    year: 2024, n: "II edycja", slug: "2024", start: "2024-10-12", end: "2024-10-20", venue: NFM, dates: "12–20 października 2024",
     lead: "Cztery wieczory z tańcem w roli głównej i 25 muzyków z Hiszpanii, Polski, Argentyny, Armenii i Kuby – od Sali Głównej NFM po klubową scenę.",
     intro: [
       "Druga edycja otworzyła się w Sali Głównej Narodowego Forum Muzyki jedynym w Polsce koncertem Dorantesa z udziałem Pastory Galván – jubileuszem 25-lecia płyty „Orobroy”.",
@@ -104,7 +106,7 @@ export const EDITIONS: Edition[] = [
     support: "Festiwal wsparli Urząd Marszałkowski Województwa Dolnośląskiego i Ambasada Królestwa Hiszpanii w Polsce.",
   },
   {
-    year: 2023, n: "I edycja", slug: "2023", dates: "3 października – 26 listopada 2023",
+    year: 2023, n: "I edycja", slug: "2023", start: "2023-10-03", end: "2023-11-26", venue: KLASZTOR, dates: "3 października – 26 listopada 2023",
     lead: "Pierwszy Międzynarodowy Festiwal Flamenco Miasto Krasnali: 5 koncertów, 20 artystów, kilkanaście godzin warsztatów i finał z Farru w Imparcie.",
     intro: [
       "Festiwal narodził się z comiesięcznych Wieczorów Flamenco. Pierwszą edycję przygotowaliśmy razem z agencją KA – International Art Management; dyrektorem artystycznym był Borja Soto, a dyrektorką zarządzającą Katarzyna Krzysztyniak.",
@@ -141,3 +143,12 @@ export const EDITIONS: Edition[] = [
 
 export const edition = (slug: string) => EDITIONS.find((e) => e.slug === slug);
 export const ytId = (url: string) => url.match(/(?:youtu\.be\/|v=)([\w-]{11})/)?.[1] ?? null;
+
+/** Edycja jako Festival (schema.org) – Google wymaga daty i miejsca także przy wpisach w EventSeries. */
+export const editionLd = (e: Edition, site: string) => ({
+  "@type": "Festival", name: `${e.n} Festiwalu Flamenco Miasto Krasnali`, url: `${site}/festiwal/${e.slug}`,
+  description: e.lead, image: `${site}${e.hero.src}`, startDate: e.start, endDate: e.end,
+  eventStatus: "https://schema.org/EventScheduled", eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+  location: { "@type": "Place", name: e.venue.name, address: e.venue.address },
+  organizer: { "@type": "Organization", name: "Fandango Polska", url: site },
+});

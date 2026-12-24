@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { FD_SITE } from "@/lib/fandango";
-import { EDITIONS } from "@/lib/festival-editions";
+import { EDITIONS, editionLd } from "@/lib/festival-editions";
 import FdShell from "@/components/fandango/FdShell";
 import EditionCard from "@/components/fandango/EditionCard";
 
@@ -16,7 +16,7 @@ export default function FestivalArchive() {
     "@context": "https://schema.org", "@type": "EventSeries", name: "Festiwal Flamenco Miasto Krasnali", alternateName: "Ciudad de Duendes",
     url: `${FD_SITE}/festiwal`, location: { "@type": "City", name: "Wrocław" },
     organizer: { "@type": "Organization", name: "Fandango Polska", url: FD_SITE },
-    subEvent: EDITIONS.map((e) => ({ "@type": "Festival", name: `${e.n} Festiwalu Flamenco Miasto Krasnali`, url: `${FD_SITE}/festiwal/${e.slug}` })),
+    subEvent: EDITIONS.map((e) => editionLd(e, FD_SITE)),
   };
   return (
     <FdShell>

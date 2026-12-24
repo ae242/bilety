@@ -99,8 +99,9 @@ export const ARTICLES: Article[] = [
   {
     slug: "koncert-nfm-wroclaw-dojazd-parking-wejscie",
     title: "Koncert w NFM we Wrocławiu: dojazd, parking, wejście – praktyczny przewodnik",
-    seoTitle: "Koncert w NFM Wrocław: dojazd, parking, wejście",
-    lead: "Wszystko, co warto wiedzieć przed koncertem Jessego Cooka w Narodowym Forum Muzyki: gdzie jest NFM, jak dojechać, gdzie zaparkować i o której przyjść.",
+    updated: "2026-12-25T01:00:00+01:00",
+    seoTitle: "Parking przy NFM Wrocław, dojazd i wejście na koncert",
+    lead: "NFM stoi przy placu Wolności 1, a pod budynkiem jest podziemny parking. Z Rynku dojdziesz pieszo w kilka minut. Sprawdź dojazd i o której przyjść.",
     published: "2026-12-08T22:20:00+01:00",
     city: "Wrocław", event: "jesse-cook-wroclaw-2027",
     section: "Poradnik widza",

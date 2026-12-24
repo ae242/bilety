@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { FD_SITE } from "@/lib/fandango";
-import { EDITIONS, edition, ytId } from "@/lib/festival-editions";
+import { EDITIONS, edition, editionLd, ytId } from "@/lib/festival-editions";
 import FdShell from "@/components/fandango/FdShell";
 import Gallery from "@/components/fandango/Gallery";
 import Motion from "@/components/fandango/Motion";
@@ -29,9 +29,7 @@ export default async function EditionPage({ params }: { params: Promise<{ rok: s
   if (!e) notFound();
   const others = EDITIONS.filter((x) => x.slug !== e.slug);
   const ld = {
-    "@context": "https://schema.org", "@type": "Festival", name: `${e.n} Festiwalu Flamenco Miasto Krasnali`, url: `${FD_SITE}/festiwal/${e.slug}`,
-    description: e.lead, image: `${FD_SITE}${e.hero.src}`, eventStatus: "https://schema.org/EventScheduled", location: { "@type": "Place", name: "Wrocław", address: "Wrocław, Polska" },
-    organizer: { "@type": "Organization", name: "Fandango Polska", url: FD_SITE },
+    "@context": "https://schema.org", ...editionLd(e, FD_SITE),
     superEvent: { "@type": "EventSeries", name: "Festiwal Flamenco Miasto Krasnali", url: `${FD_SITE}/festiwal` },
   };
   return (
