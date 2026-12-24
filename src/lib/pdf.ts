@@ -204,14 +204,28 @@ export async function collectorTicketsPdf(order: OrderView, opts: { blank?: bool
     const item = order.items.find((it) => it.seat_id === t.seat_id)!;
     const page = pdf.addPage([PW, PH]);
     const stubW = mm(62);              // odcinek kontrolny z kodem QR po prawej
-    const M = mm(8), mainW = PW - stubW - 2 * M;
-    if (!opts.blank) {
-      page.drawRectangle({ x: 0, y: 0, width: PW - stubW, height: PH, color: INK });
-      page.drawRectangle({ x: 0, y: PH - mm(3), width: PW - stubW, height: mm(3), color: ACCENT });
-      page.drawLine({ start: { x: PW - stubW, y: mm(4) }, end: { x: PW - stubW, y: PH - mm(4) }, thickness: 1, color: MUTED, dashArray: [4, 3] });
+    const sx = PW - stubW, qs = mm(36);
+    const png = await pdf.embedPng(await QRCode.toBuffer(t.code, { errorCorrectionLevel: "M", margin: 1, width: 420 }));
+    const centered = (text: string, font: PDFFont, size: number, ty: number, color = INK) => {
+      const f = fit(text, font, size, stubW - mm(6), 6);
+      page.drawText(f.text, { x: sx + (stubW - font.widthOfTextAtSize(f.text, f.size)) / 2, y: ty, size: f.size, font, color });
+    };
+    if (opts.blank) {
+      // Gotowy blankiet z własnym projektem: tylko kod QR i miejsce na sali, w prawym polu 62 mm.
+      page.drawImage(png, { x: sx + (stubW - qs) / 2, y: PH - mm(10) - qs, width: qs, height: qs });
+      if (isGa(item.seat.section)) centered("Miejsce nienumerowane", bold, 11, PH - mm(54));
+      else {
+        centered(item.seat.section, bold, 10, PH - mm(53));
+        centered(`Rząd ${item.seat.row_label} · Miejsce ${item.seat.number}`, cond, 17, PH - mm(62));
+      }
+      continue;
     }
-    const light = opts.blank ? INK : rgb(1, 1, 1);
-    const accent = opts.blank ? INK : rgb(1, 0.6, 0.55);
+    const M = mm(8), mainW = PW - stubW - 2 * M;
+    page.drawRectangle({ x: 0, y: 0, width: PW - stubW, height: PH, color: INK });
+    page.drawRectangle({ x: 0, y: PH - mm(3), width: PW - stubW, height: mm(3), color: ACCENT });
+    page.drawLine({ start: { x: PW - stubW, y: mm(4) }, end: { x: PW - stubW, y: PH - mm(4) }, thickness: 1, color: MUTED, dashArray: [4, 3] });
+    const light = rgb(1, 1, 1);
+    const accent = rgb(1, 0.6, 0.55);
     let y = PH - mm(12);
     if (logo) page.drawImage(logo, { x: PW - stubW - M - mm(14), y: PH - M - mm(16), width: mm(14), height: mm(14) });
     const kick = fit(`BILET KOLEKCJONERSKI · ${v.name} · ${v.hall}`.toUpperCase(), bold, 7.5, mainW - mm(18), 6);
@@ -226,7 +240,7 @@ export async function collectorTicketsPdf(order: OrderView, opts: { blank?: bool
     page.drawText(w1.text, { x: M, y, size: w1.size, font: reg, color: light });
     y -= mm(5);
     const a1 = fit([v.street, v.postal_code, v.city].filter(Boolean).join(", "), reg, 8, mainW, 6.5);
-    page.drawText(a1.text, { x: M, y, size: a1.size, font: reg, color: opts.blank ? MUTED : rgb(0.78, 0.78, 0.8) });
+    page.drawText(a1.text, { x: M, y, size: a1.size, font: reg, color: rgb(0.78, 0.78, 0.8) });
 
     // sektor / rząd / miejsce (albo bilet nienumerowany) + cena
     const ga = isGa(item.seat.section);
@@ -237,17 +251,15 @@ export async function collectorTicketsPdf(order: OrderView, opts: { blank?: bool
     const wts = ga ? [1, 1.4, 1] : [2.2, 0.8, 0.9, 1.1], wsum = wts.reduce((a, b) => a + b, 0), cy = mm(16);
     cells.forEach(([k, val], c) => {
       const cw = (mainW * wts[c]) / wsum, cx = M + (mainW * wts.slice(0, c).reduce((a, b) => a + b, 0)) / wsum;
-      page.drawText(k.toUpperCase(), { x: cx, y: cy + mm(8), size: 6.5, font: reg, color: opts.blank ? MUTED : rgb(0.7, 0.7, 0.72) });
+      page.drawText(k.toUpperCase(), { x: cx, y: cy + mm(8), size: 6.5, font: reg, color: rgb(0.7, 0.7, 0.72) });
       const f = fit(val, cond, c === 0 && !ga ? 13 : 18, cw - mm(3), 8);
       page.drawText(f.text, { x: cx, y: cy, size: f.size, font: cond, color: c === cells.length - 2 && !ga ? accent : light });
     });
     const foot = fit(`${item.category_name}${reduced ? " · bilet ulgowy – okaż dokument" : ""} · ${org.name}`, reg, 6.5, mainW, 5.5);
-    page.drawText(foot.text, { x: M, y: mm(7), size: foot.size, font: reg, color: opts.blank ? MUTED : rgb(0.7, 0.7, 0.72) });
+    page.drawText(foot.text, { x: M, y: mm(7), size: foot.size, font: reg, color: rgb(0.7, 0.7, 0.72) });
 
     // odcinek: QR + numer biletu
-    const sx = PW - stubW, qs = mm(36);
-    const png = await QRCode.toBuffer(t.code, { errorCorrectionLevel: "M", margin: 1, width: 420 });
-    page.drawImage(await pdf.embedPng(png), { x: sx + (stubW - qs) / 2, y: PH - mm(10) - qs, width: qs, height: qs });
+    page.drawImage(png, { x: sx + (stubW - qs) / 2, y: PH - mm(10) - qs, width: qs, height: qs });
     const code = t.code.slice(0, 12).toUpperCase();
     page.drawText(code, { x: sx + (stubW - cond.widthOfTextAtSize(code, 10)) / 2, y: PH - mm(16) - qs, size: 10, font: cond, color: INK });
     const seat = ga ? "Wejście ogólne" : `${item.seat.section} · r. ${item.seat.row_label} · m. ${item.seat.number}`;

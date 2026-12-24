@@ -22,7 +22,7 @@ export default function ShipActions({ kind, id, shipped, tracking }: { kind: "ti
     <div style={{ display: "grid", gap: 6 }}>
       {kind === "tickets" && <div className="row" style={{ gap: 6 }}>
         <a className="btn sm" href={`/api/admin/orders/${id}/dl`} target="_blank" rel="noreferrer">Drukuj bilety DL</a>
-        <a className="btn sm ghost" href={`/api/admin/orders/${id}/dl?blank=1`} target="_blank" rel="noreferrer" title="Same dane i kod QR – do druku na gotowym blankiecie">Na blankiet</a>
+        <a className="btn sm ghost" href={`/api/admin/orders/${id}/dl?blank=1`} target="_blank" rel="noreferrer" title="Tylko kod QR i miejsce na sali – do druku na gotowym blankiecie">Na blankiet</a>
       </div>}
       {shipped ? (
         <div className="row" style={{ gap: 6, alignItems: "center" }}><span className="pill ok">Wysłane{tracking ? ` · ${tracking}` : ""}</span><button type="button" className="btn sm ghost" disabled={busy} onClick={() => mark(false)}>Cofnij</button></div>

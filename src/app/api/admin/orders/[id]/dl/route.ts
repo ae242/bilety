@@ -7,7 +7,7 @@ import { fail, isId } from "@/lib/admin/api";
 
 export const runtime = "nodejs";
 
-/** Bilety kolekcjonerskie do druku w formacie DL; ?blank=1 – same dane do druku na gotowym blankiecie. */
+/** Bilety kolekcjonerskie do druku w formacie DL; ?blank=1 – tylko kod QR i miejsce, do druku na gotowym blankiecie. */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const u = await requireAdminApi(req);
   if (u instanceof NextResponse) return u;

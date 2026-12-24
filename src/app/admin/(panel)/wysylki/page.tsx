@@ -48,7 +48,7 @@ export default async function ShippingPage({ searchParams }: { searchParams: Pro
           </table>
         </div>
       )}
-      <p className="note" style={{ marginTop: 12 }}>Bilety DL drukuj w skali 100% („Rzeczywisty rozmiar”), papier 210 × 99 mm. „Na blankiet” drukuje same dane i kod QR – do gotowych blankietów z nadrukiem. Paczki nadajesz w Managerze Paczek InPost; numer przesyłki wpisz przed kliknięciem „Wysłane” – trafi do maila klienta.</p>
+      <p className="note" style={{ marginTop: 12 }}>Bilety DL drukuj w skali 100% („Rzeczywisty rozmiar”), papier 210 × 99 mm. „Na blankiet” drukuje tylko kod QR i miejsce na sali, w prawym polu o szerokości 62 mm – do gotowych blankietów z własnym projektem. Paczki nadajesz w Managerze Paczek InPost; numer przesyłki wpisz przed kliknięciem „Wysłane” – trafi do maila klienta.</p>
     </>
   );
 }
