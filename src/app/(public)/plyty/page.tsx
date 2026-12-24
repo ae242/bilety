@@ -1,52 +1,33 @@
 import type { Metadata } from "next";
-import { DISCS, shippingMethods, shopBundle, shopProducts } from "@/lib/shop";
-import { breadcrumbs, jsonLdScript, organization, site } from "@/lib/seo";
-import ShopCart, { type ShopDisc } from "@/components/ShopCart";
+import { breadcrumbs, faqPage, jsonLdScript, organization, site } from "@/lib/seo";
+import { shopData } from "@/lib/shop-data";
+import { discFaq, discGraph, discUrl } from "@/lib/shop-seo";
+import ShopCart from "@/components/ShopCart";
+import ShopFaq from "@/components/ShopFaq";
 
 export const revalidate = 300;
 export const metadata: Metadata = {
-  title: { absolute: "Płyty: Flamenko Bueno i Los Duendes „Mezalians” | Fandango Polska" },
-  description: "Płyty CD od Fandango Polska: składanka Flamenko Bueno (Paco de Lucía, Tomatito, José Mercé i inni) i album Los Duendes „Mezalians” (Misalliance). Posłuchaj fragmentów i zamów z dostawą do Paczkomatu albo kurierem.",
+  title: { absolute: "Płyty flamenco CD: Flamenko Bueno i Los Duendes „Mezalians” | Fandango Polska" },
+  description: "Płyty CD z muzyką flamenco: składanka Flamenko Bueno (Paco de Lucía, Tomatito, José Mercé i inni) i album Los Duendes „Mezalians” (Misalliance). Posłuchaj fragmentów i zamów z dostawą do Paczkomatu albo kurierem.",
   alternates: { canonical: "/plyty" },
+  openGraph: { title: "Płyty flamenco: Flamenko Bueno i Los Duendes „Mezalians”", url: "/plyty", images: ["/covers/flamenko-bueno.jpg", "/covers/los-duendes-mezalians.jpg"] },
 };
 
 export default async function Plyty() {
-  const [all, shipping, bundle] = await Promise.all([shopProducts(true), shippingMethods(), shopBundle()]);
-  const discs: ShopDisc[] = all.filter((p) => DISCS[p.slug]).map((p) => ({
-    slug: p.slug, title: p.title, artist: p.artist, description: p.description, price_grosze: p.price_grosze,
-    available: p.active && (p.stock == null || p.stock > 0) && shipping.length > 0, soldOut: p.active && p.stock === 0, ...DISCS[p.slug],
-  }));
-  const parts = bundle?.active ? discs.filter((d) => bundle.slugs.includes(d.slug) && d.available) : [];
-  const full = parts.reduce((s, d) => s + d.price_grosze, 0);
-  const set = bundle && parts.length === bundle.slugs.length && full > bundle.price_grosze ? { slugs: bundle.slugs, price_grosze: bundle.price_grosze, full_grosze: full } : null;
-  const minShip = Math.min(...shipping.map((s) => s.price_grosze));
+  const { discs, shipping, set } = await shopData();
+  const faq = discFaq(discs, shipping, set);
   const graph = [
     organization(),
     breadcrumbs([{ name: "Strona główna", url: `${site()}/` }, { name: "Płyty", url: `${site()}/plyty` }]),
-    ...discs.map((d) => ({
-      "@type": ["Product", "MusicAlbum"],
-      "@id": `${site()}/plyty#${d.slug}`,
-      name: `${d.artist} – ${d.title}`,
-      description: d.description ?? undefined,
-      byArtist: { "@type": "MusicGroup", name: d.artist },
-      ...(d.year ? { datePublished: d.year } : {}),
-      ...(d.cover ? { image: `${site()}${d.cover}` } : {}),
-      albumProductionType: d.slug === "mix-flamenco" ? "https://schema.org/CompilationAlbum" : "https://schema.org/StudioAlbum",
-      numTracks: d.tracks.length > 1 ? d.tracks.length : undefined,
-      track: d.tracks.length > 1 ? d.tracks.map((t, i) => ({ "@type": "MusicRecording", position: i + 1, name: t.title })) : undefined,
-      brand: { "@type": "Brand", name: "Fandango Polska" },
-      ...(d.available ? { offers: {
-        "@type": "Offer", url: `${site()}/plyty#${d.slug}`, priceCurrency: "PLN", price: (d.price_grosze / 100).toFixed(2),
-        availability: "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition", seller: { "@id": `${site()}/#organizer` },
-        shippingDetails: { "@type": "OfferShippingDetails", shippingRate: { "@type": "MonetaryAmount", value: (minShip / 100).toFixed(2), currency: "PLN" }, shippingDestination: { "@type": "DefinedRegion", addressCountry: "PL" } },
-        hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "PL", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 14, returnMethod: "https://schema.org/ReturnByMail" },
-      } } : {}),
-    })),
+    { "@type": "ItemList", name: "Płyty CD z muzyką flamenco", itemListElement: discs.map((d, i) => ({ "@type": "ListItem", position: i + 1, url: discUrl(site(), d) })) },
+    ...discs.map((d) => discGraph(site(), d, shipping)),
+    faqPage(faq),
   ];
   return (
     <main className="wrap shop">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(graph) }} />
-      <ShopCart discs={discs} bundle={set} shipping={shipping.map((s) => ({ code: s.code, name: s.name, price_grosze: s.price_grosze }))} />
+      <ShopCart discs={discs} bundle={set} shipping={shipping} />
+      <ShopFaq items={faq} />
     </main>
   );
 }

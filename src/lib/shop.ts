@@ -20,8 +20,10 @@ const SELECT = "id,ref,public_token,status,email,full_name,phone,delivery,ship_n
 /**
  * Treści płyt na stronie (okładka, utwory, fragmenty 30 s). Ceny, stan magazynu, aktywność i cena zestawu są w bazie (panel → Sklep).
  */
-export const DISCS: Record<string, { cover: string; kicker: string; subtitle: string; blurb: string; badges?: [string, string][]; year?: string; navy?: boolean; tracks: { title: string; preview?: string }[] }> = {
+export const DISCS: Record<string, { path: string; about: string; genre: string[]; awards?: string[]; cover: string; kicker: string; subtitle: string; blurb: string; badges?: [string, string][]; year?: string; navy?: boolean; tracks: { title: string; preview?: string }[] }> = {
   "mix-flamenco": {
+    path: "flamenko-bueno", genre: ["Flamenco"],
+    about: "Flamenko Bueno to składanka flamenco na CD z ośmioma nagraniami. Są na niej Paco de Lucía, Tomatito, Michel Camilo, José Mercé, Rafael Cortés, Carlos Piñana, Manuel Montero, Danza del Fuego i Ultra High Flamenco. Dobra na początek przygody z flamenco i na prezent dla kogoś, kto lubi hiszpańską gitarę.",
     cover: "/covers/flamenko-bueno.jpg", kicker: "Składanka · 8 nagrań", subtitle: "Paco de Lucía, Tomatito, José Mercé i inni",
     blurb: "Od gitary Paco de Lucíi po współczesne brzmienia. Gra też Manuel Montero, gość pierwszej edycji Festiwalu Flamenco Miasto Krasnali.",
     tracks: [
@@ -36,6 +38,9 @@ export const DISCS: Record<string, { cover: string; kicker: string; subtitle: st
     ],
   },
   "los-duendes-mezalians": {
+    path: "los-duendes-mezalians", genre: ["Flamenco fusion", "World music"],
+    awards: ["7. miejsce w folkowej liście albumów Adama Dobrzyńskiego", "1. miejsce na liście Radia Wnet (singiel „Fantasía”)"],
+    about: "„Mezalians” (na okładce „Misalliance”) to debiutancki album wrocławskiego zespołu Los Duendes z 2023 roku: flamenco połączone z jazzem, muzyką latynoską i world music. Osiem utworów, w tym dwa instrumentalne. Śpiewa Borja Soto z Sewilli.",
     cover: "/covers/los-duendes-mezalians.jpg", kicker: "Album · 2023", subtitle: "Los Duendes · na okładce „Misalliance”", year: "2023", navy: true,
     blurb: "Wrocławski zespół, który założył śpiewak z Sewilli Borja Soto.",
     badges: [["7. miejsce", "folkowa lista Dobrzyńskiego"], ["1. miejsce", "„Fantasía”, lista Radia Wnet"]],

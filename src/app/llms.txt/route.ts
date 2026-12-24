@@ -6,6 +6,8 @@ import { CONCERTS } from "@/lib/concerts";
 import { ALBUMS, ARTIST, BIO, EN_SUMMARY, MUSIC, POLAND, VENUES } from "@/lib/content";
 import { faq, presale, priceRange, site } from "@/lib/seo";
 import { liveArticles } from "@/lib/articles";
+import { shopData } from "@/lib/shop-data";
+import { discFaq, discName, discUrl } from "@/lib/shop-seo";
 
 import { dateLong, time, zl } from "@/lib/format";
 
@@ -16,6 +18,7 @@ export async function GET() {
   const [events, others] = await Promise.all([getEvents(), getOtherEvents().catch(() => [])]);
   const oc = others.filter((o) => CONCERTS[o.slug]);
   const s = site();
+  const shop = await shopData().catch(() => ({ discs: [], shipping: [], set: null }));
   const org = env.organizer();
   const orgName = org.name.startsWith("[") ? "Fandango Polska" : org.name;
   const mail = org.supportEmail;
@@ -74,6 +77,12 @@ export async function GET() {
         "",
       ];
     }),
+    ...(shop.discs.length ? [
+      "## Płyty CD z muzyką flamenco / Flamenco CDs",
+      ...shop.discs.map((d) => `- [${discName(d)}](${discUrl(s, d)}): ${d.about}${d.available ? ` Cena ${zl(d.price_grosze)}.` : ""} Utwory: ${d.tracks.map((t) => t.title).join("; ")}.`),
+      ...discFaq(shop.discs, shop.shipping, shop.set).map((f) => `- ${f.q} ${f.a}`),
+      "",
+    ] : []),
     "## O organizatorze",
     `- ${CONTACT.name} – wrocławska organizacja kulturalna wpisana do KRS w 2021 roku (KRS ${ORG_FACTS.krs}). ${ORG_FACTS.mission}`,
     ...HISTORY.map((h) => `- ${h.year} – ${h.title}: ${h.text}`),
@@ -92,6 +101,8 @@ export async function GET() {
     `- [Strona główna](${s}/)`,
     ...events.map((e) => `- [Bilety ${e.venue.city}](${s}/${e.slug})`),
     ...oc.map((o) => `- [${CONCERTS[o.slug].artistShort} – bilety](${s}/${o.slug})`),
+    `- [Płyty CD](${s}/plyty)`,
+    `- [Plik produktowy płyt (XML)](${s}/plyty/feed.xml)`,
     `- [Aktualności](${s}/aktualnosci)`,
     `- [Dla mediów – komunikat, zdjęcia, fakty](${s}/dla-mediow)`,
     `- [RSS](${s}/rss.xml)`,

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
   const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-  const disallow = ["/api/", "/zamowienie/", "/skaner", "/admin"];
+  const disallow = ["/api/", "/zamowienie/", "/plyty/zamowienie/", "/skaner", "/admin"];
   // Wyszukiwarki i asystenci AI mogą czytać stronę, opis wydarzeń i /llms.txt.
   return {
     rules: [

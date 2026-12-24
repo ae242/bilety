@@ -5,7 +5,7 @@ import DeliveryFields, { deliveryFromForm, type ShipOption } from "./DeliveryFie
 
 export type ShopDisc = {
   slug: string; title: string; artist: string; description: string | null; price_grosze: number; available: boolean; soldOut: boolean;
-  cover: string; kicker: string; subtitle: string; blurb: string; badges?: [string, string][]; year?: string; navy?: boolean; tracks: { title: string; preview?: string }[];
+  path: string; about: string; cover: string; kicker: string; subtitle: string; blurb: string; badges?: [string, string][]; year?: string; navy?: boolean; tracks: { title: string; preview?: string }[];
 };
 export type ShopSet = { slugs: string[]; price_grosze: number; full_grosze: number };
 
@@ -17,7 +17,7 @@ const ERR: Record<string, string> = {
 };
 
 /** Strona płyt: oferta na górze, dwie płyty z odsłuchem (fragmenty 30 s), zestaw, koszyk i zamówienie z dostawą. */
-export default function ShopCart({ discs, shipping, bundle }: { discs: ShopDisc[]; shipping: ShipOption[]; bundle: ShopSet | null }) {
+export default function ShopCart({ discs, shipping, bundle, single = false }: { discs: ShopDisc[]; shipping: ShipOption[]; bundle: ShopSet | null; single?: boolean }) {
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [qty, setQty] = useState<Record<string, number>>({});
   const [ship, setShip] = useState(shipping[0]?.price_grosze ?? 0);
@@ -64,7 +64,7 @@ export default function ShopCart({ discs, shipping, bundle }: { discs: ShopDisc[
 
   return (
     <>
-      <header className="shop-hero">
+      {!single && <header className="shop-hero">
         <div className="shop-hero-txt">
           <p className="kicker">Płyty CD · Fandango Polska</p>
           <h1>Flamenco, które zabierzesz do domu</h1>
@@ -87,9 +87,9 @@ export default function ShopCart({ discs, shipping, bundle }: { discs: ShopDisc[
             <img key={d.slug} src={d.cover} alt={`Okładka płyty ${d.artist} – ${d.title}`} />
           ))}
         </div>
-      </header>
+      </header>}
 
-      <div className="cds" id="plyty">
+      <div className={single ? "cds one" : "cds"} id="plyty">
         {discs.map((d) => {
           const first = d.tracks.find((t) => t.preview)?.preview;
           // zwinięta lista pokazuje 3 utwory, w pierwszej kolejności te z odsłuchem
@@ -107,7 +107,7 @@ export default function ShopCart({ discs, shipping, bundle }: { discs: ShopDisc[
                 </div>
                 <div className="cd-title">
                   <p className="kicker">{d.kicker}</p>
-                  <h2>{d.title}</h2>
+                  {single ? <h1>{d.title}</h1> : <h2><Link href={`/plyty/${d.path}`}>{d.title}</Link></h2>}
                   <p>{d.subtitle}</p>
                 </div>
               </div>

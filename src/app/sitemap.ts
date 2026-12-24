@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getEvents, getOtherEvents } from "@/lib/data";
 import { CONCERTS } from "@/lib/concerts";
 import { liveArticles } from "@/lib/articles";
+import { DISCS } from "@/lib/shop";
 
 
 export const revalidate = 300;
@@ -21,6 +22,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
     { url: `${site}/aktualnosci`, lastModified: news[0] ? new Date(news[0].published) : now, changeFrequency: "daily", priority: 0.7 },
     ...news.map((a) => ({ url: `${site}/aktualnosci/${a.slug}`, lastModified: new Date(a.updated ?? a.published), changeFrequency: "weekly" as const, priority: 0.7, images: [`${site}/img/jesse-cook-16x9.jpg`] })),
+    { url: `${site}/plyty`, lastModified: now, changeFrequency: "weekly", priority: 0.7, images: Object.values(DISCS).map((d) => `${site}${d.cover}`) },
+    ...Object.values(DISCS).map((d) => ({ url: `${site}/plyty/${d.path}`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.7, images: [`${site}${d.cover}`] })),
     { url: `${site}/dla-mediow`, lastModified: now, changeFrequency: "weekly", priority: 0.5 },
     { url: `${site}/o-nas`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${site}/autor/katarzyna-krzysztyniak`, lastModified: news[0] ? new Date(news[0].published) : now, changeFrequency: "weekly", priority: 0.4 },
