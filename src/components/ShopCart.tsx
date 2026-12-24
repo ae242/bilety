@@ -51,28 +51,28 @@ export default function ShopCart({ discs, shipping }: { discs: ShopDisc[]; shipp
 
   return (
     <>
-      <div className="discs">
+      <div className="cds">
         {discs.map((d) => {
           const first = d.tracks.find((t) => t.preview)?.preview;
           return (
-            <article key={d.slug} className="disc" id={d.slug}>
-              <div className="disc-art">
-                <div className={`disc-cover${playing && d.tracks.some((t) => t.preview === playing) ? " spin" : ""}`} style={{ ["--c1" as string]: d.tone[0], ["--c2" as string]: d.tone[1] }}>
+            <article key={d.slug} className="cd" id={d.slug}>
+              <div className="cd-art">
+                <div className={`cd-cover${playing && d.tracks.some((t) => t.preview === playing) ? " spin" : ""}`} style={{ ["--c1" as string]: d.tone[0], ["--c2" as string]: d.tone[1] }}>
                   {d.cover
                     // eslint-disable-next-line @next/next/no-img-element
                     ? <img src={d.cover} alt={`Okładka płyty ${d.artist} – ${d.title}`} />
-                    : <span className="disc-ph"><small>{d.artist}</small><b>{d.title}</b></span>}
-                  <span className="disc-vinyl" aria-hidden="true" />
+                    : <span className="cd-ph"><small>{d.artist}</small><b>{d.title}</b></span>}
+                  <span className="cd-vinyl" aria-hidden="true" />
                 </div>
-                {first && <button type="button" className="disc-play" aria-label={playing === first ? `Zatrzymaj: ${d.title}` : `Posłuchaj fragmentu: ${d.title}`} onClick={() => play(first)}>
+                {first && <button type="button" className="cd-play" aria-label={playing === first ? `Zatrzymaj: ${d.title}` : `Posłuchaj fragmentu: ${d.title}`} onClick={() => play(first)}>
                   {playing === first ? <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg> : <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>}
                 </button>}
               </div>
-              <div className="disc-body">
+              <div className="cd-body">
                 <p className="kicker">{d.artist}{d.year ? ` · ${d.year}` : ""}</p>
                 <h2>{d.title}</h2>
                 {d.longText.map((t) => <p key={t.slice(0, 20)}>{t}</p>)}
-                <ol className="tracks">
+                <ol className="cd-tracks">
                   {d.tracks.map((t) => (
                     <li key={t.title}>
                       {t.preview ? <button type="button" className={playing === t.preview ? "on" : ""} onClick={() => play(t.preview!)} aria-label={`${playing === t.preview ? "Zatrzymaj" : "Odtwórz 30 s"}: ${t.title}`}>{playing === t.preview ? "❚❚" : "▶"}</button> : <span className="nb" aria-hidden="true" />}
@@ -80,7 +80,7 @@ export default function ShopCart({ discs, shipping }: { discs: ShopDisc[]; shipp
                     </li>
                   ))}
                 </ol>
-                <div className="disc-buy">
+                <div className="cd-buy">
                   <span className="price">{d.available ? zl(d.price_grosze) : d.soldOut ? "Wyprzedane" : "Wkrótce w sprzedaży"}</span>
                   {d.available && <div className="qty" role="group" aria-label={`Liczba sztuk: ${d.title}`}>
                     <button type="button" onClick={() => add(d.slug, -1)} disabled={!qty[d.slug]} aria-label="Mniej">−</button>
