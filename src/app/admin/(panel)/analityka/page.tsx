@@ -1,3 +1,4 @@
+import { SHOP_DOMAIN } from "@/lib/domain";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { zl, TZ } from "@/lib/format";
@@ -221,7 +222,7 @@ function Setup({ short }: { short?: boolean }) {
         <li>W Vercel → Settings → Environment Variables dodaj <code>GA4_CREDENTIALS</code> z całą zawartością pliku JSON i wdróż ponownie.</li>
         <li>W GA4 → Administracja → Zarządzanie dostępem do usługi dodaj adres konta usługi {email ? <code>{email}</code> : "(kończy się na .iam.gserviceaccount.com)"} z rolą <b>Wyświetlający</b>.</li>
       </ol>
-      <p className="note" style={{ marginBottom: 0 }}>Usługa GA4: {GA4_PROPERTY_ID} (bilety.elfandango.pl). Panel tylko czyta raporty – nic nie zmienia w Google Analytics.</p>
+      <p className="note" style={{ marginBottom: 0 }}>Usługa GA4: {GA4_PROPERTY_ID} ({SHOP_DOMAIN}). Panel tylko czyta raporty – nic nie zmienia w Google Analytics.</p>
     </section>
   );
 }

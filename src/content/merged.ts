@@ -1,6 +1,10 @@
 /** Regulamin i polityka po połączeniu domen: serwis sprzedaży to elfandango.pl. Adresy e-mail zostają bez zmian. */
 export const MERGED_SINCE = "26.12.2026";
 
+const DELIVERY = `<h3 id="dostawa">Dostawa płyt i biletów kolekcjonerskich</h3>
+<p>Przy zamówieniu z wysyłką podajesz imię i nazwisko, numer telefonu, adres e-mail oraz numer wybranego Paczkomatu albo adres dostawy. Dane w zakresie potrzebnym do doręczenia przekazujemy firmie InPost (Paczkomat®) albo firmie kurierskiej. Podstawą jest wykonanie umowy (art. 6 ust. 1 lit. b RODO).</p>
+`;
+
 export const mergedRegulamin = (html: string) =>
   html
     // w podpisie pod regulaminem www.elfandango.pl już jest – bez powtórki
@@ -9,7 +13,13 @@ export const mergedRegulamin = (html: string) =>
     .replaceAll("10.12.2026", MERGED_SINCE);
 
 export const mergedPolityka = (html: string) =>
-  html.replace(
-    /Polityka dotyczy serwisu[\s\S]*?<\/p>/,
-    "Polityka dotyczy serwisu <strong>elfandango.pl</strong> – strony Fandango Polska, na której sprzedajemy też bilety na organizowane przez nas koncerty.</p>",
-  );
+  html
+    .replace(
+      /Polityka dotyczy serwisu[\s\S]*?<\/p>/,
+      "Polityka dotyczy serwisu <strong>elfandango.pl</strong> – strony Fandango Polska, na której sprzedajemy też bilety na organizowane przez nas koncerty.</p>",
+    )
+    .replace('<h3 id="paragon-i-faktura">', DELIVERY + '<h3 id="paragon-i-faktura">')
+    .replace(
+      /Odrębnymi administratorami są: /,
+      "Odrębnymi administratorami są: <strong>InPost sp. z o.o.</strong> (dostawa do Paczkomatu) i <strong>firma kurierska</strong> realizująca przesyłkę (dostawa kurierska), ",
+    );

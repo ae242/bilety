@@ -1,3 +1,4 @@
+import { SHOP_DOMAIN } from "@/lib/domain";
 import Link from "next/link";
 import { requireAdminPage } from "@/lib/admin/auth";
 import { shippingMethods, shopBundle, shopProducts } from "@/lib/shop";
@@ -12,7 +13,7 @@ export default async function ShopAdminPage() {
   return (
     <>
       <div className="adm-head">
-        <div><h1>Sklep i wysyłki</h1><p>Płyty na <a href="/plyty" target="_blank">bilety.elfandango.pl/plyty</a> i koszty dostawy (także biletów kolekcjonerskich).</p></div>
+        <div><h1>Sklep i wysyłki</h1><p>Płyty na <a href="/plyty" target="_blank">{SHOP_DOMAIN}/plyty</a> i koszty dostawy (także biletów kolekcjonerskich).</p></div>
         <div className="row"><Link className="btn sm ghost" href="/admin/wysylki">Wysyłki do nadania</Link></div>
       </div>
       <ShopAdmin products={products.map((p) => ({ slug: p.slug, title: p.title, artist: p.artist, description: p.description, price_grosze: p.price_grosze, stock: p.stock, active: p.active }))} shipping={shipping} bundle={bundle} />

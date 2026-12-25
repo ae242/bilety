@@ -8,7 +8,8 @@ export const BILETY = MERGED ? FD_SITE : "https://bilety.elfandango.pl";
 export const LINK = { fd: MERGED ? "" : FD_SITE, shop: MERGED ? "" : BILETY, tickets: MERGED ? "/bilety" : BILETY };
 export const FD_EMAIL = "festival@elfandango.pl";
 /** Kontener Google Tag Manager strony elfandango.pl (GA4 skonfigurowane w GTM). */
-export const FD_GTM = "GTM-KRCJ4Q3L";
+// po połączeniu domen cała witryna używa jednego kontenera (tego ze sprzedaży, z e-commerce)
+export const FD_GTM = MERGED ? "GTM-PCP98LZS" : "GTM-KRCJ4Q3L";
 
 export type Place = { id: string; name: string; address: string; maps: string };
 const maps = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;

@@ -1,4 +1,4 @@
-import { SHOP_ARTICLES, TICKETS_HOME } from "@/lib/domain";
+import { SHOP_DOMAIN, SHOP_ARTICLES, TICKETS_HOME } from "@/lib/domain";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { liveArticles } from "@/lib/articles";
@@ -44,7 +44,7 @@ export default async function News() {
             </article>
           ))}
         </div>
-        <p className="small muted" style={{ marginTop: 28 }}>Kanał RSS dla redakcji i czytników: <a href="/rss.xml">bilety.elfandango.pl/rss.xml</a> · Materiały prasowe: <Link href="/dla-mediow">Dla mediów</Link></p>
+        <p className="small muted" style={{ marginTop: 28 }}>Kanał RSS dla redakcji i czytników: <a href="/rss.xml">{SHOP_DOMAIN}/rss.xml</a> · Materiały prasowe: <Link href="/dla-mediow">Dla mediów</Link></p>
       </div>
     </main>
   );
