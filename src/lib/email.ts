@@ -7,6 +7,7 @@ import { env } from "./env";
 import { dateLong, seatLabel, time, zl } from "./format";
 import { ticketsPdf } from "./pdf";
 import { googleWalletConfigured } from "./wallet/google";
+import { MERGED } from "./domain";
 import { docFilename, docLabel, type IssuedDoc } from "./firmino";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -16,7 +17,7 @@ export const emailConfigured = () => !!env.resendKey();
 /** Regulamin w wersji obowiązującej przy zakupie – dołączany do maila z biletami (§ 6 ust. 8 regulaminu). */
 let regulaminPdf: Buffer | null = null;
 async function regulamin(): Promise<{ filename: string; content: Buffer } | null> {
-  try { regulaminPdf ??= await readFile(join(process.cwd(), "src/assets/regulamin.pdf")); }
+  try { regulaminPdf ??= await readFile(join(process.cwd(), MERGED ? "src/assets/regulamin-elfandango.pdf" : "src/assets/regulamin.pdf")); }
   catch (e) { console.error("Brak pliku regulaminu PDF", (e as Error).message); return null; }
   return { filename: "Regulamin-sprzedazy-biletow-Fandango.pdf", content: regulaminPdf };
 }
