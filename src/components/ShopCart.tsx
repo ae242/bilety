@@ -1,4 +1,5 @@
 "use client";
+import { ticketsAnchor } from "@/lib/domain";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import DeliveryFields, { deliveryFromForm, type ShipOption } from "./DeliveryFields";
@@ -172,7 +173,7 @@ export default function ShopCart({ discs, shipping, bundle, single = false }: { 
           <h2>Posłuchaj tej muzyki na żywo</h2>
           <p className="muted">Koncerty organizowane przez Fandango Polska.</p>
         </div>
-        <Link className="btn ghost" href="/#koncerty">Zobacz koncerty</Link>
+        <Link className="btn ghost" href={ticketsAnchor("koncerty")}>Zobacz koncerty</Link>
       </section>
 
       {count > 0 && (

@@ -8,8 +8,37 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 const MAIN_HOSTS = new Set(["elfandango.pl", "www.elfandango.pl"]);
 
+/** Po połączeniu domen: elfandango.pl obsługuje wszystko, a bilety.elfandango.pl tylko przekierowuje (301). /api zostaje (matcher). */
+function merged(req: NextRequest, host: string) {
+  const { pathname, search } = req.nextUrl;
+  const clean = pathname === "/fandango" || pathname.startsWith("/fandango/") ? pathname.replace(/^\/fandango/, "") || "/" : null;
+
+  if (host === "bilety.elfandango.pl") {
+    const path = clean ?? (pathname === "/" ? "/bilety" : pathname);
+    const target = new URL(path.startsWith("/wersja-b") ? "/" : path, "https://elfandango.pl");
+    target.search = search;
+    return NextResponse.redirect(target, 301);
+  }
+  const go = (path: string, status: 301 | 308) => { const u = req.nextUrl.clone(); u.pathname = path; return NextResponse.redirect(u, status); };
+  if (host === "www.elfandango.pl") { const u = req.nextUrl.clone(); u.host = "elfandango.pl"; u.port = ""; return NextResponse.redirect(u, 308); }
+  if (clean) return go(clean, 308);
+  if (pathname === "/wersja-b" || pathname.startsWith("/wersja-b/")) return go("/", 301);
+  // stare adresy WordPressa
+  if (/^\/wp-content\/uploads\/.*polityka/i.test(pathname)) return go("/polityka-prywatnosci", 301);
+  if (/^\/wp-content\/uploads\/.*regulamin/i.test(pathname)) return go("/regulamin", 301);
+  if (/^\/(wp-|feed|comments|category|tag|author\/|\d{4}\/|xmlrpc|index\.php)/.test(pathname) || (pathname === "/" && (req.nextUrl.searchParams.has("p") || req.nextUrl.searchParams.has("page_id")))) {
+    const u = req.nextUrl.clone(); u.pathname = "/"; u.search = ""; return NextResponse.redirect(u, 301);
+  }
+  const rewrite = (path: string) => { const u = req.nextUrl.clone(); u.pathname = path; return NextResponse.rewrite(u); };
+  if (pathname === "/bilety") return rewrite("/");
+  if (pathname === "/") return rewrite("/fandango");
+  if (/^\/(festiwal|newsletter|aktualnosci)(\/|$)/.test(pathname)) return rewrite(`/fandango${pathname}`);
+  return NextResponse.next();
+}
+
 export function middleware(req: NextRequest) {
   const host = (req.headers.get("host") ?? "").split(":")[0].toLowerCase();
+  if (process.env.NEXT_PUBLIC_SINGLE_DOMAIN === "1") return merged(req, host);
   const { pathname } = req.nextUrl;
 
   if (MAIN_HOSTS.has(host)) {

@@ -1,3 +1,4 @@
+import { TICKETS_HOME, ticketsAnchor } from "@/lib/domain";
 import { shippingMethods } from "@/lib/shop";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -69,7 +70,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const qa = faq(all).filter((f) => !f.q.startsWith("Jaką muzykę"));
   const graph = [
     organization(), website(), ...artist(), musicEvent(e, avail),
-    breadcrumbs([{ name: "Jesse Cook w Polsce 2027", url: `${site()}/` }, { name: `Koncert ${city(e.venue.city)}`, url: `${site()}/${e.slug}` }]),
+    breadcrumbs([{ name: "Jesse Cook w Polsce 2027", url: `${site()}${TICKETS_HOME}` }, { name: `Koncert ${city(e.venue.city)}`, url: `${site()}/${e.slug}` }]),
     faqPage(qa),
   ];
 
@@ -79,7 +80,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       <section className="ehero">
         <div className="ehero-in">
           <div className="ehero-txt">
-            <nav className="crumbs" aria-label="Ścieżka"><Link href="/">Jesse Cook w Polsce</Link> <span aria-hidden="true">/</span> <span>{e.venue.city}</span></nav>
+            <nav className="crumbs" aria-label="Ścieżka"><Link href={TICKETS_HOME}>Jesse Cook w Polsce</Link> <span aria-hidden="true">/</span> <span>{e.venue.city}</span></nav>
             <h1>Jesse Cook <span>{city(e.venue.city)}</span></h1>
             <p className="ehero-date">{dateLong(e.starts_at)} · godz. {time(e.starts_at)}{e.doors_at ? ` · wejście od ${time(e.doors_at)}` : ""}</p>
             <p className="ehero-venue">{e.venue.name}, {e.venue.hall} · {e.venue.street}, {e.venue.city}</p>
@@ -107,7 +108,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             {v && <p className="lead">{v.about}</p>}
             {v && <p>{v.access} <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.mapsQuery)}`} target="_blank" rel="noreferrer" aria-label={`Zobacz na mapie: ${e.venue.name} (otwiera Google Maps)`}>Zobacz na mapie ↗</a></p>}
             <h3 style={{ marginTop: 28 }}>O artyście</h3>
-            <p>{ARTIST.short} <Link href="/#o-artyscie">Więcej o Jessem Cooku →</Link></p>
+            <p>{ARTIST.short} <Link href={ticketsAnchor("o-artyscie")}>Więcej o Jessem Cooku →</Link></p>
           </div>
           <div className="faq about-card" style={{ padding: 20 }}>
             <h3>Pytania o bilety</h3>

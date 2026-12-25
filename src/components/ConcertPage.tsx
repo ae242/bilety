@@ -1,3 +1,4 @@
+import { TICKETS_HOME, ticketsAnchor } from "@/lib/domain";
 import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -26,7 +27,7 @@ export default function ConcertPage({ e, c, jsonLd, shipping }: { e: EventFull; 
       <section className="cp-hero">
         <Image src={c.hero.src} alt={c.hero.alt} fill priority fetchPriority="high" sizes="(max-width: 900px) 85vw, 100vw" className="cp-hero-bg" />
         <div className="cp-hero-in wrap">
-          <nav className="crumbs" aria-label="Ścieżka"><Link href="/">Strona główna</Link> <span aria-hidden="true">/</span> <Link href="/#inne-koncerty">Inne koncerty</Link> <span aria-hidden="true">/</span> <span>{c.artistShort}</span></nav>
+          <nav className="crumbs" aria-label="Ścieżka"><Link href="/">Strona główna</Link> <span aria-hidden="true">/</span> <Link href={ticketsAnchor("inne-koncerty")}>Inne koncerty</Link> <span aria-hidden="true">/</span> <span>{c.artistShort}</span></nav>
           <p className="kicker">{c.kicker}</p>
           <h1>{c.artist}<span>{c.program}</span></h1>
           <p className="cp-tag">{c.tagline}</p>
@@ -131,7 +132,7 @@ export default function ConcertPage({ e, c, jsonLd, shipping }: { e: EventFull; 
           <h2>{c.artistShort} · {new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(e.starts_at))} · {e.venue.name}</h2>
           <div className="row" style={{ justifyContent: "center" }}>
             <a href="#bilety" className="btn">{open ? "Kup bilety" : "Bilety"}</a>
-            <Link href="/" className="btn ghost">Jesse Cook w Polsce 2027</Link>
+            <Link href={TICKETS_HOME} className="btn ghost">Jesse Cook w Polsce 2027</Link>
           </div>
           <p className="small" style={{ opacity: 0.6, marginTop: 22 }}>{c.credits}</p>
         </div>

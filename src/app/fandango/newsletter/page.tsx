@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { BILETY } from "@/lib/fandango";
+import { LINK } from "@/lib/fandango";
 
 export const metadata: Metadata = { title: { absolute: "Newsletter – Fandango Polska" }, robots: { index: false, follow: false } };
 
@@ -26,7 +26,7 @@ export default async function NewsletterDone({ searchParams }: { searchParams: P
         <p className="fd-lead">{m.p}</p>
         <div className="fd-row">
           <a className="fd-btn" href="https://elfandango.pl/">Strona główna</a>
-          <a className="fd-btn ghost" href={BILETY}>Bilety na koncerty</a>
+          <a className="fd-btn ghost" href={LINK.tickets}>Bilety na koncerty</a>
         </div>
       </main>
     </div>

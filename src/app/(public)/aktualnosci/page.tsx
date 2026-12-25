@@ -1,3 +1,4 @@
+import { SHOP_ARTICLES, TICKETS_HOME } from "@/lib/domain";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { liveArticles } from "@/lib/articles";
@@ -19,18 +20,18 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 export default async function News() {
-  const list = (await liveArticles("bilety"));
+  const list = (await liveArticles(SHOP_ARTICLES));
   const graph = [
     organization(),
     { "@type": "CollectionPage", "@id": `${site()}/aktualnosci#page`, url: `${site()}/aktualnosci`, name: "Aktualności – Jesse Cook w Polsce 2027", inLanguage: "pl-PL",
       mainEntity: { "@type": "ItemList", itemListElement: list.map((a, i) => ({ "@type": "ListItem", position: i + 1, url: `${site()}/aktualnosci/${a.slug}`, name: a.title })) } },
-    breadcrumbs([{ name: "Jesse Cook w Polsce 2027", url: `${site()}/` }, { name: "Aktualności", url: `${site()}/aktualnosci` }]),
+    breadcrumbs([{ name: "Jesse Cook w Polsce 2027", url: `${site()}${TICKETS_HOME}` }, { name: "Aktualności", url: `${site()}/aktualnosci` }]),
   ];
   return (
     <main className="sec">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(graph) }} />
       <div className="wrap">
-        <nav className="crumbs2" aria-label="Ścieżka"><Link href="/">Jesse Cook w Polsce</Link> / <span>Aktualności</span></nav>
+        <nav className="crumbs2" aria-label="Ścieżka"><Link href={TICKETS_HOME}>Jesse Cook w Polsce</Link> / <span>Aktualności</span></nav>
         <p className="eyebrow">Aktualności</p>
         <h1 className="sec-h">Wiadomości i poradniki przed koncertami</h1>
         <div className="news-grid">

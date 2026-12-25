@@ -1,3 +1,4 @@
+import { SHOP_ARTICLES } from "@/lib/domain";
 import {articleImage} from "@/lib/news";
 import { liveArticles } from "@/lib/articles";
 
@@ -10,7 +11,7 @@ export const revalidate = 300;
 
 export async function GET() {
   const s = site();
-  const urls = (await liveArticles("bilety")).map((a) => `<url>
+  const urls = (await liveArticles(SHOP_ARTICLES)).map((a) => `<url>
 <loc>${s}/aktualnosci/${a.slug}</loc>
 <news:news>
 <news:publication><news:name>Bilety El Fandango</news:name><news:language>pl</news:language></news:publication>

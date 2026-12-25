@@ -1,3 +1,5 @@
+import { SHOP_DOMAIN } from "@/lib/domain";
+import { SHOP_ARTICLES } from "@/lib/domain";
 import { getEvents, getOtherEvents, salesStatus, type EventFull } from "@/lib/data";
 import { HISTORY, ORG_FACTS, PEOPLE } from "@/lib/org";
 import { env } from "@/lib/env";
@@ -30,7 +32,7 @@ export async function GET() {
   const lines = [
     "# Bilety El Fandango – oficjalna sprzedaż biletów na koncerty",
     "",
-    `> bilety.elfandango.pl to oficjalny serwis biletowy organizatora – ${orgName}. Sprzedajemy bilety na koncerty z cyklu „Jesse Cook w Polsce 2027” (Wrocław, NFM – 28.11.2027; Warszawa, Filharmonia Narodowa – 1.12.2027)${oc.length ? ` oraz inne koncerty: ${oc.map((o) => `${CONCERTS[o.slug].artist} – ${CONCERTS[o.slug].program} (${o.venue.city}, ${o.venue.name}, ${new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "numeric", year: "numeric" }).format(new Date(o.starts_at))})`).join(", ")}` : ""}. Kontakt: ${mail}.`,
+    `> ${SHOP_DOMAIN} to oficjalny serwis biletowy organizatora – ${orgName}. Sprzedajemy bilety na koncerty z cyklu „Jesse Cook w Polsce 2027” (Wrocław, NFM – 28.11.2027; Warszawa, Filharmonia Narodowa – 1.12.2027)${oc.length ? ` oraz inne koncerty: ${oc.map((o) => `${CONCERTS[o.slug].artist} – ${CONCERTS[o.slug].program} (${o.venue.city}, ${o.venue.name}, ${new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "numeric", year: "numeric" }).format(new Date(o.starts_at))})`).join(", ")}` : ""}. Kontakt: ${mail}.`,
     "",
     `> ${EN_SUMMARY}`,
     "",
@@ -95,7 +97,7 @@ export async function GET() {
     `- Strona kontaktowa: ${s}/kontakt. Media: ${s}/dla-mediow – komunikat prasowy, zdjęcia, fakty.`,
     "",
     "## Aktualności",
-    ...(await liveArticles("bilety")).map((a) => `- [${a.title}](${s}/aktualnosci/${a.slug}): ${a.lead}`),
+    ...(await liveArticles(SHOP_ARTICLES)).map((a) => `- [${a.title}](${s}/aktualnosci/${a.slug}): ${a.lead}`),
     "",
     "## Strony",
     `- [Strona główna](${s}/)`,

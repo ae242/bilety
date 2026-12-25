@@ -3,7 +3,7 @@ import { getEvents, getOtherEvents, salesEnded, soonLabel, JESSE, type EventFull
 import { CONCERTS } from "./concerts";
 import { ARTIST } from "./content";
 import { TZ, zl } from "./format";
-import { ADVENTURE, BILETY, FESTIVAL, PLACES } from "./fandango";
+import { ADVENTURE, LINK, FESTIVAL, PLACES } from "./fandango";
 
 /** Koncert z biletami, gotowy do pokazania na elfandango.pl (karuzela, wieszak, kalendarz). */
 export type FdConcert = {
@@ -48,7 +48,7 @@ function toConcert(e: EventFull): FdConcert {
     image: c ? c.square : "/img/jesse-cook-1x1.jpg",
     imageAlt: c ? `${c.artistShort} na scenie` : "Jesse Cook z gitarą flamenco",
     lead: c ? c.lead : `Kanadyjski mistrz nuevo flamenco ${jesse ? "– jedyne koncerty w Polsce w 2027 roku" : ""}. Gitara flamenco, rumba, jazz i rytmy z całego świata.`,
-    url: `${BILETY}/${e.slug}`,
+    url: `${LINK.shop}/${e.slug}`,
   };
 }
 

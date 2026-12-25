@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { FD_SITE } from "@/lib/fandango";
+import { FD_SITE, LINK } from "@/lib/fandango";
 import { EDITIONS, edition, editionLd, ytId } from "@/lib/festival-editions";
 import FdShell from "@/components/fandango/FdShell";
 import Gallery from "@/components/fandango/Gallery";
@@ -39,7 +39,7 @@ export default async function EditionPage({ params }: { params: Promise<{ rok: s
       <section className="fd-ed-hero">
         <Image src={e.hero.src} alt={e.hero.alt} fill priority sizes="100vw" />
         <div className="fd-wrap">
-          <p className="fd-kicker"><a href={`${FD_SITE}/festiwal`}>Festiwal Miasto Krasnali</a> · {e.n}</p>
+          <p className="fd-kicker"><a href={`${LINK.fd}/festiwal`}>Festiwal Miasto Krasnali</a> · {e.n}</p>
           <h1 className="fd-h1">{e.year}</h1>
           <p className="fd-ed-dates">{e.dates}{e.motto ? ` · „${e.motto}”` : ""}</p>
           <small className="fd-ed-credit">{e.hero.credit}</small>

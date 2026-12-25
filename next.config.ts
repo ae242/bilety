@@ -3,7 +3,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Zdjęcia z CDN jsDelivr (src/lib/imageLoader.ts) – bez optymalizacji obrazów i transferu Vercela.
   images: { loader: "custom", loaderFile: "./src/lib/imageLoader.ts", deviceSizes: [640, 828, 1200, 1920], imageSizes: [384] },
-  env: { NEXT_PUBLIC_IMG_REF: process.env.VERCEL_GIT_COMMIT_SHA ?? "" },
+  env: {
+    NEXT_PUBLIC_IMG_REF: process.env.VERCEL_GIT_COMMIT_SHA ?? "",
+    // jedna domena (elfandango.pl): na podglądzie włączona, na produkcji po ustawieniu SINGLE_DOMAIN=1
+    NEXT_PUBLIC_SINGLE_DOMAIN: process.env.SINGLE_DOMAIN ?? (process.env.VERCEL_ENV === "preview" ? "1" : "0"),
+  },
   // Czcionki do PDF z biletami muszą trafić do funkcji serwerowych na Vercelu.
   outputFileTracingIncludes: { "/api/**/*": ["./src/assets/fonts/**/*", "./src/assets/fandango-logo.png", "./src/assets/fandango-logo-black.png", "./src/assets/regulamin.pdf"] },
   async headers() {

@@ -1,3 +1,4 @@
+import { SHOP_ARTICLES, TICKETS_HOME } from "@/lib/domain";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { cdnImg } from "@/lib/imageLoader";
@@ -32,13 +33,13 @@ export default async function Press() {
   const soon = presale(events);
   const support = process.env.SUPPORT_EMAIL;
   const short = `Jesse Cook – kanadyjski mistrz nuevo flamenco, laureat nagrody Juno – zagra w Polsce: ${events.map((e) => `${e.venue.city}, ${e.venue.name} (${dateLong(e.starts_at)}, ${time(e.starts_at)})`).join(" oraz ")}. ${soon ? `Sprzedaż biletów ruszy wkrótce: ${site().replace("https://", "")}.` : `Bilety ${events[0] ? priceRange(events[0]) : ""}: ${site().replace("https://", "")}.`}`;
-  const graph = [organization(), breadcrumbs([{ name: "Jesse Cook w Polsce 2027", url: `${site()}/` }, { name: "Dla mediów", url: `${site()}/dla-mediow` }])];
+  const graph = [organization(), breadcrumbs([{ name: "Jesse Cook w Polsce 2027", url: `${site()}${TICKETS_HOME}` }, { name: "Dla mediów", url: `${site()}/dla-mediow` }])];
 
   return (
     <main className="sec">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(graph) }} />
       <div className="wrap article" style={{ maxWidth: 940 }}>
-        <nav className="crumbs2" aria-label="Ścieżka"><Link href="/">Jesse Cook w Polsce</Link> / <span>Dla mediów</span></nav>
+        <nav className="crumbs2" aria-label="Ścieżka"><Link href={TICKETS_HOME}>Jesse Cook w Polsce</Link> / <span>Dla mediów</span></nav>
         <p className="eyebrow">Biuro prasowe</p>
         <h1 className="article-h">Jesse Cook w Polsce 2027 – informacje dla mediów</h1>
         <p className="lead">Wszystko, czego potrzebuje redakcja, portal miejski albo kalendarz wydarzeń: gotowa notka, komunikat prasowy, fakty o artyście, zdjęcia i kontakt. Materiały można cytować i publikować z linkiem do sprzedaży biletów.</p>
@@ -91,7 +92,7 @@ export default async function Press() {
         </ul>
 
         <h2>Artykuły do wykorzystania</h2>
-        <ul>{(await liveArticles("bilety")).map((a) => <li key={a.slug}><Link href={`/aktualnosci/${a.slug}`}>{a.title}</Link></li>)}</ul>
+        <ul>{(await liveArticles(SHOP_ARTICLES)).map((a) => <li key={a.slug}><Link href={`/aktualnosci/${a.slug}`}>{a.title}</Link></li>)}</ul>
         <p className="small">Kanał RSS z aktualnościami: <a href="/rss.xml">{site().replace("https://", "")}/rss.xml</a></p>
 
         <h2>Kontakt dla mediów</h2>

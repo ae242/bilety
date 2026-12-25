@@ -1,3 +1,4 @@
+import { SHOP_DOMAIN } from "@/lib/domain";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { env } from "@/lib/env";
@@ -17,7 +18,7 @@ export default function Kontakt() {
     <main className="wrap prose">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(graph) }} />
       <h1>Kontakt</h1>
-      <p>Organizatorem koncertów i sprzedawcą biletów na bilety.elfandango.pl jest {CONTACT.name}.</p>
+      <p>Organizatorem koncertów i sprzedawcą biletów na {SHOP_DOMAIN} jest {CONTACT.name}.</p>
       <h2>{CONTACT.name}</h2>
       <p>
         <a href={mapsUrl} target="_blank" rel="noreferrer">{CONTACT.street}<br />{CONTACT.postalCode} {CONTACT.city}</a><br />

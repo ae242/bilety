@@ -1,3 +1,4 @@
+import { SHOP_ARTICLES } from "@/lib/domain";
 import {articleImage} from "@/lib/news";
 import { liveArticles } from "@/lib/articles";
 
@@ -10,7 +11,7 @@ export const revalidate = 300;
 
 export async function GET() {
   const s = site();
-  const items = (await liveArticles("bilety")).map((a) => `<item>
+  const items = (await liveArticles(SHOP_ARTICLES)).map((a) => `<item>
 <title>${esc(a.title)}</title>
 <link>${s}/aktualnosci/${a.slug}</link>
 <guid isPermaLink="true">${s}/aktualnosci/${a.slug}</guid>
@@ -27,7 +28,7 @@ export async function GET() {
 <atom:link href="${s}/rss.xml" rel="self" type="application/rss+xml"/>
 <description>Zapowiedzi, rozmowy i poradniki przed koncertami Fandango Polska we Wrocławiu i Warszawie.</description>
 <language>pl</language>
-<lastBuildDate>${new Date((await liveArticles("bilety"))[0]?.published ?? Date.now()).toUTCString()}</lastBuildDate>
+<lastBuildDate>${new Date((await liveArticles(SHOP_ARTICLES))[0]?.published ?? Date.now()).toUTCString()}</lastBuildDate>
 ${items}
 </channel>
 </rss>`;

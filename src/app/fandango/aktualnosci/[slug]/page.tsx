@@ -1,8 +1,11 @@
+import { FD_ARTICLES, MERGED } from "@/lib/domain";
+import { articleStatus } from "@/lib/article-status";
+import TicketStatus from "@/components/news/TicketStatus";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { liveArticle, liveArticles } from "@/lib/articles";
 import { articleImage, articleUrl } from "@/lib/news";
-import { BILETY, FD_SITE } from "@/lib/fandango";
+import { BILETY, FD_SITE, LINK } from "@/lib/fandango";
 import { PEOPLE } from "@/lib/org";
 import { TZ } from "@/lib/format";
 import { breadcrumbs, jsonLdScript, newsArticle, site } from "@/lib/seo";
@@ -32,27 +35,29 @@ const fmt = (iso: string) => new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, da
 export default async function FdArticle({ params }: { params: Promise<{ slug: string }> }) {
   const a = await liveArticle((await params).slug);
   if (!a) notFound();
-  if (a.home !== "fandango") permanentRedirect(articleUrl(a, site()));
+  if (!MERGED && a.home !== "fandango") permanentRedirect(articleUrl(a, site()));
+  const events = MERGED ? (await articleStatus(a)).events : [];
   const author = PEOPLE[a.author ?? "katarzyna-krzysztyniak"];
-  const more = (await liveArticles("fandango")).filter((x) => x.slug !== a.slug).slice(0, 3);
+  const more = (await liveArticles(FD_ARTICLES)).filter((x) => x.slug !== a.slug).slice(0, 3);
   const ctas = a.ctaLinks ?? (a.event ? [{ href: `/${a.event}`, label: a.cta ?? "Bilety" }] : [{ href: "/jesse-cook-wroclaw-2027", label: "Jesse Cook – Wrocław 28.11" }, { href: "/jesse-cook-warszawa-2027", label: "Jesse Cook – Warszawa 1.12" }]);
   return (
     <FdShell>
       {<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([newsArticle(a), breadcrumbs([{ name: "Fandango Polska", url: `${FD_SITE}/` }, { name: "Aktualności", url: `${FD_SITE}/aktualnosci` }, { name: a.title, url: articleUrl(a, site()) }])]) }} />}
       <article className="fd-wrap fd-article article">
-        <p className="fd-kicker"><a href={`${FD_SITE}/aktualnosci`}>Aktualności</a> · {a.section}{a.city ? ` · ${a.city}` : ""}</p>
+        <p className="fd-kicker"><a href={`${LINK.fd}/aktualnosci`}>Aktualności</a> · {a.section}{a.city ? ` · ${a.city}` : ""}</p>
         <h1>{a.title}</h1>
         <p className="fd-muted small">{author ? <>Autor: {author.name} · </> : null}<time dateTime={a.published}>{fmt(a.published)}</time></p>
+        <TicketStatus events={events} />
         <p className="fd-lead">{a.lead}</p>
         <ArticleBody a={a} />
         <div className="fd-row" style={{ marginTop: 28 }}>
-          {ctas.map((l) => <a key={l.href} className="fd-btn" href={`${BILETY}${l.href}`}>{l.label} →</a>)}
+          {ctas.map((l) => <a key={l.href} className="fd-btn" href={`${LINK.shop}${l.href}`}>{l.label} →</a>)}
         </div>
       </article>
       {more.length > 0 && (
         <aside className="fd-wrap fd-article" aria-label="Więcej artykułów">
           <h2 className="fd-h3">Czytaj także</h2>
-          <ul className="fd-more">{more.map((m) => <li key={m.slug}><a href={`${FD_SITE}/aktualnosci/${m.slug}`}>{m.title}</a></li>)}</ul>
+          <ul className="fd-more">{more.map((m) => <li key={m.slug}><a href={`${LINK.fd}/aktualnosci/${m.slug}`}>{m.title}</a></li>)}</ul>
         </aside>
       )}
     </FdShell>

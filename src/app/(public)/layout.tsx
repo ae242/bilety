@@ -1,3 +1,4 @@
+import { MERGED, NAV, ticketsAnchor } from "@/lib/domain";
 import Image from "next/image";
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -20,18 +21,20 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             <span className="brand"><span>Bilety</span><small>El Fandango</small></span>
           </Link>
           <nav className="site-nav" aria-label="Sekcje">
-            <Link href="/#koncerty">Koncerty</Link>
-            <Link href="/#o-artyscie">O artyście</Link>
-            <Link href="/#muzyka">Muzyka</Link>
-            <Link href="/#inne-koncerty">Inne koncerty</Link>
+            {MERGED ? NAV.map(([href, label]) => <a key={href} href={href}>{label}</a>) : <>
+            <Link href={ticketsAnchor("koncerty")}>Koncerty</Link>
+            <Link href={ticketsAnchor("o-artyscie")}>O artyście</Link>
+            <Link href={ticketsAnchor("muzyka")}>Muzyka</Link>
+            <Link href={ticketsAnchor("inne-koncerty")}>Inne koncerty</Link>
             <Link href="/aktualnosci">Aktualności</Link>
             <Link href="/plyty">Płyty</Link>
-            <Link href="/#faq">Pytania</Link>
+            <Link href={ticketsAnchor("faq")}>Pytania</Link>
             <a href="https://elfandango.pl/">Fandango Polska</a>
+            </>}
           </nav>
           <div className="site-actions">
             <ThemeToggle />
-            <Link href="/#koncerty" className="btn sm">Bilety</Link>
+            <Link href={ticketsAnchor("koncerty")} className="btn sm">Bilety</Link>
           </div>
         </div>
       </header>
@@ -55,14 +58,14 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             <ul className="foot-links">
               <li><Link href="/regulamin">Regulamin sprzedaży</Link></li>
               <li><Link href="/polityka-prywatnosci">Polityka prywatności</Link></li>
-              <li><Link href="/#faq">Najczęstsze pytania</Link></li>
-              <li><Link href="/#inne-koncerty">Inne koncerty</Link></li>
+              <li><Link href={ticketsAnchor("faq")}>Najczęstsze pytania</Link></li>
+              <li><Link href={ticketsAnchor("inne-koncerty")}>Inne koncerty</Link></li>
               <li><Link href="/aktualnosci">Aktualności</Link></li>
               <li><Link href="/plyty">Płyty CD</Link></li>
               <li><Link href="/dla-mediow">Dla mediów</Link></li>
               <li><Link href="/o-nas">O nas</Link></li>
               <li><Link href="/kontakt">Kontakt</Link></li>
-              <li><a href="https://elfandango.pl/">elfandango.pl – Fandango Polska</a></li>
+              <li><a href={MERGED ? "/" : "https://elfandango.pl/"}>elfandango.pl – Fandango Polska</a></li>
               <li><a href="/rss.xml">RSS</a></li>
               <li><ConsentLink /></li>
             </ul>

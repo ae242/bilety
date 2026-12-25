@@ -1,3 +1,4 @@
+import { SHOP_ARTICLES } from "@/lib/domain";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function Autor({ params }: { params: Promise<{ slug: string }> }) {
   const p = PEOPLE[(await params).slug];
   if (!p) notFound();
-  const arts = (await liveArticles("bilety")).filter((a) => articleAuthor(a) === p.slug);
+  const arts = (await liveArticles(SHOP_ARTICLES)).filter((a) => articleAuthor(a) === p.slug);
   const graph = [
     organization(), person(p),
     { "@type": "ProfilePage", "@id": `${site()}/autor/${p.slug}#page`, url: `${site()}/autor/${p.slug}`, name: p.name, inLanguage: "pl-PL", mainEntity: { "@id": `${site()}/autor/${p.slug}#person` } },

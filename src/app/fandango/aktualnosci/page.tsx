@@ -1,8 +1,9 @@
+import { FD_ARTICLES } from "@/lib/domain";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { liveArticles } from "@/lib/articles";
 import { articleImage } from "@/lib/news";
-import { FD_SITE } from "@/lib/fandango";
+import { FD_SITE, LINK } from "@/lib/fandango";
 import { TZ } from "@/lib/format";
 import FdShell from "@/components/fandango/FdShell";
 
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 const day = (s: string) => new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, day: "numeric", month: "long", year: "numeric" }).format(new Date(s));
 
 export default async function FdNews() {
-  const list = await liveArticles("fandango");
+  const list = await liveArticles(FD_ARTICLES);
   return (
     <FdShell>
       <section className="fd-sec">
@@ -31,7 +32,7 @@ export default async function FdNews() {
               const img = articleImage(a);
               return (
                 <li key={a.slug}>
-                  <a href={`${FD_SITE}/aktualnosci/${a.slug}`}>
+                  <a href={`${LINK.fd}/aktualnosci/${a.slug}`}>
                     <Image src={img.src} alt={img.alt} width={img.w} height={img.h} sizes="(max-width: 700px) 100vw, 380px" />
                     <small>{a.section} · {day(a.published)}</small>
                     <b>{a.title}</b>

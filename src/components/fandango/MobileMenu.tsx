@@ -1,4 +1,5 @@
 "use client";
+import { MERGED, NAV } from "@/lib/domain";
 import { useEffect, useState } from "react";
 
 const LINKS = [
@@ -22,7 +23,7 @@ export default function MobileMenu({ tickets }: { tickets: string }) {
       </button>
       <nav id="fd-mnav" className={`fd-mnav${open ? " open" : ""}`} aria-label="Menu" hidden={!open}>
         <ol>
-          {LINKS.map(([href, label], i) => (
+          {(MERGED ? NAV : LINKS).map(([href, label], i) => (
             <li key={href} style={{ ["--i" as string]: i }}><a href={href} onClick={() => setOpen(false)}><small>0{i + 1}</small>{label}</a></li>
           ))}
         </ol>

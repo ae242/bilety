@@ -1,3 +1,4 @@
+import { SHOP_DOMAIN } from "@/lib/domain";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -27,7 +28,7 @@ export default function ONas() {
       <h1>O nas</h1>
       <p className="lead">Fandango Polska to wrocławska organizacja kulturalna, która od 2021 roku przybliża publiczności flamenco i kulturę krajów hiszpańskojęzycznych, a dziś organizuje także koncerty gwiazd muzyki gitarowej z całego świata.</p>
       <p>{ORG_FACTS.mission} Organizujemy Festiwal Flamenco Miasto Krasnali (Ciudad de Duendes), comiesięczny cykl Wieczory Flamenco, warsztaty dla dzieci i dorosłych oraz koncerty w najważniejszych salach Wrocławia – w tym w Narodowym Forum Muzyki. Współorganizowaliśmy już koncert Jessego Cooka w NFM, na który przyszło około 1200 osób.</p>
-      <p>Na bilety.elfandango.pl sprzedajemy bilety na nasze koncerty bezpośrednio, bez pośredników: jesteśmy jednocześnie organizatorem i sprzedawcą.</p>
+      <p>Na {SHOP_DOMAIN} sprzedajemy bilety na nasze koncerty bezpośrednio, bez pośredników: jesteśmy jednocześnie organizatorem i sprzedawcą.</p>
 
       <h2>Co zrobiliśmy</h2>
       <ol className="org-history">

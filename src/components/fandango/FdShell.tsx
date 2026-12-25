@@ -1,5 +1,6 @@
+import { MERGED, NAV } from "@/lib/domain";
 import Image from "next/image";
-import { BILETY, FD_GTM, FD_SITE } from "@/lib/fandango";
+import { FD_GTM, LINK } from "@/lib/fandango";
 import Analytics, { ConsentLink } from "@/components/Analytics";
 import ThemeSwitch, { fdThemeInit } from "./ThemeSwitch";
 
@@ -8,23 +9,25 @@ export default function FdShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="fd fd-a fd-shell">
       <script dangerouslySetInnerHTML={{ __html: fdThemeInit }} />
-      <Analytics policyHref={`${BILETY}/polityka-prywatnosci`} gtmId={FD_GTM} />
+      <Analytics policyHref={`${LINK.shop}/polityka-prywatnosci`} gtmId={FD_GTM} />
       <a className="skip" href="#fd-main">Przejdź do treści</a>
       <header className="fd-top">
         <div className="fd-top-in">
-          <a href={`${FD_SITE}/`} className="fd-brand" aria-label="Fandango Polska – strona główna">
+          <a href={`${LINK.fd}/`} className="fd-brand" aria-label="Fandango Polska – strona główna">
             <Image src="/img/fandango-logo-kolor.png" alt="" width={400} height={400} sizes="44px" priority className="fd-logo" />
             <span>Fandango<small>Polska</small></span>
           </a>
           <nav className="fd-nav fd-nav-sub" aria-label="Strona">
-            <a href={`${FD_SITE}/#kalendarz`}>Kalendarz</a>
-            <a href={`${FD_SITE}/festiwal`}>Festiwal</a>
-            <a href={`${FD_SITE}/aktualnosci`}>Aktualności</a>
-            <a href={`${FD_SITE}/#kontakt`}>Kontakt</a>
+            {MERGED ? NAV.map(([href, label]) => <a key={href} href={href}>{label}</a>) : <>
+            <a href={`${LINK.fd}/#kalendarz`}>Kalendarz</a>
+            <a href={`${LINK.fd}/festiwal`}>Festiwal</a>
+            <a href={`${LINK.fd}/aktualnosci`}>Aktualności</a>
+            <a href={`${LINK.fd}/#kontakt`}>Kontakt</a>
+            </>}
           </nav>
           <div className="fd-top-act">
             <ThemeSwitch initial="dark" />
-            <a className="fd-btn sm" href={BILETY}>Bilety</a>
+            <a className="fd-btn sm" href={LINK.tickets}>Bilety</a>
           </div>
         </div>
       </header>
@@ -33,10 +36,10 @@ export default function FdShell({ children }: { children: React.ReactNode }) {
         <div className="fd-wrap fd-foot-in">
           <span>© {new Date().getFullYear()} Fandango Polska</span>
           <nav aria-label="Dokumenty">
-            <a href={`${BILETY}/regulamin`}>Regulamin sprzedaży</a>
-            <a href={`${BILETY}/polityka-prywatnosci`}>Polityka prywatności</a>
+            <a href={`${LINK.shop}/regulamin`}>Regulamin sprzedaży</a>
+            <a href={`${LINK.shop}/polityka-prywatnosci`}>Polityka prywatności</a>
             <ConsentLink />
-            <a href={BILETY}>bilety.elfandango.pl</a>
+            {!MERGED && <a href={LINK.tickets}>bilety.elfandango.pl</a>}
           </nav>
         </div>
       </footer>

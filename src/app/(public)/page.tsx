@@ -1,3 +1,4 @@
+import { SHOP_ARTICLES, TICKETS_HOME } from "@/lib/domain";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -15,10 +16,10 @@ export const metadata: Metadata = {
   title: { absolute: "Jesse Cook w Polsce 2027 – bilety: Wrocław 28.11, Warszawa 1.12" },
   description:
     "Bilety na koncerty Jessego Cooka: Wrocław, NFM 28.11.2027 (w urodziny artysty) i Warszawa, Filharmonia Narodowa 1.12.2027. Wybór miejsca, e-bilet z kodem QR.",
-  alternates: { canonical: "/" },
+  alternates: { canonical: TICKETS_HOME },
   keywords: ["Jesse Cook", "Jesse Cook koncert", "Jesse Cook Polska", "Jesse Cook Wrocław", "Jesse Cook Warszawa", "Jesse Cook bilety", "nuevo flamenco", "koncert gitarowy 2027", "NFM", "Filharmonia Narodowa"],
   openGraph: {
-    type: "website", locale: "pl_PL", siteName: "Jesse Cook w Polsce 2027", url: "/",
+    type: "website", locale: "pl_PL", siteName: "Jesse Cook w Polsce 2027", url: TICKETS_HOME,
     title: "Jesse Cook w Polsce 2027 – Wrocław i Warszawa",
     description: "Mistrz nuevo flamenco na żywo: 28.11 NFM Wrocław (w urodziny artysty) i 1.12 Filharmonia Narodowa. Bilety z wyborem miejsca.",
     images: [{ url: "/img/jesse-cook-16x9.jpg", width: 1920, height: 1080, alt: "Jesse Cook z gitarą flamenco" }],
@@ -51,7 +52,7 @@ export default async function Home() {
     organization(), website(), ...artist(),
     ...events.map((e, i) => musicEvent(e, avail[i])),
     faqPage(qa),
-    breadcrumbs([{ name: "Jesse Cook w Polsce 2027", url: `${site()}/` }]),
+    breadcrumbs([{ name: "Jesse Cook w Polsce 2027", url: `${site()}${TICKETS_HOME}` }]),
   ];
 
   return (
@@ -215,7 +216,7 @@ export default async function Home() {
           <p className="eyebrow">Aktualności</p>
           <h2 className="sec-h">Przed koncertem warto przeczytać</h2>
           <div className="news-grid">
-            {(await liveArticles("bilety")).slice(0, 3).map((a) => (
+            {(await liveArticles(SHOP_ARTICLES)).slice(0, 3).map((a) => (
               <article key={a.slug} className="news-card">
                 <p className="news-meta">{a.section}{a.city ? ` · ${a.city}` : ""}</p>
                 <h3><Link href={`/aktualnosci/${a.slug}`}>{a.title}</Link></h3>

@@ -1,3 +1,4 @@
+import { SHOP_DOMAIN } from "@/lib/domain";
 import type { ShopDisc, ShopSet } from "@/components/ShopCart";
 import type { ShipOption } from "@/components/DeliveryFields";
 
@@ -47,7 +48,7 @@ export function discFaq(discs: SeoDisc[], shipping: ShipOption[], bundle: ShopSe
   const on = discs.filter((d) => d.available);
   const previews = discs.map((d) => `„${d.title}”: ${d.tracks.filter((t) => t.preview).length} z ${d.tracks.length}`).join(", ");
   return [
-    ...discs.map((d) => ({ q: `Gdzie kupić płytę CD ${discName(d)}?`, a: `Na bilety.elfandango.pl/plyty/${d.path}, u organizatora Fandango Polska z Wrocławia.${d.available ? ` Płyta kosztuje ${zl(d.price_grosze)} i jest dostępna.` : " Płyta nie jest teraz dostępna."}` })),
+    ...discs.map((d) => ({ q: `Gdzie kupić płytę CD ${discName(d)}?`, a: `Na ${SHOP_DOMAIN}/plyty/${d.path}, u organizatora Fandango Polska z Wrocławia.${d.available ? ` Płyta kosztuje ${zl(d.price_grosze)} i jest dostępna.` : " Płyta nie jest teraz dostępna."}` })),
     ...(on.length && shipping.length ? [{ q: "Ile kosztuje dostawa płyty?", a: `${shipping.map((s) => `${s.name}: ${zl(s.price_grosze)}`).join(", ")}. Wysyłka na terenie Polski.${bundle ? ` Obie płyty w zestawie kosztują ${zl(bundle.price_grosze)}, a dostawę płacisz raz.` : ""}` }] : []),
     { q: "Czy mogę posłuchać płyty przed zakupem?", a: `Tak, na stronie płyty są 30-sekundowe fragmenty. Liczba utworów z odsłuchem – ${previews}.` },
     { q: "Jak zapłacić i czy mogę zwrócić płytę?", a: "Płatność online: BLIK, przelew, karta, Apple Pay lub Google Pay, paragon przychodzi e-mailem. Od umowy możesz odstąpić w ciągu 14 dni od otrzymania paczki, z wyjątkiem płyty, której fabryczne opakowanie zostało otwarte." },

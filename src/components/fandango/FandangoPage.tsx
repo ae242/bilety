@@ -1,6 +1,7 @@
+import { FD_ARTICLES, MERGED, NAV } from "@/lib/domain";
 import Image from "next/image";
 import { fdCalendar, fdConcerts } from "@/lib/fandango-view";
-import { ADVENTURE, BILETY, FD_EMAIL, FD_GTM, FD_SITE, fdJsonLd, FD_PARTNERS, FESTIVAL, PLACES } from "@/lib/fandango";
+import { ADVENTURE, FD_EMAIL, FD_GTM, fdJsonLd, FD_PARTNERS, FESTIVAL, PLACES, LINK } from "@/lib/fandango";
 import { HISTORY, ORG_FACTS, ORG_SAME_AS, PEOPLE } from "@/lib/org";
 import { CONCERTS } from "@/lib/concerts";
 import { ARTIST } from "@/lib/content";
@@ -67,13 +68,13 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
   ].slice(0, 3);
   const now = new Date().toISOString();
   const next = concerts[0];
-  const news = (await liveArticles("fandango")).slice(0, 3);
+  const news = (await liveArticles(FD_ARTICLES)).slice(0, 3);
   const day = (x: string) => new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, day: "numeric", month: "long" }).format(new Date(x));
 
   return (
     <div className={`fd fd-${variant}`}>
       <script dangerouslySetInnerHTML={{ __html: fdThemeInit }} />
-      <Analytics policyHref={`${BILETY}/polityka-prywatnosci`} gtmId={FD_GTM} />
+      <Analytics policyHref={`${LINK.shop}/polityka-prywatnosci`} gtmId={FD_GTM} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: fdJsonLd(concerts) }} />
       <Motion />
       <a className="skip" href="#fd-main">Przejdź do treści</a>
@@ -84,6 +85,7 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
             <span>Fandango<small>Polska</small></span>
           </a>
           <nav className="fd-nav" aria-label="Sekcje">
+            {MERGED ? NAV.map(([href, label]) => <a key={href} href={href}>{label}</a>) : <>
             {news.length > 0 && <a href="#aktualnosci">Aktualności</a>}
             <a href="#kalendarz">Kalendarz</a>
             <a href="#festiwal">Festiwal</a>
@@ -92,11 +94,12 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
             <a href="#galeria">Galeria</a>
             <a href="#o-nas">O nas</a>
             <a href="#kontakt">Kontakt</a>
+            </>}
           </nav>
           <div className="fd-top-act">
             <ThemeSwitch initial={variant === "a" ? "dark" : "light"} />
-            <a className="fd-btn sm" href={BILETY}>Bilety</a>
-            <MobileMenu tickets={BILETY} />
+            <a className="fd-btn sm" href={LINK.tickets}>Bilety</a>
+            <MobileMenu tickets={LINK.tickets} />
           </div>
         </div>
       </header>
@@ -166,7 +169,7 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
             <ol className="fd-ed-list sm" data-reveal>
               {EDITIONS.filter((e) => e.year < 2026).map((e) => <li key={e.slug}><EditionCard e={e} /></li>)}
             </ol>
-            <p data-reveal><a className="fd-btn ghost" href={`${FD_SITE}/festiwal`}>Archiwum festiwalu 2023–2026</a></p>
+            <p data-reveal><a className="fd-btn ghost" href={`${LINK.fd}/festiwal`}>Archiwum festiwalu 2023–2026</a></p>
           </div>
         </section>
 
@@ -204,14 +207,14 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
             </header>
             <ul className="fd-cds" data-reveal>
               {Object.values(DISCS).map((d) => (
-                <li key={d.path}><a href={`${BILETY}/plyty/${d.path}`}>
+                <li key={d.path}><a href={`${LINK.shop}/plyty/${d.path}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`${BILETY}${d.cover}`} alt={`Okładka płyty CD – ${d.subtitle}`} width={400} height={400} loading="lazy" />
+                  <img src={`${LINK.shop}${d.cover}`} alt={`Okładka płyty CD – ${d.subtitle}`} width={400} height={400} loading="lazy" />
                   <small>{d.kicker}</small><b>{d.path === "flamenko-bueno" ? "Flamenko Bueno" : "Los Duendes – Mezalians"}</b><span>{d.subtitle}</span>
                 </a></li>
               ))}
             </ul>
-            <p data-reveal><a className="fd-btn ghost" href={`${BILETY}/plyty`}>Obie płyty i zestaw →</a></p>
+            <p data-reveal><a className="fd-btn ghost" href={`${LINK.shop}/plyty`}>Obie płyty i zestaw →</a></p>
           </div>
         </section>
 
@@ -245,7 +248,7 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
               <p className="fd-lead">{ORG_FACTS.mission}</p>
               <p className="fd-muted">Działamy we Wrocławiu od 2021 roku: organizujemy Festiwal Flamenco Miasto Krasnali, comiesięczne Wieczory Flamenco, projekty edukacyjne i koncerty artystów z całego świata.</p>
               {kasia && (
-                <a className="fd-person-card" href={`${BILETY}/autor/${kasia.slug}`}>
+                <a className="fd-person-card" href={`${LINK.shop}/autor/${kasia.slug}`}>
                   {kasia.image && <Image src={kasia.image.src} alt={kasia.image.alt} width={kasia.image.w} height={kasia.image.h} sizes="96px" />}
                   <span><b>{kasia.name}</b><small>prezeska Fandango Polska, dyrektorka zarządzająca festiwalu</small></span>
                 </a>
@@ -272,7 +275,7 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
               <h2 id="fd-news-h">Bądź <em>pierwszy</em></h2>
               <p className="fd-muted">Przedsprzedaże, program festiwalu i nowe koncerty – zanim ogłosimy je wszędzie. Piszemy rzadko, tylko gdy jest o czym.</p>
             </div>
-            <NewsletterForm policy={`${BILETY}/polityka-prywatnosci`} />
+            <NewsletterForm policy={`${LINK.shop}/polityka-prywatnosci`} />
           </div>
         </section>
 
@@ -309,10 +312,10 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
         <div className="fd-wrap fd-foot-in">
           <span>© {new Date().getFullYear()} Fandango Polska</span>
           <nav aria-label="Dokumenty">
-            <a href={`${BILETY}/regulamin`}>Regulamin sprzedaży</a>
-            <a href={`${BILETY}/polityka-prywatnosci`}>Polityka prywatności</a>
+            <a href={`${LINK.shop}/regulamin`}>Regulamin sprzedaży</a>
+            <a href={`${LINK.shop}/polityka-prywatnosci`}>Polityka prywatności</a>
             <ConsentLink />
-            <a href={BILETY}>bilety.elfandango.pl</a>
+            {!MERGED && <a href={LINK.tickets}>bilety.elfandango.pl</a>}
           </nav>
         </div>
       </footer>

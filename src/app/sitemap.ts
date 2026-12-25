@@ -1,3 +1,5 @@
+import { EDITIONS } from "@/lib/festival-editions";
+import { MERGED, SHOP_ARTICLES, TICKETS_HOME } from "@/lib/domain";
 import type { MetadataRoute } from "next";
 import { getEvents, getOtherEvents } from "@/lib/data";
 import { CONCERTS } from "@/lib/concerts";
@@ -12,9 +14,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [events, others] = await Promise.all([getEvents(), getOtherEvents().catch(() => [])]);
   const now = new Date();
   const img = [`${site}/img/jesse-cook-1x1.jpg`];
-  const news = (await liveArticles("bilety"));
+  const news = (await liveArticles(SHOP_ARTICLES));
   return [
-    { url: `${site}/`, lastModified: now, changeFrequency: "daily", priority: 1, images: img },
+    { url: `${site}${TICKETS_HOME}`, lastModified: now, changeFrequency: "daily", priority: MERGED ? 0.9 : 1, images: img },
+    ...(MERGED ? [
+      { url: `${site}/`, lastModified: now, changeFrequency: "daily" as const, priority: 1 },
+      { url: `${site}/festiwal`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.8 },
+      ...EDITIONS.map((e) => ({ url: `${site}/festiwal/${e.slug}`, changeFrequency: "monthly" as const, priority: 0.6 })),
+    ] : []),
     ...events.map((e) => ({ url: `${site}/${e.slug}`, lastModified: now, changeFrequency: "daily" as const, priority: 0.9, images: img })),
     ...others.filter((o) => CONCERTS[o.slug]).map((o) => {
       const c = CONCERTS[o.slug];
