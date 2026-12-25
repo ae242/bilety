@@ -6,7 +6,7 @@ import { api } from "./api";
 import DeliveryFields, { deliveryFromForm, type ShipOption } from "../DeliveryFields";
 
 type Ev = {
-  id: string; title: string; when: string; ga: boolean; free: number; price: number;
+  id: string; title: string; when: string; ga: boolean; collector: boolean; free: number; price: number;
   levels: { id: string; name: string; stage: [number, number, number, number]; stageLabel?: string }[]; seatRadius: number;
   categories: { code: string; name: string; price_grosze: number; color: string }[];
 };
@@ -24,6 +24,7 @@ export default function ReservationForm({ events, hours, shipping = [] }: { even
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ t: string; ok?: boolean; link?: string } | null>(null);
   const ev = events.find((e) => e.id === evId);
+  const shipOptions = ev?.collector ? shipping : [];
 
   if (!events.length) return <p className="note">Żaden koncert nie ma teraz otwartej sprzedaży online. Rezerwację można założyć dopiero po otwarciu sprzedaży (Wydarzenia → ustawienia koncertu).</p>;
 
@@ -32,7 +33,7 @@ export default function ReservationForm({ events, hours, shipping = [] }: { even
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const delivery = shipping.length ? deliveryFromForm(new FormData(e.currentTarget)) : undefined;
+    const delivery = shipOptions.length ? deliveryFromForm(new FormData(e.currentTarget)) : undefined;
     if (!ev) return;
     if (!ev.ga && !seats.length) { setMsg({ t: "Zaznacz miejsca na planie sali." }); return; }
     setBusy(true); setMsg(null);
@@ -56,7 +57,7 @@ export default function ReservationForm({ events, hours, shipping = [] }: { even
       <h2 style={{ margin: 0 }}>Nowa rezerwacja</h2>
       <p className="note" style={{ margin: 0 }}>Klient dostanie maila z linkiem do płatności ważnym {hours} h. Do tego czasu miejsc nie kupi nikt inny. Po płatności bilety wyjdą automatycznie, bez płatności miejsca same wrócą do sprzedaży.</p>
       <div><label htmlFor="rz-ev">Koncert</label>
-        <select id="rz-ev" value={evId} onChange={(e) => { setEvId(e.target.value); setSeats([]); }}>
+        <select id="rz-ev" value={evId} onChange={(e) => { setEvId(e.target.value); setSeats([]); setShip({ code: "email", price: 0 }); }}>
           {events.map((e) => <option key={e.id} value={e.id}>{e.title} · {e.when} · wolnych {e.free}</option>)}
         </select>
       </div>
@@ -76,7 +77,7 @@ export default function ReservationForm({ events, hours, shipping = [] }: { even
         <div><label htmlFor="rz-phone">{ship.code === "email" ? "Telefon (opcjonalnie)" : "Telefon (wymagany do wysyłki)"}</label><input id="rz-phone" type="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} maxLength={30} required={ship.code !== "email"} minLength={ship.code !== "email" ? 9 : undefined} autoComplete="off" /></div>
         <div><label htmlFor="rz-note">Notatka dla obsługi (opcjonalnie)</label><input id="rz-note" type="text" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} maxLength={1000} placeholder="np. mail z 11.12, prosi o miejsca obok siebie" /></div>
       </div>
-      {shipping.length > 0 && <DeliveryFields options={shipping} allowEmail onMethod={(code, price) => setShip({ code, price })} />}
+      {shipOptions.length > 0 && <DeliveryFields key={evId} options={shipOptions} allowEmail onMethod={(code, price) => setShip({ code, price })} />}
       <label className="row" style={{ gap: 8, alignItems: "center" }}><input type="checkbox" checked={send} onChange={(e) => setSend(e.target.checked)} style={{ width: "auto" }} /> Wyślij klientowi maila z linkiem do płatności</label>
       <div className="row" style={{ alignItems: "center", gap: 14 }}>
         <button className="btn" disabled={busy || !count}>{busy ? "Zakładam…" : `Zarezerwuj ${count} ${count === 1 ? "bilet" : count < 5 && count > 1 ? "bilety" : "biletów"}${ship.code !== "email" ? " kolekcjonerskie" : ""} · ${zl(total + ship.price)}`}</button>

@@ -28,7 +28,7 @@ export default async function ReservationsPage() {
   const open = events.filter((e) => e.sales_open && (!e.sales_from || new Date(e.sales_from).getTime() <= now) && (!e.sales_end || new Date(e.sales_end).getTime() > now));
   const stats = await Promise.all(open.map((e) => eventStats(e.id)));
   const formEvents = open.map((e, i) => ({
-    id: e.id, title: e.title, ga: !!e.venue.layout.generalAdmission, free: stats[i].available,
+    id: e.id, title: e.title, ga: !!e.venue.layout.generalAdmission, collector: e.collector_enabled, free: stats[i].available,
     when: new Date(e.starts_at).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw" }),
     price: Math.max(0, ...e.categories.map((c) => c.price_grosze)),
     levels: e.venue.layout.levels, seatRadius: e.venue.layout.seatRadius, categories: e.categories,

@@ -47,7 +47,7 @@ export async function POST(req: Request) {
       const { error: de } = await db().rpc("set_order_delivery", {
         p_order_id: id, p_method: d.method, p_name: b.fullName, p_phone: b.phone ?? "",
         p_street: d.method === "kurier" ? d.street : null, p_postcode: d.method === "kurier" ? d.postcode : null, p_city: d.method === "kurier" ? d.city : null,
-        p_locker: d.method === "paczkomat" ? d.locker : null, p_staff: true,
+        p_locker: d.method === "paczkomat" ? d.locker : null,
       });
       if (de) { await db().rpc("mark_order_failed", { p_order_id: id, p_status: "cancelled" }); return rpcFail(de); }
     }
