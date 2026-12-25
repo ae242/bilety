@@ -37,6 +37,11 @@ export default async function EventsPage() {
                 </div>
               </div>
               {me?.role === "admin" && <div style={{ margin: "10px 0" }}><EventSettings eventId={e.id} city={e.title} salesOpen={e.sales_open} showPrices={e.show_prices} categories={e.categories} startsAt={e.starts_at} doorsAt={e.doors_at} salesFrom={e.sales_from} salesEnd={e.sales_end} priceChangeAt={e.price_change_at} reducedEnabled={e.reduced_enabled} reducedInfo={e.reduced_info} entryNote={e.entry_note} /></div>}
+              <div className="ev-conf">
+                {!e.venue.layout.generalAdmission && <Link className="btn sm ghost" href={`/admin/sala/${e.slug}`}>Plan sali</Link>}
+                {me?.role === "admin" && <Link className="btn sm ghost" href={`/admin/kategorie/${e.slug}`}>Kategorie i strefy cen</Link>}
+                <Link className="btn sm ghost" href={`/admin/zamowienia?event=${e.slug}`}>Zamówienia online</Link>
+              </div>
               {me?.role === "admin" && <CollectorToggle eventId={e.id} title={e.title} enabled={e.collector_enabled} />}
               <div className="meter" role="img" aria-label={`Sprzedane ${sold} z ${s.capacity}`}>
                 {SEAT_STATES.map((st) => c[st.key] > 0 && <i key={st.key} title={`${st.label}: ${c[st.key]}`} style={{ width: `${(c[st.key] / s.capacity) * 100}%`, background: st.color }} />)}
@@ -57,9 +62,6 @@ export default async function EventsPage() {
                 <div className="bars">{s.sales_by_day.map((d) => <i key={d.day} title={`${d.day}: ${d.tickets} bil., ${zl(d.revenue)}`} style={{ height: `${(d.tickets / maxDay) * 100}%` }} />)}</div>
               </>}
               <div className="row" style={{ marginTop: 14 }}>
-                {!e.venue.layout.generalAdmission && <Link className="btn sm dark" href={`/admin/sala/${e.slug}`}>Plan sali</Link>}
-                {me?.role === "admin" && <Link className="btn sm ghost" href={`/admin/kategorie/${e.slug}`}>Kategorie i strefy cen</Link>}
-                <Link className="btn sm ghost" href={`/admin/zamowienia?event=${e.slug}`}>Zamówienia online</Link>
                 {e.sales_open && <Link className="btn sm ghost" href="/admin/rezerwacje">Nowa rezerwacja 24 h</Link>}
                 <a className="btn sm ghost" href={`/api/admin/orders/export?event=${e.slug}`}>Eksport CSV</a>
               </div>
