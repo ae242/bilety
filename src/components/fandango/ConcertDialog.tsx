@@ -29,7 +29,7 @@ export default function ConcertDialog({ c, onClose }: { c: FdConcert | null; onC
             </dl>
             <p className="fd-lead">{c.lead}</p>
             <div className="fd-row">
-              <a className="fd-btn" href={c.url}>Kup bilet</a>
+              <a className="fd-btn" href={c.url}>{c.cta}</a>
               <span className="fd-status">{c.status}</span>
             </div>
           </div>

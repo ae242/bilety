@@ -39,7 +39,7 @@ export default function TicketRail({ concerts }: { concerts: FdConcert[] }) {
         </div>
         <div className="fd-row">
           {c.price && <span className="fd-price">{c.price}</span>}
-          <a className="fd-btn" href={c.url}>Kup bilet <span aria-hidden="true">→</span></a>
+          <a className="fd-btn" href={c.url}>{c.cta} <span aria-hidden="true">→</span></a>
         </div>
       </div>
       <ConcertDialog c={open} onClose={() => setOpen(null)} />

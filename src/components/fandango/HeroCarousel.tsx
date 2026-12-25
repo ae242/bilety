@@ -39,9 +39,9 @@ export default function HeroCarousel({ concerts }: { concerts: FdConcert[] }) {
           <p className="fd-kicker"><span className="fd-dot" />Koncert · {c.city}</p>
           <h1 className="fd-hero-h">{c.artist}<em>{c.title}</em></h1>
           <p className="fd-hero-meta">{c.weekday}, {c.dateLong} · godz. {c.time}<br />{c.venue}</p>
-          <div className="fd-chips"><span>{c.kicker}</span>{c.price && <span className="gold">{c.price}</span>}</div>
+          <div className="fd-chips"><span>{c.kicker}</span>{c.price && <span className="gold">{c.price}</span>}{!c.onSale && <span className="gold">{c.status}</span>}</div>
           <div className="fd-row">
-            <a className="fd-btn" href={c.url}>Kup bilet <span aria-hidden="true">→</span></a>
+            <a className="fd-btn" href={c.url}>{c.cta} <span aria-hidden="true">→</span></a>
             <button type="button" className="fd-btn ghost" onClick={() => setOpen(c)}>Szczegóły</button>
           </div>
         </div>

@@ -9,7 +9,7 @@ import { ADVENTURE, LINK, FESTIVAL, PLACES } from "./fandango";
 export type FdConcert = {
   slug: string; artist: string; title: string; kicker: string; city: string; venue: string;
   date: string; day: string; month: string; weekday: string; time: string; dateLong: string;
-  price: string | null; status: string; image: string; imageAlt: string; lead: string; url: string;
+  price: string | null; status: string; onSale: boolean; upcoming: boolean; cta: string; image: string; imageAlt: string; lead: string; url: string;
 };
 
 /** Wpis kalendarza: koncert, festiwal, warsztaty albo edukacja. */
@@ -45,6 +45,9 @@ function toConcert(e: EventFull): FdConcert {
     dateLong: f(e.starts_at, { day: "numeric", month: "long", year: "numeric" }),
     price: min ? `od ${zl(min)}` : null,
     status: status(e),
+    onSale: e.sales_open && !salesEnded(e),
+    upcoming: !e.sales_open && !salesEnded(e),
+    cta: e.sales_open && !salesEnded(e) ? "Kup bilet" : "Zobacz koncert",
     image: c ? c.square : "/img/jesse-cook-1x1.jpg",
     imageAlt: c ? `${c.artistShort} na scenie` : "Jesse Cook z gitarą flamenco",
     lead: c ? c.lead : `Kanadyjski mistrz nuevo flamenco ${jesse ? "– jedyne koncerty w Polsce w 2027 roku" : ""}. Gitara flamenco, rumba, jazz i rytmy z całego świata.`,
@@ -64,7 +67,7 @@ export async function fdConcerts(): Promise<FdConcert[]> {
 export function fdCalendar(concerts: FdConcert[]): FdCalItem[] {
   const items: FdCalItem[] = concerts.map((c) => ({
     id: `c-${c.slug}`, date: c.date, kind: "koncert", title: `${c.artist} – ${c.title}`, sub: `${c.venue}, ${c.city} · godz. ${c.time}`,
-    place: c.city, href: c.url, cta: "Kup bilet",
+    place: c.city, href: c.url, cta: c.cta,
   }));
   for (const d of FESTIVAL.days) {
     for (const it of d.items) {
