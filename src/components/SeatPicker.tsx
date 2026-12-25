@@ -310,7 +310,8 @@ export default function SeatPicker(p: Props) {
                 {g.rows.map((pts, i) => <polyline key={`o${i}`} points={pts} className="sec-band-out" strokeWidth={p.seatRadius * 4.8 + Math.max(0.6, p.seatRadius * 0.22)} />)}
                 {g.rows.map((pts, i) => <polyline key={`i${i}`} points={pts} className="sec-band-in" strokeWidth={p.seatRadius * 4.8} />)}
               </g>)}
-              {guides.sections.map((g) => <text key={`l${g.name}`} x={g.lx} y={g.ly} textAnchor="middle" className="sec-label" fontSize={guides.fs * 1.15}>{g.name}</text>)}
+              {/* gdy rysunek sali ma własne podpisy (np. NFM), nie dublujemy ich nazwami sektorów */}
+              {!level.labels?.length && guides.sections.map((g) => <text key={`l${g.name}`} x={g.lx} y={g.ly} textAnchor="middle" className="sec-label" fontSize={guides.fs * 1.15}>{g.name}</text>)}
               {guides.rowLines.map((g) => <g key={g.k}>
                 <polyline points={g.pts} className="row-line" />
                 <text x={g.first.x - p.seatRadius * 2.4} y={g.first.y} dy="0.35em" textAnchor="end" className="row-label" fontSize={guides.fs}>{g.row}</text>
