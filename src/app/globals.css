@@ -685,3 +685,7 @@ fieldset.ship legend{font-weight:600;font-size:14px;padding:0 6px}
 .locker small{display:block;opacity:.75;font-size:13px}
 .locker-sel{display:flex;gap:12px;align-items:center;justify-content:space-between;border:2px solid var(--acc);border-radius:10px;padding:10px 12px}
 .ev-conf{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.ev-conf>.btn{flex:1 1 150px;justify-content:center;text-align:center}
+
+/* wąskie ekrany: logo, przełącznik motywu i menu muszą zmieścić się w jednym rzędzie */
+@media(max-width:520px){.tswitch button{width:28px;height:28px}.brand span{font-size:19px}.brand small{font-size:10px}
+  .fd .fd-top-in{gap:12px;padding:10px 14px}.fd .fd-top-act{gap:8px}.fd .fd-brand{font-size:19px;gap:8px}.fd .fd-top .fd-logo{width:36px;height:36px}}
