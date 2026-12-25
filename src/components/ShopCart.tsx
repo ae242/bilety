@@ -1,7 +1,8 @@
 "use client";
 import { ticketsAnchor } from "@/lib/domain";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { dl } from "./Analytics";
 import DeliveryFields, { deliveryFromForm, type ShipOption } from "./DeliveryFields";
 
 export type ShopDisc = {
@@ -34,7 +35,20 @@ export default function ShopCart({ discs, shipping, bundle, single = false }: { 
     if (playing === src) { a.pause(); setPlaying(null); return; }
     a.src = src; a.currentTime = 0; a.play().then(() => setPlaying(src)).catch(() => setPlaying(null));
   }
-  const add = (slug: string, d: number) => setQty((q) => ({ ...q, [slug]: Math.max(0, Math.min(10, (q[slug] ?? 0) + d)) }));
+  const gaItem = (d: ShopDisc, n = 1) => ({ item_id: `${d.artist} – ${d.title}`, item_name: `${d.artist} – ${d.title}`, item_category: "Płyta CD", price: d.price_grosze / 100, quantity: n });
+  const gaAdd = (list: ShopDisc[]) => { if (list.length) dl("add_to_cart", { ecommerce: { currency: "PLN", value: list.reduce((s, d) => s + d.price_grosze, 0) / 100, items: list.map((d) => gaItem(d)) } }); };
+  const add = (slug: string, d: number) => {
+    const disc = discs.find((x) => x.slug === slug);
+    if (d > 0 && disc && (qty[slug] ?? 0) < 10) gaAdd([disc]);
+    setQty((q) => ({ ...q, [slug]: Math.max(0, Math.min(10, (q[slug] ?? 0) + d)) }));
+  };
+  const viewed = useRef(false);
+  useEffect(() => {
+    const list = discs.filter((d) => d.available);
+    if (viewed.current || !list.length) return;
+    viewed.current = true;
+    dl("view_item", { ecommerce: { currency: "PLN", value: Math.min(...list.map((d) => d.price_grosze)) / 100, items: list.map((d) => gaItem(d)) } });
+  });
   const items = discs.filter((d) => (qty[d.slug] ?? 0) > 0);
   const sets = bundle ? Math.min(...bundle.slugs.map((s) => qty[s] ?? 0)) : 0;
   const saved = bundle ? sets * (bundle.full_grosze - bundle.price_grosze) : 0;
@@ -43,6 +57,7 @@ export default function ShopCart({ discs, shipping, bundle, single = false }: { 
   const toOrder = () => setTimeout(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   const takeSet = () => {
     if (!bundle) return;
+    gaAdd(discs.filter((d) => bundle.slugs.includes(d.slug) && !qty[d.slug]));
     setQty((q) => ({ ...q, ...Object.fromEntries(bundle.slugs.map((s) => [s, Math.max(1, q[s] ?? 0)])) }));
     toOrder();
   };
@@ -60,6 +75,7 @@ export default function ShopCart({ discs, shipping, bundle, single = false }: { 
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { setBusy(false); setMsg(ERR[j.error] ?? "Coś poszło nie tak. Spróbuj ponownie."); return; }
+    dl("begin_checkout", { ecommerce: { currency: "PLN", value: (sum + ship) / 100, items: items.map((d) => gaItem(d, qty[d.slug])) } });
     window.location.href = j.checkoutUrl;
   }
 

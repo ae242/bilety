@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { dl } from "./Analytics";
+import { freshPayment } from "@/lib/purchase";
 
 type Item = { section: string; row_label: string; number: number; category: string; price: number };
 const zl = (g: number) => (g / 100).toLocaleString("pl-PL") + " zł";
@@ -10,13 +11,14 @@ export default function OrderStatus({ token, initial, email, orderRef, eventTitl
   const [st, setSt] = useState(initial);
   const [items, setItems] = useState<Item[]>([]);
   const [total, setTotal] = useState(0);
+  const [paidAt, setPaidAt] = useState<string | null>(null);
   const [ship, setShip] = useState<{ delivery: string; shipped: boolean; tracking: string | null }>({ delivery: "email", shipped: false, tracking: null });
 
   useEffect(() => {
     let stop = false, n = 0;
     async function tick() {
       const r = await fetch(`/api/orders/${token}`, { cache: "no-store" });
-      if (r.ok) { const j = await r.json(); setSt(j.status); setItems(j.items); setTotal(j.total); setShip({ delivery: j.delivery ?? "email", shipped: !!j.shipped, tracking: j.tracking ?? null }); if (j.status !== "pending") return; }
+      if (r.ok) { const j = await r.json(); setSt(j.status); setItems(j.items); setTotal(j.total); setPaidAt(j.paidAt); setShip({ delivery: j.delivery ?? "email", shipped: !!j.shipped, tracking: j.tracking ?? null }); if (j.status !== "pending") return; }
       if (!stop && ++n < 120) setTimeout(tick, n < 10 ? 2000 : 5000);
     }
     tick();
@@ -25,14 +27,14 @@ export default function OrderStatus({ token, initial, email, orderRef, eventTitl
 
   // Zakup do GA4 – raz na zamówienie (zapamiętane w przeglądarce, żeby odświeżenie nie dublowało przychodu)
   useEffect(() => {
-    if (st !== "paid" || !items.length) return;
+    if (st !== "paid" || !items.length || !freshPayment(paidAt)) return;
     try {
       const k = `purchase-${orderRef}`;
       if (localStorage.getItem(k)) return;
       localStorage.setItem(k, "1");
     } catch {}
     dl("purchase", { ecommerce: { transaction_id: orderRef, currency: "PLN", value: total / 100, items: items.map((i) => ({ item_id: `${i.section}-${i.row_label}-${i.number}`, item_name: eventTitle, item_category: i.category, item_variant: `${i.section} ${i.row_label}/${i.number}`, price: i.price / 100, quantity: 1 })) } });
-  }, [st, items, total, orderRef, eventTitle]);
+  }, [st, items, total, paidAt, orderRef, eventTitle]);
 
   return (
     <section className="card" style={{ marginTop: 18 }} aria-live="polite">

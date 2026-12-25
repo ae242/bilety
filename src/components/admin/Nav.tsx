@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Banknote, CalendarDays, ChartLine, Disc3, Truck, CircleUser, Hourglass, History, LayoutDashboard, Lock, Mail, Newspaper, Palette, Receipt, Store, Target, UserCog, Users,
+  Banknote, CalendarDays, ChartLine, Disc3, DoorOpen, Truck, CircleUser, Hourglass, History, LayoutDashboard, Lock, Mail, Newspaper, Palette, Receipt, Store, Target, UserCog, Users,
   type LucideIcon,
 } from "lucide-react";
 
@@ -19,6 +19,7 @@ const GROUPS: Group[] = [
     { href: "/admin/grupy", label: "Grupy", icon: Users, tone: "coral" },
     { href: "/admin/pule", label: "Bileterie", icon: Store, tone: "coral" },
     { href: "/admin/blokady", label: "Blokady miejsc", icon: Lock, tone: "coral" },
+    { href: "/admin/wejscia", label: "Wejścia", icon: DoorOpen, tone: "coral" },
   ] },
   { title: "Sklep i wysyłki", items: [
     { href: "/admin/wysylki", label: "Wysyłki", icon: Truck, tone: "violet", badge: "shipping" },

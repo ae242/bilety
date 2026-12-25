@@ -171,3 +171,26 @@ export async function getPlan(eventId: string) {
     salesStart: (ev.data?.sales_start as string | null) ?? null,
   };
 }
+
+export type Entry = {
+  id: string; code: string; used_at: string; used_by: string | null;
+  seat: { section: string; row_label: string; number: number };
+  order: { id: string; ref: string; full_name: string };
+};
+
+/** Wejścia na koncert (zeskanowane bilety), najnowsze pierwsze + liczba wszystkich ważnych biletów. */
+export async function listEntries(slug: string): Promise<{ rows: Entry[]; total: number }> {
+  const rows: Entry[] = [];
+  // Supabase zwraca maks. 1000 wierszy, a sala ma więcej miejsc
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db().from("tickets")
+      .select("id,code,used_at,used_by,seat:seats(section,row_label,number),order:orders(id,ref,full_name),event:events!inner(slug)")
+      .eq("event.slug", slug).eq("status", "used").order("used_at", { ascending: false }).order("id").range(from, from + 999);
+    if (error) throw error;
+    rows.push(...(data as unknown as Entry[]));
+    if (data.length < 1000) break;
+  }
+  const { count, error } = await db().from("tickets").select("id,event:events!inner(slug)", { count: "exact", head: true }).eq("event.slug", slug).neq("status", "void");
+  if (error) throw error;
+  return { rows, total: count ?? 0 };
+}

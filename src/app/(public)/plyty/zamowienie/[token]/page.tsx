@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { syncPayment } from "@/lib/orders";
 import { shipTo, shopOrderByToken } from "@/lib/shop";
 import { zl } from "@/lib/format";
+import ShopPurchase from "@/components/ShopPurchase";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Zamówienie płyt", robots: { index: false, follow: false } };
@@ -20,6 +21,7 @@ export default async function ShopOrderPage({ params }: { params: Promise<{ toke
   return (
     <main className="wrap" style={{ maxWidth: 760 }}>
       {o.status === "pending" && <meta httpEquiv="refresh" content="5" />}
+      {paid && <ShopPurchase orderRef={o.ref} paidAt={o.paid_at} total={o.total_grosze} shipping={o.shipping_grosze} items={o.items} />}
       <h1>Zamówienie płyt {o.ref}</h1>
       <div className={`msg${paid ? " ok" : ""}`} role="status">
         {paid ? (o.shipped_at ? `Wysłaliśmy paczkę${o.tracking_no ? ` – numer przesyłki ${o.tracking_no}` : ""}.` : "Płatność przyjęta. Potwierdzenie i paragon wysłaliśmy mailem. Paczkę nadamy w ciągu 3 dni roboczych.")
