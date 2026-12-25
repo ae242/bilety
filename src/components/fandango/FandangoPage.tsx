@@ -110,7 +110,7 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
           <div className="fd-wrap fd-stats">
             <div data-reveal><b data-count={new Date().getFullYear() - Number(ORG_FACTS.foundingDate.slice(0, 4))}>0</b><span>lat działalności</span></div>
             <div data-reveal><b data-count={4}>0</b><span>edycje festiwalu flamenco</span></div>
-            <div data-reveal><b data-count={concerts.length}>0</b><span>koncerty w sprzedaży</span></div>
+            <div data-reveal><b data-count={concerts.length}>0</b><span>{concerts.length === 1 ? "nadchodzący koncert" : concerts.length >= 2 && concerts.length <= 4 ? "nadchodzące koncerty" : "nadchodzących koncertów"}</span></div>
             <div data-reveal><b data-count={100}>0</b><span>gości na Wieczorach Flamenco</span></div>
           </div>
         </section>

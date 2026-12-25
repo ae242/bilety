@@ -45,6 +45,8 @@ export const whenPl = fmtWhen;
 /** Zaplanowana zmiana ceny, widoczna dla klientów (tylko przy pokazanych cenach). */
 export function priceChange(e: EventFull): { at: string; cats: { name: string; from: number; to: number }[] } | null {
   if (!e.show_prices || !e.price_change_at || Date.now() >= new Date(e.price_change_at).getTime()) return null;
+  // zmiana po końcu sprzedaży online nigdy nie zacznie obowiązywać – nie pokazujemy jej
+  if (e.sales_end && new Date(e.price_change_at).getTime() >= new Date(e.sales_end).getTime()) return null;
   const cats = e.categories.filter((c) => c.next_price_grosze != null && c.next_price_grosze !== c.price_grosze).map((c) => ({ name: c.name, from: c.price_grosze, to: c.next_price_grosze! }));
   return cats.length ? { at: e.price_change_at, cats } : null;
 }
