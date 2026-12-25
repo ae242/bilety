@@ -7,7 +7,7 @@ import { HISTORY, ORG_FACTS, ORG_SAME_AS, PARTNERS, PEOPLE } from "@/lib/org";
 import { breadcrumbs, jsonLdScript, organization, person, site } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: { absolute: "O nas – Fandango Polska, organizator koncertów | Bilety El Fandango" },
+  title: { absolute: "O nas – Fandango Polska, organizator koncertów" },
   description: "Fandango Polska z Wrocławia: Festiwal Flamenco Miasto Krasnali, cykl Wieczory Flamenco, koncerty w NFM, a w 2027 roku Jesse Cook we Wrocławiu i Warszawie. Historia, zespół, kontakt.",
   alternates: { canonical: "/o-nas" },
 };

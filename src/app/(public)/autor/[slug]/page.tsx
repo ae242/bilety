@@ -19,7 +19,7 @@ const day = (iso: string) => new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, da
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = PEOPLE[(await params).slug];
   if (!p) return {};
-  return { title: { absolute: `${p.name} – autorka | Bilety El Fandango` }, description: p.short, alternates: { canonical: `/autor/${p.slug}` }, openGraph: { type: "profile", title: p.name, description: p.short, url: `/autor/${p.slug}` } };
+  return { title: { absolute: `${p.name} – autorka | Fandango Polska` }, description: p.short, alternates: { canonical: `/autor/${p.slug}` }, openGraph: { type: "profile", title: p.name, description: p.short, url: `/autor/${p.slug}` } };
 }
 
 export default async function Autor({ params }: { params: Promise<{ slug: string }> }) {

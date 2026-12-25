@@ -6,7 +6,7 @@ import { CONTACT, contactAddress, mapsUrl } from "@/lib/contact";
 import { breadcrumbs, jsonLdScript, organization, site } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: { absolute: "Kontakt – Bilety El Fandango | Fandango Polska, Wrocław" },
+  title: { absolute: "Kontakt – Fandango Polska, Wrocław" },
   description: `Kontakt z organizatorem koncertów i sprzedawcą biletów: ${CONTACT.name}, ${contactAddress}, e-mail ${CONTACT.email}.`,
   alternates: { canonical: "/kontakt" },
 };

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { POLITYKA_HTML, POLITYKA_SINCE } from "@/content/polityka";
 
 export const metadata: Metadata = {
-  title: { absolute: "Polityka prywatności – Bilety El Fandango" },
+  title: { absolute: "Polityka prywatności – Fandango Polska" },
   description: `Jak Fandango Polska przetwarza dane osobowe przy sprzedaży biletów w serwisie ${SHOP_DOMAIN}: cele, odbiorcy, okresy przechowywania, prawa i pliki cookie.`,
   alternates: { canonical: "/polityka-prywatnosci" },
 };

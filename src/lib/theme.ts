@@ -9,7 +9,7 @@ export const abEnabled = () => process.env.THEME_AB_TEST !== "0";
 
 /** Skrypt w <head>: ustawia motyw przed pierwszym renderem (bez mignięcia) i losuje wariant testu. */
 export function themeInitScript(ab: boolean): string {
-  return `(function(){try{var d=document.documentElement,ls=localStorage,T=["light","pantone","dark"],t=ls.getItem("theme"),a=ls.getItem("theme-ab");
+  return `(function(){try{var d=document.documentElement,ls=localStorage,T=["light","pantone","dark"],t=ls.getItem("theme")||ls.getItem("fd-theme"),a=ls.getItem("theme-ab");
 if(${ab ? "true" : "false"}&&!a&&location.pathname.indexOf("/admin")!==0&&!navigator.webdriver){a=T[Math.floor(Math.random()*3)];ls.setItem("theme-ab",a);}
 if(a&&T.indexOf(a)>=0)d.dataset.ab=a;
 if(T.indexOf(t)<0&&a&&T.indexOf(a)>=0&&location.pathname.indexOf("/admin")!==0)t=a;

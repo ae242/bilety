@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Bilety El Fandango",
+    name: "Fandango Polska",
     short_name: "Bilety Fandango",
     description: "Oficjalna sprzedaż biletów na koncerty Fandango Polska: Jesse Cook w NFM i Filharmonii Narodowej 2027 oraz inne koncerty.",
     start_url: "/",

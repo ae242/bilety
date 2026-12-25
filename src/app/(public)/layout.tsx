@@ -16,9 +16,9 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <a className="skip" href="#tresc">Przejdź do treści</a>
       <header className="site-top">
         <div className="site-top-in">
-          <Link href="/" className="brand-row" aria-label="Bilety El Fandango – strona główna">
+          <Link href="/" className="brand-row" aria-label="Fandango Polska – strona główna">
             <Image className="brand-logo" src="/img/fandango-logo-kolor.png" alt="" width={400} height={400} sizes="48px" priority />
-            <span className="brand"><span>Bilety</span><small>El Fandango</small></span>
+            <span className="brand"><span>Fandango</span><small>Polska</small></span>
           </Link>
           <nav className="site-nav" aria-label="Sekcje">
             {MERGED ? NAV.map(([href, label]) => <a key={href} href={href}>{label}</a>) : <>
@@ -42,14 +42,13 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <footer className="site-foot">
         <div className="site-foot-in">
           <div>
-            <div className="brand"><span>Bilety</span><small>El Fandango</small></div>
+            <div className="brand"><span>Fandango</span><small>Polska</small></div>
             <p>Oficjalna sprzedaż biletów na koncerty Jessego Cooka w Polsce: Wrocław (NFM) i Warszawa (Filharmonia Narodowa), a także na inne koncerty organizatora.</p>
           </div>
           <div>
             <b>Organizator</b>
             <span className="org-logo" role="img" aria-label="Fandango – logo organizatora">
-              <Image className="on-light" src="/img/fandango-logo-czarne.png" alt="" width={400} height={400} sizes="96px" />
-              <Image className="on-dark" src="/img/fandango-logo-kolor.png" alt="" width={400} height={400} sizes="96px" />
+              <Image src="/img/fandango-logo-kolor.png" alt="" width={400} height={400} sizes="96px" />
             </span>
             <p>{org.name}<br />{CONTACT.street}, {CONTACT.postalCode} {CONTACT.city}<br /><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a><br /><span className="small">{org.details}</span></p>
           </div>

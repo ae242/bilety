@@ -2,13 +2,12 @@ import { MERGED, NAV } from "@/lib/domain";
 import Image from "next/image";
 import { FD_GTM, LINK } from "@/lib/fandango";
 import Analytics, { ConsentLink } from "@/components/Analytics";
-import ThemeSwitch, { fdThemeInit } from "./ThemeSwitch";
+import ThemeToggle from "@/components/ThemeToggle";
 
 /** Nagłówek i stopka podstron elfandango.pl (aktualności). */
 export default function FdShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="fd fd-a fd-shell">
-      <script dangerouslySetInnerHTML={{ __html: fdThemeInit }} />
       <Analytics policyHref={`${LINK.shop}/polityka-prywatnosci`} gtmId={FD_GTM} />
       <a className="skip" href="#fd-main">Przejdź do treści</a>
       <header className="fd-top">
@@ -26,7 +25,7 @@ export default function FdShell({ children }: { children: React.ReactNode }) {
             </>}
           </nav>
           <div className="fd-top-act">
-            <ThemeSwitch initial="dark" />
+            <ThemeToggle />
             <a className="fd-btn sm" href={LINK.tickets}>Bilety</a>
           </div>
         </div>

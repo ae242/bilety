@@ -26,7 +26,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     <div className="adm">
       <aside className="adm-side">
         <div className="adm-bar">
-          <Link href="/admin" className="adm-brand">Panel biletów<small>Bilety El Fandango</small></Link>
+          <Link href="/admin" className="adm-brand">Panel biletów<small>Fandango Polska</small></Link>
           <MobileMenuToggle />
         </div>
         <div id="adm-drawer" className="adm-drawer">

@@ -6,6 +6,8 @@ import { track } from "./track";
 function current(): Theme {
   const t = document.documentElement.dataset.theme;
   if (isTheme(t)) return t;
+  // strona główna i aktualności bez zapisanego wyboru są ciemne
+  if (document.querySelector(".fd-a")) return "dark";
   return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 

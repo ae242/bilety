@@ -16,7 +16,7 @@ export const env = {
   stripeKey: () => req("STRIPE_SECRET_KEY"),
   stripeWebhookSecret: () => req("STRIPE_WEBHOOK_SECRET"),
   resendKey: () => process.env.RESEND_API_KEY,
-  emailFrom: () => process.env.EMAIL_FROM ?? "Bilety El Fandango <bilety@elfandango.pl>",
+  emailFrom: () => process.env.EMAIL_FROM ?? "Fandango Polska <bilety@elfandango.pl>",
   scannerPin: () => req("SCANNER_PIN"),
   scannerSecret: () => req("SCANNER_SECRET"),
   /** Firmino (paragony/faktury). Bez loginu i hasła dokumenty nie są wystawiane – sprzedaż działa dalej. */

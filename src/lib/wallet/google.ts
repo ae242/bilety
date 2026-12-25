@@ -72,7 +72,7 @@ function classBody(ev: Ev, id: string) {
   const site = env.siteUrl();
   return {
     id,
-    issuerName: "Bilety El Fandango",
+    issuerName: "Fandango Polska",
     reviewStatus: "UNDER_REVIEW",
     eventName: pl(ev.title),
     eventId: ev.slug,

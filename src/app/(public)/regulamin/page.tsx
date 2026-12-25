@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { REGULAMIN_HTML, REGULAMIN_SINCE } from "@/content/regulamin";
 
 export const metadata: Metadata = {
-  title: { absolute: "Regulamin sprzedaży biletów i uczestnictwa w wydarzeniach – Bilety El Fandango" },
+  title: { absolute: "Regulamin sprzedaży biletów i uczestnictwa w wydarzeniach – Fandango Polska" },
   description: `Zasady zakupu, płatności, dostarczania, zwrotu i reklamacji biletów oraz uczestnictwa w wydarzeniach organizowanych przez Fandango Polska (${SHOP_DOMAIN}).`,
   alternates: { canonical: "/regulamin" },
 };

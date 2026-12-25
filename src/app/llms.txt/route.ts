@@ -30,7 +30,7 @@ export async function GET() {
     return r ? ` Bilety ulgowe: ${zl(r.reduced_price_grosze!)}${e.reduced_info ? ` (${e.reduced_info})` : ""}.` : "";
   };
   const lines = [
-    "# Bilety El Fandango – oficjalna sprzedaż biletów na koncerty",
+    "# Fandango Polska – oficjalna sprzedaż biletów na koncerty",
     "",
     `> ${SHOP_DOMAIN} to oficjalny serwis biletowy organizatora – ${orgName}. Sprzedajemy bilety na koncerty z cyklu „Jesse Cook w Polsce 2027” (Wrocław, NFM – 28.11.2027; Warszawa, Filharmonia Narodowa – 1.12.2027)${oc.length ? ` oraz inne koncerty: ${oc.map((o) => `${CONCERTS[o.slug].artist} – ${CONCERTS[o.slug].program} (${o.venue.city}, ${o.venue.name}, ${new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "numeric", year: "numeric" }).format(new Date(o.starts_at))})`).join(", ")}` : ""}. Kontakt: ${mail}.`,
     "",

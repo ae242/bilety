@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import ThemeToggle from "@/components/ThemeToggle";
 import { LINK } from "@/lib/fandango";
 
 export const metadata: Metadata = { title: { absolute: "Newsletter – Fandango Polska" }, robots: { index: false, follow: false } };
@@ -17,6 +18,7 @@ export default async function NewsletterDone({ searchParams }: { searchParams: P
   return (
     <div className="fd fd-a">
       <main className="fd-done">
+        <ThemeToggle />
         <a href="https://elfandango.pl/" className="fd-brand" aria-label="Fandango Polska – strona główna">
           <Image src="/img/fandango-logo-kolor.png" alt="" width={400} height={400} sizes="44px" className="fd-logo" />
           <span>Fandango<small>Polska</small></span>

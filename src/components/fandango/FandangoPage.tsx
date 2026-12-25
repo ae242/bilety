@@ -7,7 +7,7 @@ import { CONCERTS } from "@/lib/concerts";
 import { ARTIST } from "@/lib/content";
 import Analytics, { ConsentLink } from "@/components/Analytics";
 import Motion from "./Motion";
-import ThemeSwitch, { fdThemeInit } from "./ThemeSwitch";
+import ThemeToggle from "@/components/ThemeToggle";
 import MobileMenu from "./MobileMenu";
 import NewsletterForm from "./NewsletterForm";
 import HeroCarousel from "./HeroCarousel";
@@ -73,7 +73,6 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
 
   return (
     <div className={`fd fd-${variant}`}>
-      <script dangerouslySetInnerHTML={{ __html: fdThemeInit }} />
       <Analytics policyHref={`${LINK.shop}/polityka-prywatnosci`} gtmId={FD_GTM} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: fdJsonLd(concerts) }} />
       <Motion />
@@ -97,7 +96,7 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
             </>}
           </nav>
           <div className="fd-top-act">
-            <ThemeSwitch initial={variant === "a" ? "dark" : "light"} />
+            <ThemeToggle />
             <a className="fd-btn sm" href={LINK.tickets}>Bilety</a>
             <MobileMenu tickets={LINK.tickets} />
           </div>
