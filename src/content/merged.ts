@@ -1,5 +1,5 @@
 /** Regulamin i polityka po połączeniu domen: serwis sprzedaży to elfandango.pl. Adresy e-mail zostają bez zmian. */
-export const MERGED_SINCE = "26.12.2026";
+export const MERGED_SINCE = "25.12.2026";
 
 const DELIVERY = `<h3 id="dostawa">Dostawa płyt i biletów kolekcjonerskich</h3>
 <p>Przy zamówieniu z wysyłką podajesz imię i nazwisko, numer telefonu, adres e-mail oraz numer wybranego Paczkomatu albo adres dostawy. Dane w zakresie potrzebnym do doręczenia przekazujemy firmie InPost (Paczkomat®) albo firmie kurierskiej. Podstawą jest wykonanie umowy (art. 6 ust. 1 lit. b RODO).</p>
