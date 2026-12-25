@@ -15,6 +15,8 @@ export const metadata: Metadata = {
   applicationName: "Jesse Cook w Polsce 2027",
   alternates: { types: { "application/rss+xml": [{ url: "/rss.xml", title: "Jesse Cook w Polsce – aktualności" }] } },
   formatDetection: { telephone: false },
+  // Potwierdzenie domeny dla Google Merchant Center – nie usuwać, inaczej Google cofnie weryfikację.
+  verification: { google: "Q7PwWZIL7I9MZVXA09dmBVHqR0-9Oazs1ZURPBAUoA0" },
   // Ikony w rozmiarach wielokrotności 48 px – takie Google pokazuje przy wynikach wyszukiwania.
   icons: {
     icon: [
