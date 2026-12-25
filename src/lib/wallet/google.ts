@@ -66,6 +66,16 @@ function heroFor(slug: string): { uri: string; alt: string } | null {
   return null;
 }
 
+/** Czas lokalny sali z przesunięciem (np. 2027-02-21T18:00:00+01:00) – Wallet pokazuje godzinę z zapisu, więc UTC dawałoby o godzinę za wcześnie. */
+export function warsawIso(iso: string): string {
+  const d = new Date(iso);
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Warsaw", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(d).map((x) => [x.type, x.value]));
+  const local = `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}`;
+  const off = Math.round((Date.parse(`${local}Z`) - d.getTime()) / 60_000);
+  const hm = `${String(Math.floor(Math.abs(off) / 60)).padStart(2, "0")}:${String(Math.abs(off) % 60).padStart(2, "0")}`;
+  return `${local}${off < 0 ? "-" : "+"}${hm}`;
+}
+
 type Ev = Pick<OrderView["event"], "slug" | "title" | "starts_at" | "doors_at" | "venue">;
 
 function classBody(ev: Ev, id: string) {
@@ -77,13 +87,33 @@ function classBody(ev: Ev, id: string) {
     eventName: pl(ev.title),
     eventId: ev.slug,
     venue: { name: pl(`${ev.venue.name}${ev.venue.hall ? `, ${ev.venue.hall}` : ""}`), address: pl([ev.venue.street, [ev.venue.postal_code, ev.venue.city].filter(Boolean).join(" ")].filter(Boolean).join(", ")) },
-    dateTime: { start: ev.starts_at, ...(ev.doors_at ? { doorsOpen: ev.doors_at } : {}) },
-    logo: { sourceUri: { uri: `${site}/img/fandango-logo-kolor.png` }, contentDescription: pl("El Fandango") },
+    dateTime: { start: warsawIso(ev.starts_at), ...(ev.doors_at ? { doorsOpen: warsawIso(ev.doors_at) } : {}) },
+    logo: { sourceUri: { uri: `${site}/img/fandango-logo-kolor.png` }, contentDescription: pl("Fandango Polska") },
     hexBackgroundColor: "#141416",
     ...(heroFor(ev.slug) ? { heroImage: { sourceUri: { uri: `${site}${heroFor(ev.slug)!.uri}` }, contentDescription: pl(heroFor(ev.slug)!.alt) } } : {}),
     homepageUri: { uri: `${site}/${ev.slug}`, description: "Strona koncertu" },
     countryCode: "PL",
   };
+}
+
+type Look = {
+  issuerName?: string;
+  logo?: { sourceUri?: { uri?: string } };
+  heroImage?: { sourceUri?: { uri?: string } };
+  homepageUri?: { uri?: string };
+  dateTime?: { start?: string; doorsOpen?: string };
+};
+
+/** Pola wyglądu istniejącej klasy, które różnią się od aktualnych (null = nic do zmiany). */
+export function classPatch(want: Look, have: unknown): Partial<Look> | null {
+  const h = (have ?? {}) as Look;
+  const patch: Partial<Look> = {};
+  if (want.issuerName !== h.issuerName) patch.issuerName = want.issuerName;
+  if (want.logo && want.logo.sourceUri?.uri !== h.logo?.sourceUri?.uri) patch.logo = want.logo;
+  if (want.heroImage && want.heroImage.sourceUri?.uri !== h.heroImage?.sourceUri?.uri) patch.heroImage = want.heroImage;
+  if (want.homepageUri && want.homepageUri.uri !== h.homepageUri?.uri) patch.homepageUri = want.homepageUri;
+  if (want.dateTime && (want.dateTime.start !== h.dateTime?.start || want.dateTime.doorsOpen !== h.dateTime?.doorsOpen)) patch.dateTime = want.dateTime;
+  return Object.keys(patch).length ? patch : null;
 }
 
 /** Klasa biletu (= koncert) w Google Wallet – tworzona, jeśli jej nie ma. Zwraca jej id. */
@@ -97,11 +127,10 @@ export async function ensureClass(ev: Ev): Promise<string> {
     if (r.status >= 300 && r.status !== 409) throw new Error(`Google Wallet: klasa ${r.status} ${JSON.stringify(r.json).slice(0, 300)}`);
   } else if (cls.status >= 300) throw new Error(`Google Wallet: klasa ${cls.status} ${JSON.stringify(cls.json).slice(0, 300)}`);
   else {
-    // klasa już jest – dociągamy zmiany wyglądu (np. nowe zdjęcie), bez ruszania reszty
-    const want = classBody(ev, classId) as { heroImage?: { sourceUri: { uri: string } } };
-    const have = cls.json as { heroImage?: { sourceUri?: { uri?: string } } };
-    if (want.heroImage && have.heroImage?.sourceUri?.uri !== want.heroImage.sourceUri.uri) {
-      const r = await api("PATCH", `eventTicketClass/${classId}`, { heroImage: want.heroImage, reviewStatus: "UNDER_REVIEW" });
+    // klasa już jest – dociągamy zmiany wyglądu (nazwa organizatora, logo, adres strony, zdjęcie, godzina), bez ruszania reszty
+    const patch = classPatch(classBody(ev, classId), cls.json);
+    if (patch) {
+      const r = await api("PATCH", `eventTicketClass/${classId}`, { ...patch, reviewStatus: "UNDER_REVIEW" });
       if (r.status >= 300) throw new Error(`Google Wallet: aktualizacja klasy ${r.status} ${JSON.stringify(r.json).slice(0, 300)}`);
     }
   }
