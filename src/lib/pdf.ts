@@ -182,6 +182,7 @@ export async function ticketsPdf(order: OrderView): Promise<Uint8Array> {
 
 /**
  * Bilety kolekcjonerskie do druku: format DL (210 × 99 mm, poziomo), jeden bilet na stronę.
+ * Czarny nadruk na białej kartce (bez tła i kolorów).
  * `blank` = druk na gotowym blankiecie: same dane i kod QR, bez tła, ramek i logo (szata graficzna jest na blankiecie).
  * Drukować w skali 100% („rzeczywisty rozmiar”), bez dopasowania do strony.
  */
@@ -192,8 +193,9 @@ export async function collectorTicketsPdf(order: OrderView, opts: { blank?: bool
   const [reg, bold, cond] = await Promise.all(
     ["DejaVuSans.ttf", "DejaVuSans-Bold.ttf", "DejaVuSansCondensed-Bold.ttf"].map(async (f) => pdf.embedFont(await readFile(join(fontDir, f)), { subset: true })),
   );
-  const logo = opts.blank ? null : await pdf.embedPng(await readFile(join(process.cwd(), "src/assets/fandango-logo.png")));
+  const logo = opts.blank ? null : await pdf.embedPng(await readFile(join(process.cwd(), "src/assets/fandango-logo-black.png")));
   const org = env.organizer();
+  const BLACK = rgb(0, 0, 0); // biała kartka DL, cały nadruk czarny
   const ev = order.event, v = ev.venue;
   const mm = (x: number) => (x * 72) / 25.4;
   const PW = mm(210), PH = mm(99);
@@ -206,7 +208,7 @@ export async function collectorTicketsPdf(order: OrderView, opts: { blank?: bool
     const stubW = mm(62);              // odcinek kontrolny z kodem QR po prawej
     const sx = PW - stubW, qs = mm(36);
     const png = await pdf.embedPng(await QRCode.toBuffer(t.code, { errorCorrectionLevel: "M", margin: 1, width: 420 }));
-    const centered = (text: string, font: PDFFont, size: number, ty: number, color = INK) => {
+    const centered = (text: string, font: PDFFont, size: number, ty: number, color = BLACK) => {
       const f = fit(text, font, size, stubW - mm(6), 6);
       page.drawText(f.text, { x: sx + (stubW - font.widthOfTextAtSize(f.text, f.size)) / 2, y: ty, size: f.size, font, color });
     };
@@ -221,26 +223,22 @@ export async function collectorTicketsPdf(order: OrderView, opts: { blank?: bool
       continue;
     }
     const M = mm(8), mainW = PW - stubW - 2 * M;
-    page.drawRectangle({ x: 0, y: 0, width: PW - stubW, height: PH, color: INK });
-    page.drawRectangle({ x: 0, y: PH - mm(3), width: PW - stubW, height: mm(3), color: ACCENT });
-    page.drawLine({ start: { x: PW - stubW, y: mm(4) }, end: { x: PW - stubW, y: PH - mm(4) }, thickness: 1, color: MUTED, dashArray: [4, 3] });
-    const light = rgb(1, 1, 1);
-    const accent = rgb(1, 0.6, 0.55);
+    page.drawLine({ start: { x: PW - stubW, y: mm(4) }, end: { x: PW - stubW, y: PH - mm(4) }, thickness: 0.75, color: BLACK, dashArray: [4, 3] });
     let y = PH - mm(12);
     if (logo) page.drawImage(logo, { x: PW - stubW - M - mm(14), y: PH - M - mm(16), width: mm(14), height: mm(14) });
     const kick = fit(`BILET KOLEKCJONERSKI · ${v.name} · ${v.hall}`.toUpperCase(), bold, 7.5, mainW - mm(18), 6);
-    page.drawText(kick.text, { x: M, y, size: kick.size, font: bold, color: accent });
+    page.drawText(kick.text, { x: M, y, size: kick.size, font: bold, color: BLACK });
     y -= mm(10);
     const h = fit(headline, cond, 30, mainW - mm(18), 16);
-    page.drawText(h.text, { x: M, y, size: h.size, font: cond, color: light });
-    if (subtitle) { y -= mm(7); const st = fit(subtitle, cond, 15, mainW, 9); page.drawText(st.text, { x: M, y, size: st.size, font: cond, color: accent }); }
+    page.drawText(h.text, { x: M, y, size: h.size, font: cond, color: BLACK });
+    if (subtitle) { y -= mm(7); const st = fit(subtitle, cond, 15, mainW, 9); page.drawText(st.text, { x: M, y, size: st.size, font: cond, color: BLACK }); }
     y -= mm(8);
     const when = `${dateLong(ev.starts_at)} · godz. ${time(ev.starts_at)}${ev.doors_at ? ` · drzwi ${time(ev.doors_at)}` : ""}`;
     const w1 = fit(when.charAt(0).toUpperCase() + when.slice(1), reg, 10, mainW, 7);
-    page.drawText(w1.text, { x: M, y, size: w1.size, font: reg, color: light });
+    page.drawText(w1.text, { x: M, y, size: w1.size, font: reg, color: BLACK });
     y -= mm(5);
     const a1 = fit([v.street, v.postal_code, v.city].filter(Boolean).join(", "), reg, 8, mainW, 6.5);
-    page.drawText(a1.text, { x: M, y, size: a1.size, font: reg, color: rgb(0.78, 0.78, 0.8) });
+    page.drawText(a1.text, { x: M, y, size: a1.size, font: reg, color: BLACK });
 
     // sektor / rząd / miejsce (albo bilet nienumerowany) + cena
     const ga = isGa(item.seat.section);
@@ -251,24 +249,24 @@ export async function collectorTicketsPdf(order: OrderView, opts: { blank?: bool
     const wts = ga ? [1, 1.4, 1] : [2.2, 0.8, 0.9, 1.1], wsum = wts.reduce((a, b) => a + b, 0), cy = mm(16);
     cells.forEach(([k, val], c) => {
       const cw = (mainW * wts[c]) / wsum, cx = M + (mainW * wts.slice(0, c).reduce((a, b) => a + b, 0)) / wsum;
-      page.drawText(k.toUpperCase(), { x: cx, y: cy + mm(8), size: 6.5, font: reg, color: rgb(0.7, 0.7, 0.72) });
+      page.drawText(k.toUpperCase(), { x: cx, y: cy + mm(8), size: 6.5, font: reg, color: BLACK });
       const f = fit(val, cond, c === 0 && !ga ? 13 : 18, cw - mm(3), 8);
-      page.drawText(f.text, { x: cx, y: cy, size: f.size, font: cond, color: c === cells.length - 2 && !ga ? accent : light });
+      page.drawText(f.text, { x: cx, y: cy, size: f.size, font: cond, color: BLACK });
     });
     const foot = fit(`${item.category_name}${reduced ? " · bilet ulgowy – okaż dokument" : ""} · ${org.name}`, reg, 6.5, mainW, 5.5);
-    page.drawText(foot.text, { x: M, y: mm(7), size: foot.size, font: reg, color: rgb(0.7, 0.7, 0.72) });
+    page.drawText(foot.text, { x: M, y: mm(7), size: foot.size, font: reg, color: BLACK });
 
     // odcinek: QR + numer biletu
     page.drawImage(png, { x: sx + (stubW - qs) / 2, y: PH - mm(10) - qs, width: qs, height: qs });
     const code = t.code.slice(0, 12).toUpperCase();
-    page.drawText(code, { x: sx + (stubW - cond.widthOfTextAtSize(code, 10)) / 2, y: PH - mm(16) - qs, size: 10, font: cond, color: INK });
+    page.drawText(code, { x: sx + (stubW - cond.widthOfTextAtSize(code, 10)) / 2, y: PH - mm(16) - qs, size: 10, font: cond, color: BLACK });
     const seat = ga ? "Wejście ogólne" : `${item.seat.section} · r. ${item.seat.row_label} · m. ${item.seat.number}`;
     const s1 = fit(seat, bold, 7.5, stubW - mm(6), 5.5);
-    page.drawText(s1.text, { x: sx + (stubW - bold.widthOfTextAtSize(s1.text, s1.size)) / 2, y: PH - mm(21) - qs, size: s1.size, font: bold, color: INK });
+    page.drawText(s1.text, { x: sx + (stubW - bold.widthOfTextAtSize(s1.text, s1.size)) / 2, y: PH - mm(21) - qs, size: s1.size, font: bold, color: BLACK });
     const s2 = `Zam. ${order.id.slice(0, 8).toUpperCase()} · ${i + 1}/${valid.length}`;
-    page.drawText(s2, { x: sx + (stubW - reg.widthOfTextAtSize(s2, 6.5)) / 2, y: mm(9), size: 6.5, font: reg, color: MUTED });
+    page.drawText(s2, { x: sx + (stubW - reg.widthOfTextAtSize(s2, 6.5)) / 2, y: mm(9), size: 6.5, font: reg, color: BLACK });
     const s3 = "Kod QR działa jeden raz.";
-    page.drawText(s3, { x: sx + (stubW - reg.widthOfTextAtSize(s3, 6.5)) / 2, y: mm(5.5), size: 6.5, font: reg, color: MUTED });
+    page.drawText(s3, { x: sx + (stubW - reg.widthOfTextAtSize(s3, 6.5)) / 2, y: mm(5.5), size: 6.5, font: reg, color: BLACK });
   }
   return pdf.save();
 }
