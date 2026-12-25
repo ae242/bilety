@@ -687,3 +687,4 @@ fieldset.ship legend{font-weight:600;font-size:14px;padding:0 6px}
 .locker-list button:hover,.locker-list button:focus-visible{background:#8882}
 .locker small{display:block;opacity:.75;font-size:13px}
 .locker-sel{display:flex;gap:12px;align-items:center;justify-content:space-between;border:2px solid var(--acc);border-radius:10px;padding:10px 12px}
+.ev-conf{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.ev-conf>.btn{flex:1 1 150px;justify-content:center;text-align:center}
