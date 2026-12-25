@@ -57,6 +57,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             <ul className="foot-links">
               <li><Link href="/regulamin">Regulamin sprzedaży</Link></li>
               <li><Link href="/polityka-prywatnosci">Polityka prywatności</Link></li>
+              <li><Link href="/zwroty-plyt">Zwroty płyt CD</Link></li>
               <li><Link href={ticketsAnchor("faq")}>Najczęstsze pytania</Link></li>
               <li><Link href={ticketsAnchor("inne-koncerty")}>Inne koncerty</Link></li>
               <li><Link href="/aktualnosci">Aktualności</Link></li>

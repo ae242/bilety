@@ -176,7 +176,7 @@ export default function ShopCart({ discs, shipping, bundle, single = false }: { 
             <label htmlFor="phone">Telefon (do kuriera lub SMS z Paczkomatu)</label><input id="phone" name="phone" type="tel" required minLength={9} autoComplete="tel" />
             <DeliveryFields options={shipping} onMethod={(_, p) => setShip(p)} />
             <div className="total"><span>Płyty {zl(sum)} + dostawa {zl(ship)}</span><span className="big">{zl(sum + (items.length ? ship : 0))}</span></div>
-            <label className="check"><input type="checkbox" name="terms" required /> <span>Akceptuję <a href="/regulamin" target="_blank">regulamin</a>. Wiem, że mogę odstąpić od umowy w ciągu 14 dni od otrzymania paczki – z wyjątkiem płyty, której fabryczne opakowanie zostało otwarte.</span></label>
+            <label className="check"><input type="checkbox" name="terms" required /> <span>Akceptuję <a href="/regulamin" target="_blank">regulamin</a>. Wiem, że mogę odstąpić od umowy w ciągu 14 dni od otrzymania paczki – z wyjątkiem płyty, której fabryczne opakowanie zostało otwarte. Koszt odesłania ponoszę ja (<a href="/zwroty-plyt" target="_blank">zasady zwrotów</a>).</span></label>
             {msg && <div className="msg" role="alert">{msg}</div>}
             <button className="btn block" disabled={busy || !items.length}>{busy ? "Przechodzę do płatności…" : `Zamawiam i płacę ${zl(sum + (items.length ? ship : 0))}`}</button>
             <p className="note">BLIK, przelew, karta, Apple Pay lub Google Pay. Paragon dostaniesz mailem.</p>

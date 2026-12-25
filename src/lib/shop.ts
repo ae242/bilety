@@ -148,7 +148,7 @@ export async function sendShopEmail(o: ShopOrder, kind: "paid" | "shipped", doc?
 <p style="margin:18px 0 0;font-size:14px;color:#3a3a40"><b>Dostawa:</b> ${esc(shipTo(o))}</p>
 <p style="margin:18px 0 0;font-size:14px;color:#3a3a40">Status zamówienia: ${env.siteUrl()}/plyty/zamowienie/${o.public_token}</p>
 </div></div>
-<p style="font-size:12px;color:#55555c;padding:14px 4px">Pytania: ${esc(org.supportEmail)} · ${esc(org.name)} · ${esc(org.details)}<br>Regulamin: ${env.siteUrl()}/regulamin</p>
+<p style="font-size:12px;color:#55555c;padding:14px 4px">Pytania: ${esc(org.supportEmail)} · ${esc(org.name)} · ${esc(org.details)}<br>Regulamin: ${env.siteUrl()}/regulamin<br>Zwroty płyt: ${env.siteUrl()}/zwroty-plyt</p>
 </div></body></html>`;
   const { error } = await new Resend(key).emails.send({
     from: env.emailFrom(), to: o.email,

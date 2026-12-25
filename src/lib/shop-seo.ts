@@ -39,7 +39,7 @@ export function discGraph(site: string, d: SeoDisc, shipping: ShipOption[]) {
       "@type": "Offer", url, priceCurrency: "PLN", price: money(d.price_grosze),
       availability: "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition", seller: { "@id": `${site}/#organizer` },
       shippingDetails: shipping.map((s) => ({ "@type": "OfferShippingDetails", shippingLabel: s.name, shippingRate: { "@type": "MonetaryAmount", value: money(s.price_grosze), currency: "PLN" }, shippingDestination: { "@type": "DefinedRegion", addressCountry: "PL" } })),
-      hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "PL", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 14, returnMethod: "https://schema.org/ReturnByMail" },
+      hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "PL", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 14, returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnFeesCustomerResponsibility", merchantReturnLink: `${site}/zwroty-plyt` },
     } } : {}),
   };
 }
@@ -51,7 +51,7 @@ export function discFaq(discs: SeoDisc[], shipping: ShipOption[], bundle: ShopSe
     ...discs.map((d) => ({ q: `Gdzie kupić płytę CD ${discName(d)}?`, a: `Na ${SHOP_DOMAIN}/plyty/${d.path}, u organizatora Fandango Polska z Wrocławia.${d.available ? ` Płyta kosztuje ${zl(d.price_grosze)} i jest dostępna.` : " Płyta nie jest teraz dostępna."}` })),
     ...(on.length && shipping.length ? [{ q: "Ile kosztuje dostawa płyty?", a: `${shipping.map((s) => `${s.name}: ${zl(s.price_grosze)}`).join(", ")}. Wysyłka na terenie Polski.${bundle ? ` Obie płyty w zestawie kosztują ${zl(bundle.price_grosze)}, a dostawę płacisz raz.` : ""}` }] : []),
     { q: "Czy mogę posłuchać płyty przed zakupem?", a: `Tak, na stronie płyty są 30-sekundowe fragmenty. Liczba utworów z odsłuchem – ${previews}.` },
-    { q: "Jak zapłacić i czy mogę zwrócić płytę?", a: "Płatność online: BLIK, przelew, karta, Apple Pay lub Google Pay, paragon przychodzi e-mailem. Od umowy możesz odstąpić w ciągu 14 dni od otrzymania paczki, z wyjątkiem płyty, której fabryczne opakowanie zostało otwarte." },
+    { q: "Jak zapłacić i czy mogę zwrócić płytę?", a: `Płatność online: BLIK, przelew, karta, Apple Pay lub Google Pay, paragon przychodzi e-mailem. Od umowy możesz odstąpić w ciągu 14 dni od otrzymania paczki, z wyjątkiem płyty, której fabryczne opakowanie zostało otwarte. Koszt odesłania ponosi kupujący. Zasady: ${SHOP_DOMAIN}/zwroty-plyt.` },
   ];
 }
 
