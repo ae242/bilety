@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_IMG_REF: process.env.VERCEL_GIT_COMMIT_SHA ?? "",
     NEXT_PUBLIC_SINGLE_DOMAIN: singleDomain,
+    // po połączeniu domen adresem strony jest elfandango.pl (zmienna w Vercelu trzyma jeszcze starą subdomenę)
+    ...(singleDomain === "1" ? { NEXT_PUBLIC_SITE_URL: "https://elfandango.pl" } : {}),
   },
   // Czcionki do PDF z biletami muszą trafić do funkcji serwerowych na Vercelu.
   outputFileTracingIncludes: { "/api/**/*": ["./src/assets/fonts/**/*", "./src/assets/fandango-logo.png", "./src/assets/fandango-logo-black.png", "./src/assets/regulamin.pdf", "./src/assets/regulamin-elfandango.pdf"] },
