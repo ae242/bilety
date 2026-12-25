@@ -2,6 +2,7 @@
 import { ticketsAnchor } from "@/lib/domain";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { cdnImg } from "@/lib/imageLoader";
 import { dl } from "./Analytics";
 import DeliveryFields, { deliveryFromForm, type ShipOption } from "./DeliveryFields";
 
@@ -19,6 +20,12 @@ const ERR: Record<string, string> = {
 };
 
 /** Strona płyt: oferta na górze, dwie płyty z odsłuchem (fragmenty 30 s), zestaw, koszyk i zamówienie z dostawą. */
+/** Okładka w rozmiarze dopasowanym do ekranu (warianty WebP z scripts/img-variants.sh, z CDN). */
+function cover(src: string, sizes: string) {
+  const at = (w: number) => cdnImg(src.replace(/\.jpg$/, `.w${w}.webp`));
+  return { src: at(640), srcSet: `${at(400)} 400w, ${at(640)} 640w`, sizes, width: 640, height: 640, decoding: "async" as const };
+}
+
 export default function ShopCart({ discs, shipping, bundle, single = false }: { discs: ShopDisc[]; shipping: ShipOption[]; bundle: ShopSet | null; single?: boolean }) {
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [qty, setQty] = useState<Record<string, number>>({});
@@ -101,7 +108,7 @@ export default function ShopCart({ discs, shipping, bundle, single = false }: { 
         <div className="shop-hero-art">
           {discs.map((d) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={d.slug} src={d.cover} alt={`Okładka płyty ${d.artist} – ${d.title}`} />
+            <img key={d.slug} {...cover(d.cover, "(max-width: 820px) 54vw, 340px")} fetchPriority="high" alt={`Okładka płyty ${d.artist} – ${d.title}`} />
           ))}
         </div>
       </header>}
@@ -117,7 +124,7 @@ export default function ShopCart({ discs, shipping, bundle, single = false }: { 
               <div className="cd-head">
                 <div className="cd-art">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={d.cover} alt={`${d.artist} – ${d.title}`} loading="lazy" />
+                  <img {...cover(d.cover, "(max-width: 820px) 36vw, 190px")} alt={`${d.artist} – ${d.title}`} loading={single ? "eager" : "lazy"} fetchPriority={single ? "high" : "auto"} />
                   {first && <button type="button" className="cd-play" aria-label={playing === first ? `Zatrzymaj: ${d.title}` : `Posłuchaj fragmentu: ${d.title}`} onClick={() => play(first)}>
                     {playing === first ? <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg> : <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>}
                   </button>}

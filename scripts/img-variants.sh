@@ -12,3 +12,12 @@ find public/img -type f \( -name '*.jpg' -o -name '*.jpeg' -o -name '*.png' \) |
     convert "$f" -strip -resize "${w}x>" -quality 74 -define webp:method=6 "$out"
   done
 done
+
+# Okładki płyt (sklep): mniejsze warianty do srcset; oryginalny JPG zostaje dla Google i mediów społecznościowych.
+for f in public/covers/*.jpg; do
+  for w in 400 640; do
+    out="${f%.*}.w$w.webp"
+    [ -f "$out" ] && [ "$out" -nt "$f" ] && continue
+    convert "$f" -strip -resize "${w}x>" -quality 74 -define webp:method=6 "$out"
+  done
+done
