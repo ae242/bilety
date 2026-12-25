@@ -1,14 +1,18 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { db } from "./db";
 import { env } from "./env";
+import { matchPin, SCANNER_PIN_KEY } from "./scannerPin";
 
 const COOKIE = "skaner";
 const sign = (v: string) => createHmac("sha256", env.scannerSecret()).update(v).digest("hex");
 
-export function pinOk(pin: string): boolean {
-  const a = Buffer.from(pin), b = Buffer.from(env.scannerPin());
-  return a.length === b.length && timingSafeEqual(a, b);
+export async function pinOk(pin: string): Promise<boolean> {
+  const { data, error } = await db().from("app_settings").select("value").eq("key", SCANNER_PIN_KEY).maybeSingle();
+  // bez odpowiedzi z bazy nie wpuszczamy – inaczej wróciłby stary PIN
+  if (error) throw new Error(`PIN skanera: ${error.message}`);
+  return matchPin(pin, data?.value ?? null, env.scannerPin);
 }
 
 export async function startSession(name: string) {

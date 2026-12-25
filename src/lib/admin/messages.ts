@@ -28,6 +28,7 @@ export const ADMIN_ERRORS: Record<string, string> = {
   UNAUTHORIZED: "Sesja wygasła. Zaloguj się ponownie.",
   FORBIDDEN: "Ta operacja wymaga roli administratora.",
   EMAIL_TAKEN: "Użytkownik z tym adresem już istnieje.",
+  BAD_PIN_FORMAT: "PIN musi mieć od 6 do 12 cyfr.",
   WEAK_PASSWORD: "Hasło musi mieć co najmniej 12 znaków, litery i cyfry.",
   LAST_ADMIN: "Nie można odebrać uprawnień ani wyłączyć ostatniego aktywnego administratora.",
   BAD_CREDENTIALS: "Nieprawidłowy e-mail lub hasło.",

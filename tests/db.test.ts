@@ -771,3 +771,12 @@ describe("bilety kolekcjonerskie i sklep z płytami", () => {
     expect((await db.query<{ t: string }>(`select tracking_no t from shop_orders where id = $1`, [r.rows[0].id])).rows[0].t).toBe("INP123");
   });
 });
+
+describe("ustawienia z panelu", () => {
+  it("app_settings ma włączone RLS i jeden wpis na klucz", async () => {
+    const r = await db.query<{ on: boolean }>(`select relrowsecurity as on from pg_class where relname = 'app_settings'`);
+    expect(r.rows[0].on).toBe(true);
+    await db.query(`insert into app_settings (key, value) values ('scanner_pin', 'a')`);
+    expect(await err(db.query(`insert into app_settings (key, value) values ('scanner_pin', 'b')`))).toContain("duplicate");
+  });
+});
