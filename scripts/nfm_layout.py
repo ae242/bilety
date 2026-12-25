@@ -143,9 +143,9 @@ V["layout"] = {
         {"id": "B1", "name": "Balkon 1 i Chór", "stage": [340, 92, 320, 160], "stageLabel": "Scena", **common,
          "labels": [lab(500, -20, "Chór", 18), lab(500, 900, "Balkon 1", 18)]},
         {"id": "B2", "name": "Balkon 2", "stage": [340, 92, 320, 160], "stageLabel": "Scena", **common,
-         "labels": [lab(500, 905, "Balkon 2", 18), lab(70, 230, "lewa strona", 12), lab(930, 230, "prawa strona", 12)]},
+         "labels": [lab(500, 790, "Balkon 2", 18), lab(70, 230, "lewa strona", 12), lab(930, 230, "prawa strona", 12)]},
         {"id": "B3", "name": "Balkon 3", "stage": [340, 92, 320, 160], "stageLabel": "Scena", **common,
-         "labels": [lab(500, 925, "Balkon 3", 18), lab(70, 450, "lewa strona", 12), lab(930, 450, "prawa strona", 12)]},
+         "labels": [lab(500, 790, "Balkon 3", 18), lab(70, 450, "lewa strona", 12), lab(930, 450, "prawa strona", 12)]},
     ],
 }
 json.dump(H, open(root / "data" / "halls.json", "w"), ensure_ascii=False)

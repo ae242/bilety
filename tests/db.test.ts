@@ -780,3 +780,15 @@ describe("ustawienia z panelu", () => {
     expect(await err(db.query(`insert into app_settings (key, value) values ('scanner_pin', 'b')`))).toContain("duplicate");
   });
 });
+
+describe("podpisy na planie NFM", () => {
+  it("„Balkon 2” i „Balkon 3” leżą nad miejscami, nie pod nimi", async () => {
+    const r = await db.query<{ level: string; y: number; top: number }>(`
+      select l->>'id' as level, (l->'labels'->0->>'y')::int as y,
+             (select min(s.y) from seats s where s.venue_id = v.id and s.level = l->>'id' and s.x between 400 and 600)::int as top
+        from venues v, jsonb_array_elements(v.layout->'levels') l
+       where v.slug = 'nfm-wroclaw' and l->>'id' in ('B2','B3')`);
+    expect(r.rows).toHaveLength(2);
+    for (const row of r.rows) expect(row.y).toBeLessThan(row.top - 10);
+  });
+});
