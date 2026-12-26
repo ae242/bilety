@@ -446,6 +446,7 @@ dl.kv dd{margin:0;overflow-wrap:anywhere}
 .article-video figcaption{font-size:13px;color:var(--mut);margin-top:6px}
 .article-promo{margin:22px 0;padding:18px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:14px}
 .article-promo p{margin:0 0 12px}
+.article-promo a.btn{color:var(--acc-on);text-decoration:none}
 .article-cta{display:flex;flex-wrap:wrap;gap:10px;margin:30px 0 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .more-list{padding-left:20px}
 .more-list li{margin:6px 0}
