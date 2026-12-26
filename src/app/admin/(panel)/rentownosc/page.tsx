@@ -26,8 +26,9 @@ export default async function ProfitPage() {
   const data = await Promise.all(events.map(async (e) => {
     const [plan, stats] = await Promise.all([getPlan(e.id), eventStats(e.id)]);
     const sellable = stats.capacity - stats.blocked;
-    const cap = stats.by_category.reduce((t, c) => t + c.capacity, 0);
-    const avg = cap ? stats.by_category.reduce((t, c) => t + c.price * c.capacity, 0) / cap : 0;
+    // Wagi to miejsca wolne i sprzedane – zablokowane nie zawyżają udziału swojej kategorii cenowej.
+    const cap = stats.by_category.reduce((t, c) => t + c.available + c.sold, 0);
+    const avg = cap ? stats.by_category.reduce((t, c) => t + c.price * (c.available + c.sold), 0) / cap : 0;
     const concert = warsawDay(e.starts_at);
     const budget = budgets.get(`budget:${e.id}`) ?? EMPTY;
     const r = profitability(budget, plan.daily, plan.rows, { salesStart: plan.salesStart, concert, today, sellable, avgPriceGrosze: avg });
