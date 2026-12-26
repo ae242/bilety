@@ -441,6 +441,14 @@ dl.kv dd{margin:0;overflow-wrap:anywhere}
 .article-fig img{width:100%;height:auto;border-radius:14px;display:block}
 .article-fig figcaption{font-size:13px;color:var(--mut);margin-top:6px}
 .article-fig.tall{max-width:520px;margin-left:auto;margin-right:auto}
+.article-video{margin:18px 0}
+.article-video iframe,.article-video button{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:14px;overflow:hidden;background:#000}
+.article-video button{position:relative;padding:0;cursor:pointer}
+.article-video button img{width:100%;height:100%;object-fit:cover}
+.article-video button span{position:absolute;inset:0;margin:auto;width:72px;height:72px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center}
+.article-video figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+.article-promo{margin:22px 0;padding:18px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:14px}
+.article-promo p{margin:0 0 12px}
 .article-cta{display:flex;flex-wrap:wrap;gap:10px;margin:30px 0 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .more-list{padding-left:20px}
 .more-list li{margin:6px 0}

@@ -2,7 +2,8 @@
  * Aktualności i komunikaty – treści dla czytelników, lokalnych mediów, Google News i asystentów AI.
  * Blok: { h: nagłówek } albo { p: akapit } albo { list: punkty }. Daty w strefie polskiej.
  */
-export type Block = { h: string } | { p: string } | { list: string[] } | { img: ArticleImage };
+export type Block = { h: string } | { p: string } | { list: string[] } | { img: ArticleImage }
+  | { video: { id: string; title: string; poster: ArticleImage } } | { promo: { text: string; href: string; label: string } };
 export type Article = {
   slug: string; title: string; /** Krótszy tytuł do wyników Google (do ~60 znaków), gdy title jest dłuższy. */ seoTitle?: string; lead: string; published: string; updated?: string;
   city?: "Wrocław" | "Warszawa"; /** slug wydarzenia, którego dotyczy artykuł (przycisk „Bilety”) */ event?: string;
