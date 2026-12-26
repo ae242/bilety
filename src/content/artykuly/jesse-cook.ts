@@ -4,7 +4,7 @@ const A = "/img/artykuly";
 const INFO = [
   "Wrocław: niedziela 28 listopada 2027, godz. 19:00, Narodowe Forum Muzyki, Sala Główna",
   "Warszawa: środa 1 grudnia 2027, Filharmonia Narodowa",
-  "Bilety tylko online na bilety.elfandango.pl, z wyborem miejsca. Sprzedaż ruszy wkrótce",
+  "Bilety tylko online na elfandango.pl, z wyborem miejsca. Sprzedaż ruszy wkrótce",
 ];
 const SRC = {
   khaleej2025: { title: "Khaleej Times: „From composer to global guitar star: Jesse Cook reflects on his unlikely journey” (Haneen Dajani, 22.06.2025)", url: "https://www.khaleejtimes.com/entertainment/guitarist-jesse-cook-reflects-on-his-unlikely-journey" },
@@ -15,6 +15,7 @@ const SRC = {
 
 export const COOK_ARLES: Draft = {
   no: 2,
+  updated: "2026-12-26T10:10:00+01:00",
   home: "fandango",
   slug: "jesse-cook-arles-gipsy-kings-nicolas-reyes-dziecinstwo",
   title: "Sąsiadem ojca Jessego Cooka był wokalista Gipsy Kings. Tak w Arles zaczęła się jego rumba",
@@ -40,13 +41,14 @@ export const COOK_ARLES: Draft = {
     { h: "Od rumby do muzyki świata" },
     { p: "Rytmiczną rumbę z Arles słychać u Cooka do dziś. Z czasem dołożył do niej jazz, muzykę Ameryki Łacińskiej, Bliskiego Wschodu i Afryki Północnej. Nagrał kilkanaście albumów, w 2001 roku dostał kanadyjską nagrodę Juno za płytę „Free Fall”, a jego utwory odtworzono w sieci setki milionów razy." },
     { h: "Urodziny we Wrocławiu" },
-    { p: "28 listopada 2027 roku Cook skończy 63 lata i ten wieczór spędzi na scenie Narodowego Forum Muzyki. W 2010 roku mówił tygodnikowi „Wprost”, że podczas każdej wizyty w Polsce obchodził tu urodziny. Na obu wcześniejszych koncertach we Wrocławiu publiczność wstała i zaśpiewała mu „Sto lat”. Śpiewała na melodię, której wcześniej nie znał." },
+    { p: "28 listopada 2027 roku Cook skończy 63 lata i ten wieczór spędzi na scenie Narodowego Forum Muzyki. W grudniu 2010 roku mówił tygodnikowi „Wprost”, że przy każdej dotychczasowej wizycie w Polsce obchodził tu urodziny. Wspominał też, że po obu wrocławskich koncertach, które miał wtedy za sobą, publiczność wstała i zaśpiewała mu „Sto lat”. Tej melodii wcześniej nie znał. Do Wrocławia wracał potem jeszcze w 2014 i 2018 roku." },
     { list: INFO },
   ],
 };
 
 export const COOK_NIE_FLAMENCO: Draft = {
   no: 4,
+  updated: "2026-12-26T10:10:00+01:00",
   home: "fandango",
   slug: "jesse-cook-nie-gram-flamenco-paco-de-lucia-rumba",
   title: "„Ja nie gram flamenco”. Dlaczego Jesse Cook odrzuca etykietę, którą przykleili mu czytelnicy",

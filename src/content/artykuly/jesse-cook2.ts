@@ -5,7 +5,7 @@ const EVW = "jesse-cook-wroclaw-2027";
 const INFO = [
   "Wrocław: niedziela 28 listopada 2027, godz. 19:00, Narodowe Forum Muzyki, Sala Główna",
   "Warszawa: środa 1 grudnia 2027, Filharmonia Narodowa",
-  "Bilety tylko online na bilety.elfandango.pl, z wyborem miejsca. Sprzedaż ruszy wkrótce",
+  "Bilety tylko online na elfandango.pl, z wyborem miejsca. Sprzedaż ruszy wkrótce",
 ];
 const SRC = {
   impart2014: { title: "wroclaw.pl: „Jesse Cook w Imparcie: zachwyt i poczwórne bisy” (22.09.2014)", url: "https://www.wroclaw.pl/kultura/jesse-cook-w-imparcie-zachwyt-i-poczworne-bisy" },

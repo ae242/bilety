@@ -18,7 +18,7 @@ export const PREZENT_KONCERTY: Draft = {
     { href: "/jesse-cook-warszawa-2027", label: "Jesse Cook – Warszawa 1.12" },
   ],
   body: [
-    { p: "Kurierzy mają swoje terminy, a w sklepach w grudniu robi się coraz ciaśniej. Z biletem na koncert nie ma tego problemu. Po opłaceniu zamówienia na bilety.elfandango.pl bilety z kodem QR przychodzą mailem w pliku PDF. Można je wydrukować i włożyć do kartki albo przesłać dalej." },
+    { p: "Kurierzy mają swoje terminy, a w sklepach w grudniu robi się coraz ciaśniej. Z biletem na koncert nie ma tego problemu. Po opłaceniu zamówienia na elfandango.pl bilety z kodem QR przychodzą mailem w pliku PDF. Można je wydrukować i włożyć do kartki albo przesłać dalej." },
     { p: "Bilety nie są imienne. Regulamin pozwala przekazać je bezpłatnie innej osobie. Przy wejściu wystarczy pokazać kod QR na telefonie albo na wydruku." },
     { h: "21 lutego: Restek w Mleczarni" },
     { p: "Dobry prezent dla kogoś, kto lubi słuchać muzyki z bliska. Piotr „Restek” Restecki, finalista pierwszej edycji „Must Be the Music”, gra sam, a brzmi jak zespół. Bas, melodia i rytm wychodzą spod palców jednego muzyka. W programie „Ritual” zagra też na gitarze harfowej i handpanie, w kilku utworach zaśpiewa." },
