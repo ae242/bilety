@@ -141,7 +141,7 @@ export const FD_PARTNERS: { name: string; kind: string }[] = [
 ];
 
 /** Dane strukturalne (schema.org) dla elfandango.pl: organizacja, strona, nadchodzące koncerty z biletami. */
-export function fdJsonLd(concerts: { slug: string; artist: string; title: string; date: string; venue: string; city: string; url: string; image: string; lead: string; price: string | null }[]): string {
+export function fdJsonLd(concerts: { slug: string; artist: string; title: string; date: string; venue: string; city: string; url: string; image: string; lead: string; price: string | null; onSale: boolean; upcoming: boolean }[]): string {
   const org = {
     "@type": "Organization", "@id": `${FD_SITE}/#org`, name: "Fandango Polska", url: `${FD_SITE}/`,
     logo: `${BILETY}/img/fandango-logo-1024.png`, email: FD_EMAIL,
@@ -151,11 +151,13 @@ export function fdJsonLd(concerts: { slug: string; artist: string; title: string
   };
   const site = { "@type": "WebSite", "@id": `${FD_SITE}/#website`, url: `${FD_SITE}/`, name: "Fandango Polska", inLanguage: "pl-PL", publisher: { "@id": `${FD_SITE}/#org` } };
   const events = concerts.map((c) => ({
-    "@type": "MusicEvent", name: `${c.artist} – ${c.title}`, startDate: c.date, eventStatus: "https://schema.org/EventScheduled",
+    "@type": "MusicEvent", name: `${c.artist} – ${c.title}`, startDate: c.date,
+    // Szacowany koniec: 2 godziny po rozpoczęciu.
+    endDate: new Date(new Date(c.date).getTime() + 2 * 3600000).toISOString(), eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode", url: new URL(c.url, FD_SITE).href, image: c.image.startsWith("http") ? c.image : `${BILETY}${c.image}`,
     description: c.lead, location: { "@type": "Place", name: c.venue, address: { "@type": "PostalAddress", addressLocality: c.city, addressCountry: "PL" } },
     performer: { "@type": "PerformingGroup", name: c.artist }, organizer: { "@id": `${FD_SITE}/#org` },
-    offers: { "@type": "Offer", url: new URL(c.url, FD_SITE).href, priceCurrency: "PLN", availability: "https://schema.org/InStock", ...(c.price ? { price: c.price.replace(/[^0-9,]/g, "").replace(",", ".") } : {}) },
+    offers: { "@type": "Offer", url: new URL(c.url, FD_SITE).href, priceCurrency: "PLN", availability: `https://schema.org/${c.onSale ? "InStock" : c.upcoming ? "PreSale" : "SoldOut"}`, ...(c.price ? { price: c.price.replace(/[^0-9,]/g, "").replace(",", ".") } : {}) },
   }));
   return JSON.stringify({ "@context": "https://schema.org", "@graph": [org, site, ...events] }).replace(/</g, "\\u003c");
 }
