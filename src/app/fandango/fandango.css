@@ -403,3 +403,6 @@ html.fd-lock .fd-top{backdrop-filter:none;background:transparent}
 .fd-cds img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:14px;margin-bottom:8px}
 .fd-cds small,.fd-cds span{opacity:.75}
 @media (max-width:560px){.fd-cds{grid-template-columns:1fr}}
+.fd-cd-set{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;max-width:702px;padding:18px 22px;border:2px solid var(--acc);border-radius:14px}
+.fd-cd-set p{margin:0;display:flex;flex-direction:column;gap:2px}
+.fd-cd-set b{font-size:1.35rem}

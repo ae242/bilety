@@ -19,8 +19,8 @@ import { EDITIONS } from "@/lib/festival-editions";
 import Gallery, { type Shot } from "./Gallery";
 import { liveArticles } from "@/lib/articles";
 import { articleImage } from "@/lib/news";
-import { TZ } from "@/lib/format";
-import { DISCS } from "@/lib/shop";
+import { TZ, zl } from "@/lib/format";
+import { DISCS, shopBundle, shopProducts } from "@/lib/shop";
 
 const R = "/img/restecki";
 const A = "/img/artykuly";
@@ -72,6 +72,11 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
   const soon = concerts.filter((c) => c.upcoming).length;
   const plKoncert = (n: number) => (n === 1 ? "koncert" : n >= 2 && n <= 4 ? "koncerty" : "koncertów");
   const news = (await liveArticles(FD_ARTICLES)).slice(0, 3);
+  // Zestaw dwóch płyt: ceny z bazy, pokazujemy tylko, gdy zestaw jest włączony i faktycznie tańszy.
+  const [bundle, products] = await Promise.all([shopBundle(), shopProducts()]);
+  const inSet = products.filter((p) => bundle?.slugs.includes(p.slug) && p.stock !== 0);
+  const full = inSet.reduce((t, p) => t + p.price_grosze, 0);
+  const set = bundle?.active && inSet.length === 2 && full > bundle.price_grosze ? { price: bundle.price_grosze, full } : null;
   const day = (x: string) => new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, day: "numeric", month: "long" }).format(new Date(x));
 
   return (
@@ -216,7 +221,12 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
                 </a></li>
               ))}
             </ul>
-            <p data-reveal><a className="fd-btn ghost" href={`${LINK.shop}/plyty`}>Obie płyty i zestaw →</a></p>
+            {set ? (
+              <div className="fd-cd-set" data-reveal>
+                <p><b>Kup 2 płyty za {zl(set.price)}</b><span>zamiast {zl(set.full)} – oszczędzasz {zl(set.full - set.price)}, a za dostawę płacisz raz.</span></p>
+                <a className="fd-btn" href={`${LINK.shop}/plyty`}>Kup zestaw →</a>
+              </div>
+            ) : <p data-reveal><a className="fd-btn ghost" href={`${LINK.shop}/plyty`}>Obie płyty →</a></p>}
           </div>
         </section>
 
