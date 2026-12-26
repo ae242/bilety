@@ -20,21 +20,41 @@ const SELECT = "id,ref,public_token,status,email,full_name,phone,delivery,ship_n
 /**
  * Treści płyt na stronie (okładka, utwory, fragmenty 30 s). Ceny, stan magazynu, aktywność i cena zestawu są w bazie (panel → Sklep).
  */
-export const DISCS: Record<string, { path: string; about: string; genre: string[]; awards?: string[]; cover: string; kicker: string; subtitle: string; blurb: string; badges?: [string, string][]; year?: string; navy?: boolean; tracks: { title: string; preview?: string }[] }> = {
+export const DISCS: Record<string, { path: string; about: string; genre: string[]; awards?: string[]; cover: string; kicker: string; subtitle: string; blurb: string; badges?: [string, string][]; year?: string; navy?: boolean;
+  /** wykonawca pokazywany na stronie (zamiast wpisanego w bazie), wydawca i dłuższy opis pod „O płycie” */
+  artist?: string; publisher?: string; story?: ({ p: string } | { list: string[] })[]; tracks: { title: string; preview?: string }[] }> = {
   "mix-flamenco": {
-    path: "flamenko-bueno", genre: ["Flamenco"],
-    about: "Flamenko Bueno to składanka flamenco na CD z ośmioma nagraniami. Są na niej Paco de Lucía, Tomatito, Michel Camilo, José Mercé, Rafael Cortés, Carlos Piñana, Manuel Montero, Danza del Fuego i Ultra High Flamenco. Dobra na początek przygody z flamenco i na prezent dla kogoś, kto lubi hiszpańską gitarę.",
-    cover: "/covers/flamenko-bueno.jpg", kicker: "Składanka · 8 nagrań", subtitle: "Paco de Lucía, Tomatito, José Mercé i inni",
-    blurb: "Od gitary Paco de Lucíi po współczesne brzmienia. Gra też Manuel Montero, gość pierwszej edycji Festiwalu Flamenco Miasto Krasnali.",
+    path: "flamenko-bueno", genre: ["Flamenco"], artist: "Różni wykonawcy", publisher: "Wrocławskie Towarzystwo Gitarowe", year: "2012",
+    about: "Flamenko Bueno: 12 nagrań flamenco i fuzji z jazzem na CD. Paco de Lucía, Tomatito, Cañizares, José Mercé i inni w wyborze Krzysztofa Pełecha.",
+    story: [
+      { p: "Flamenco bez granic. Paco de Lucía, Tomatito, Cañizares, Gerardo Núñez i José Mercé na jednej płycie, a obok nich artyści, którzy prowadzą flamenco w stronę jazzu i muzyki świata. To około godziny muzyki pełnej temperamentu, ognia i gitarowej wirtuozerii." },
+      { p: "Wyboru dokonał Krzysztof Pełech, gitarzysta klasyczny i dyrektor artystyczny Wrocławskiego Festiwalu Gitarowego GITARA+. Sięgnął po nagrania gości festiwalu oraz muzyków, których chętnie widziałby na jego scenie." },
+      { p: "Skąd „k” w tytule? To celowy żart: zamiast wiernej rekonstrukcji tradycji dostajesz flamenco nowoczesne, chętnie łączące się z innymi gatunkami." },
+      { p: "Na płycie między innymi:" },
+      { list: [
+        "Paco de Lucía w tytułowym utworze z albumu „Solo Quiero Caminar”",
+        "Tomatito i Michel Camilo, czyli gitara i fortepian w „La Fiesta” Chicka Corei",
+        "Rafael Cortés i „El Ultimo Domingo”, gitarowa wersja tanga „To ostatnia niedziela” Jerzego Petersburskiego",
+        "polskie akcenty: kompozycje zespołu Que Passa i Sławomira Dolaty (Danza del Fuego)",
+      ] },
+      { p: "Dobry wybór dla miłośników gitary i muzyki hiszpańskiej oraz dla tych, którzy dopiero odkrywają flamenco. Sprawdzi się też jako prezent." },
+      { list: ["Wykonawcy: różni", "Wybór utworów: Krzysztof Pełech", "Wydawca: Wrocławskie Towarzystwo Gitarowe", "Rok wydania: 2012", "Nośnik: 1 płyta CD", "Gatunek: flamenco, jazz, muzyka świata"] },
+    ],
+    cover: "/covers/flamenko-bueno.jpg", kicker: "Składanka · 12 nagrań", subtitle: "Paco de Lucía, Tomatito, Cañizares i inni",
+    blurb: "Od gitary Paco de Lucíi po fuzje z jazzem i muzyką świata. Wybór Krzysztofa Pełecha.",
     tracks: [
-      { title: "Paco de Lucía – Solo Quiero Caminar", preview: "/audio/mix-paco-caminar-30s.mp3" },
-      { title: "Michel Camilo, Tomatito – La Fiesta", preview: "/audio/mix-camilo-fiesta-30s.mp3" },
-      { title: "José Mercé – La vida sale", preview: "/audio/mix-merce-vida-30s.mp3" },
-      { title: "Rafael Cortés – En Último Domingo", preview: "/audio/mix-cortes-domingo-30s.mp3" },
-      { title: "Carlos Piñana – Cairo", preview: "/audio/mix-pinana-cairo-30s.mp3" },
-      { title: "Manuel Montero – Samba", preview: "/audio/mix-montero-samba-30s.mp3" },
-      { title: "Danza del Fuego – Por Qué No", preview: "/audio/mix-danza-porque-30s.mp3" },
-      { title: "Ultra High Flamenco – Positango", preview: "/audio/mix-uhf-positango-30s.mp3" },
+      { title: "Louis Winsberg – La Camarguaise (5:03)" },
+      { title: "UHF – Positango (5:20)", preview: "/audio/mix-uhf-positango-30s.mp3" },
+      { title: "Gerardo Núñez & Chano Domínguez – Para Chick (3:55)" },
+      { title: "Rafael Cortés – El Ultimo Domingo (3:38)", preview: "/audio/mix-cortes-domingo-30s.mp3" },
+      { title: "Paco de Lucía – Solo Quiero Caminar (6:20)", preview: "/audio/mix-paco-caminar-30s.mp3" },
+      { title: "Tomatito & Michel Camilo – La Fiesta (6:02)", preview: "/audio/mix-camilo-fiesta-30s.mp3" },
+      { title: "Que Passa – My Love Is for You (5:20)" },
+      { title: "Carlos Piñana – Cairo (4:02)", preview: "/audio/mix-pinana-cairo-30s.mp3" },
+      { title: "José Mercé – La vida sale (3:37)", preview: "/audio/mix-merce-vida-30s.mp3" },
+      { title: "Danza del Fuego – Por qué no (5:11)", preview: "/audio/mix-danza-porque-30s.mp3" },
+      { title: "Cañizares – Punto de Encuentro (4:11)" },
+      { title: "Rão Kyao & Ketama – Vozes no Deserto (7:41)" },
     ],
   },
   "los-duendes-mezalians": {

@@ -41,7 +41,7 @@ export default async function Plyta({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(graph) }} />
       <p className="muted"><Link href="/plyty">← Wszystkie płyty i zestaw</Link></p>
       <ShopCart discs={[disc]} bundle={null} shipping={shipping} single />
-      <section className="shop-faq"><h2>O płycie</h2><p>{disc.about}</p></section>
+      <section className="shop-faq"><h2>O płycie</h2>{disc.story ? disc.story.map((b, i) => "p" in b ? <p key={i}>{b.p}</p> : <ul key={i}>{b.list.map((li) => <li key={li}>{li}</li>)}</ul>) : <p>{disc.about}</p>}</section>
       <ShopFaq items={faq} />
     </main>
   );

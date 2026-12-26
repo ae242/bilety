@@ -10,7 +10,7 @@ const deliveryTime = {
 };
 
 /** Dane płyt dla wyszukiwarek i asystentów AI: schema.org, FAQ i plik produktowy. Tylko fakty widoczne na stronie. */
-export type SeoDisc = ShopDisc & { genre: string[]; awards?: string[] };
+export type SeoDisc = ShopDisc & { genre: string[]; awards?: string[]; publisher?: string; story?: ({ p: string } | { list: string[] })[] };
 
 export const discUrl = (site: string, d: Pick<SeoDisc, "path">) => `${site}/plyty/${d.path}`;
 export const discName = (d: Pick<SeoDisc, "artist" | "title">) => `${d.artist} – ${d.title}`;
@@ -28,7 +28,8 @@ export function discGraph(site: string, d: SeoDisc, shipping: ShipOption[]) {
     description: d.about,
     category: "Muzyka > Płyty CD > Flamenco",
     sku: d.slug,
-    brand: { "@type": "Brand", name: d.artist },
+    brand: { "@type": "Brand", name: d.publisher ?? d.artist },
+    ...(d.publisher ? { publisher: { "@type": "Organization", name: d.publisher } } : {}),
     byArtist: { "@type": "MusicGroup", name: d.artist },
     genre: d.genre,
     ...(d.awards ? { award: d.awards } : {}),
@@ -75,7 +76,7 @@ export function discFeed(site: string, discs: SeoDisc[], shipping: ShipOption[])
     <g:price>${money(d.price_grosze)} PLN</g:price>
     <g:availability>in_stock</g:availability>
     <g:condition>new</g:condition>
-    <g:brand>${xml(d.artist)}</g:brand>
+    <g:brand>${xml(d.publisher ?? d.artist)}</g:brand>
     <g:identifier_exists>no</g:identifier_exists>
     <g:google_product_category>Media &gt; Music &amp; Sound Recordings &gt; Music CDs</g:google_product_category>
 ${shipping.map((s) => `    <g:shipping><g:country>PL</g:country><g:service>${xml(s.name)}</g:service><g:price>${money(s.price_grosze)} PLN</g:price></g:shipping>`).join("\n")}

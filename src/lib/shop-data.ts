@@ -7,7 +7,7 @@ import type { ShopSet } from "@/components/ShopCart";
 export async function shopData() {
   const [all, methods, bundle] = await Promise.all([shopProducts(true), shippingMethods(), shopBundle()]);
   const discs: SeoDisc[] = all.filter((p) => DISCS[p.slug]).map((p) => ({
-    slug: p.slug, title: p.title, artist: p.artist, description: p.description, price_grosze: p.price_grosze,
+    slug: p.slug, title: p.title, artist: DISCS[p.slug]?.artist ?? p.artist, description: p.description, price_grosze: p.price_grosze,
     available: p.active && (p.stock == null || p.stock > 0) && methods.length > 0, soldOut: p.active && p.stock === 0, ...DISCS[p.slug],
   }));
   const parts = bundle?.active ? discs.filter((d) => bundle.slugs.includes(d.slug) && d.available) : [];
