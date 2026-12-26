@@ -112,7 +112,7 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
       </header>
 
       <main id="fd-main">
-        {variant === "a" ? <HeroCarousel concerts={concerts} /> : <TicketRail concerts={concerts} />}
+        {variant === "a" ? <HeroCarousel concerts={concerts} offer={set && { price: zl(set.price), full: zl(set.full), priceShort: zl(set.price).replace(/\s*zł$/, ""), titles: inSet.map((p) => (p.slug === "mix-flamenco" ? "Flamenko Bueno" : "Los Duendes – Mezalians")), covers: inSet.map((p) => `${LINK.shop}${DISCS[p.slug].cover}`), url: `${LINK.shop}/plyty` }} /> : <TicketRail concerts={concerts} />}
 
         <section className="fd-strip" aria-label="Fandango w liczbach">
           <div className="fd-wrap fd-stats">
