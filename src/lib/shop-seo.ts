@@ -2,6 +2,13 @@ import { SHOP_DOMAIN } from "@/lib/domain";
 import type { ShopDisc, ShopSet } from "@/components/ShopCart";
 import type { ShipOption } from "@/components/DeliveryFields";
 
+/** Czas dostawy w dniach roboczych: nadanie do 3 dni (tak obiecujemy po zakupie) i 1–2 dni przewozu, razem 1–5 jak w Merchant Center. */
+const deliveryTime = {
+  "@type": "ShippingDeliveryTime",
+  handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 3, unitCode: "DAY" },
+  transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" },
+};
+
 /** Dane płyt dla wyszukiwarek i asystentów AI: schema.org, FAQ i plik produktowy. Tylko fakty widoczne na stronie. */
 export type SeoDisc = ShopDisc & { genre: string[]; awards?: string[] };
 
@@ -38,7 +45,7 @@ export function discGraph(site: string, d: SeoDisc, shipping: ShipOption[]) {
     ...(d.available ? { offers: {
       "@type": "Offer", url, priceCurrency: "PLN", price: money(d.price_grosze),
       availability: "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition", seller: { "@id": `${site}/#organizer` },
-      shippingDetails: shipping.map((s) => ({ "@type": "OfferShippingDetails", shippingLabel: s.name, shippingRate: { "@type": "MonetaryAmount", value: money(s.price_grosze), currency: "PLN" }, shippingDestination: { "@type": "DefinedRegion", addressCountry: "PL" } })),
+      shippingDetails: shipping.map((s) => ({ "@type": "OfferShippingDetails", shippingLabel: s.name, shippingRate: { "@type": "MonetaryAmount", value: money(s.price_grosze), currency: "PLN" }, shippingDestination: { "@type": "DefinedRegion", addressCountry: "PL" }, deliveryTime })),
       hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "PL", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 14, returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnFeesCustomerResponsibility", merchantReturnLink: `${site}/zwroty-plyt` },
     } } : {}),
   };
