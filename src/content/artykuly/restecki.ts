@@ -93,7 +93,7 @@ export const RESTEK_HANDPAN: Draft = {
   home: "fandango",
   slug: "handpan-co-to-za-instrument-historia-hang",
   title: "Handpan: stalowy instrument w kształcie UFO. Skąd się wziął i jak się na nim gra",
-  updated: "2026-12-26T12:40:00+01:00",
+  updated: "2026-12-26T13:05:00+01:00",
   seoTitle: "Handpan – co to za instrument? Posłuchaj, jak brzmi",
   lead: "Handpan to instrument z dwóch stalowych półkul, na którym gra się dłońmi i palcami. Brzmi trochę jak dzwony. Wywodzi się od Hang, pokazanego w Bernie w 2000 roku.",
   city: "Wrocław", event: EV, artist: "restecki", cta: CTA,
@@ -109,7 +109,7 @@ export const RESTEK_HANDPAN: Draft = {
   body: [
     { p: "Kto pierwszy raz słyszy handpan na ulicy, zwykle staje i szuka wzrokiem, skąd idzie ten dźwięk. Trochę przypomina dzwony, trochę karaibskie bębny stalowe. Muzyk trzyma na kolanach coś, co wygląda jak mały latający spodek. To jeden z najmłodszych instrumentów, które zrobiły światową karierę." },
     { h: "Posłuchaj, jak brzmi handpan" },
-    { video: { id: "i3mjHbVoXVA", title: "Piotr Restecki, „The Ritual” – handpan i gitara harfowa", poster: { src: "/img/restecki/art-handpan.jpg", w: 1600, h: 1218, alt: "Piotr Restecki gra na handpanie podczas plenerowego koncertu", caption: "" } } },
+    { video: { id: "i3mjHbVoXVA", title: "Piotr Restecki, „The Ritual” – handpan i gitara harfowa" } },
     { promo: { text: "Chcesz usłyszeć handpan na żywo? Piotr Restecki gra 21 lutego 2027 w Mleczarni we Wrocławiu.", href: "/piotr-restecki-wroclaw-2027", label: "Bilety – 79 zł online" } },
     { h: "Berno, rok 2000" },
     { p: "Felix Rohner i Sabina Schärer z berneńskiej pracowni PANArt przez lata budowali i stroili steelpany, czyli stalowe bębny z Trynidadu. Pod koniec lat 90. zaczęli eksperymentować z blachą tłoczoną w nowy sposób. Szwajcarskiemu portalowi Swissinfo opowiadali, że pierwszy prototyp powstał z dwóch stalowych półkul sklejonych brzegami." },
