@@ -24,7 +24,7 @@ export default function ONas() {
   return (
     <main className="wrap prose">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(graph) }} />
-      <Image src="/img/fandango-logo-kolor.png" alt="Logo Fandango Polska" width={400} height={400} sizes="120px" style={{ width: 120, height: "auto", marginTop: 8 }} />
+      <Image src="/img/fandango-logo-kolor.png" unoptimized alt="Logo Fandango Polska" width={400} height={400} sizes="120px" style={{ width: 120, height: "auto", marginTop: 8 }} />
       <h1>O nas</h1>
       <p className="lead">Fandango Polska to wrocławska organizacja kulturalna, która od 2021 roku przybliża publiczności flamenco i kulturę krajów hiszpańskojęzycznych, a dziś organizuje także koncerty gwiazd muzyki gitarowej z całego świata.</p>
       <p>{ORG_FACTS.mission} Organizujemy Festiwal Flamenco Miasto Krasnali (Ciudad de Duendes), comiesięczny cykl Wieczory Flamenco, warsztaty dla dzieci i dorosłych oraz koncerty w najważniejszych salach Wrocławia – w tym w Narodowym Forum Muzyki. Współorganizowaliśmy już koncert Jessego Cooka w NFM, na który przyszło około 1200 osób.</p>

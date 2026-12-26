@@ -13,7 +13,7 @@ export default function FdShell({ children }: { children: React.ReactNode }) {
       <header className="fd-top">
         <div className="fd-top-in">
           <a href={`${LINK.fd}/`} className="fd-brand" aria-label="Fandango Polska – strona główna">
-            <Image src="/img/fandango-logo-kolor.png" alt="" width={400} height={400} sizes="44px" priority className="fd-logo" />
+            <Image src="/img/fandango-logo-kolor.png" unoptimized alt="" width={400} height={400} sizes="44px" priority className="fd-logo" />
             <span>Fandango<small>Polska</small></span>
           </a>
           <nav className="fd-nav fd-nav-sub" aria-label="Strona">
