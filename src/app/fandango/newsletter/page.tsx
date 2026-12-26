@@ -20,7 +20,7 @@ export default async function NewsletterDone({ searchParams }: { searchParams: P
       <main className="fd-done">
         <ThemeToggle />
         <a href="https://elfandango.pl/" className="fd-brand" aria-label="Fandango Polska – strona główna">
-          <Image src="/img/fandango-logo-kolor.png" unoptimized alt="" width={400} height={400} sizes="44px" className="fd-logo" />
+          <Image src="/img/fandango-logo-kolor.png" alt="" width={400} height={400} sizes="44px" className="fd-logo" />
           <span>Fandango<small>Polska</small></span>
         </a>
         <p className="fd-kicker">Newsletter</p>

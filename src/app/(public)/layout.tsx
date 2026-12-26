@@ -17,7 +17,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <header className="site-top">
         <div className="site-top-in">
           <Link href="/" className="brand-row" aria-label="Fandango Polska – strona główna">
-            <Image className="brand-logo" src="/img/fandango-logo-kolor.png" unoptimized alt="" width={400} height={400} sizes="48px" priority />
+            <Image className="brand-logo" src="/img/fandango-logo-kolor.png" alt="" width={400} height={400} sizes="48px" priority />
             <span className="brand"><span>Fandango</span><small>Polska</small></span>
           </Link>
           <nav className="site-nav" aria-label="Sekcje">
@@ -48,7 +48,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           <div>
             <b>Organizator</b>
             <span className="org-logo" role="img" aria-label="Fandango – logo organizatora">
-              <Image src="/img/fandango-logo-kolor.png" unoptimized alt="" width={400} height={400} sizes="96px" />
+              <Image src="/img/fandango-logo-kolor.png" alt="" width={400} height={400} sizes="96px" />
             </span>
             <p>{org.name}<br />{CONTACT.street}, {CONTACT.postalCode} {CONTACT.city}<br /><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a><br /><span className="small">{org.details}</span></p>
           </div>

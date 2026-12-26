@@ -83,7 +83,7 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
       <header className="fd-top">
         <div className="fd-top-in">
           <a href="#fd-main" className="fd-brand" aria-label="Fandango Polska – początek strony">
-            <Image src="/img/fandango-logo-kolor.png" unoptimized alt="" width={400} height={400} sizes="44px" priority className="fd-logo" />
+            <Image src="/img/fandango-logo-kolor.png" alt="" width={400} height={400} sizes="44px" priority className="fd-logo" />
             <span>Fandango<small>Polska</small></span>
           </a>
           <nav className="fd-nav" aria-label="Sekcje">
