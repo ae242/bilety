@@ -39,8 +39,11 @@ export default function ONas() {
       <h2>Zespół</h2>
       <h3><Link href={`/autor/${kasia.slug}`}>{kasia.name}</Link></h3>
       <p><i>{kasia.jobTitle}.</i> {kasia.bio[0]}</p>
-      <h3><Link href={`/autor/${borja.slug}`}>{borja.name}</Link></h3>
-      <p><i>{borja.jobTitle}.</i> {borja.bio[0]}</p>
+      {/* data-nosnippet: Google nie pokazuje tego bloku w opisach wyników; strona profilu ma noindex */}
+      <div data-nosnippet="">
+        <h3><Link href={`/autor/${borja.slug}`} rel="nofollow">{borja.name}</Link></h3>
+        <p><i>{borja.jobTitle}.</i> {borja.bio[0]}</p>
+      </div>
 
       <h2>Wsparcie i współpraca</h2>
       <p>Nasze wydarzenia wspierali i współtworzyli m.in.: {PARTNERS.join(", ")}.</p>
