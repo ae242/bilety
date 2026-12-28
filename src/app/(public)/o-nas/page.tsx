@@ -16,6 +16,7 @@ const social = (u: string) => (u.includes("facebook") ? "Facebook" : u.includes(
 
 export default function ONas() {
   const kasia = PEOPLE["katarzyna-krzysztyniak"];
+  const borja = PEOPLE["borja-soto"];
   const graph = [
     organization(), person(kasia),
     { "@type": "AboutPage", "@id": `${site()}/o-nas#page`, url: `${site()}/o-nas`, name: "O nas – Fandango Polska", inLanguage: "pl-PL", about: { "@id": `${site()}/#organizer` }, mainEntity: { "@id": `${site()}/#organizer` } },
@@ -38,6 +39,8 @@ export default function ONas() {
       <h2>Zespół</h2>
       <h3><Link href={`/autor/${kasia.slug}`}>{kasia.name}</Link></h3>
       <p><i>{kasia.jobTitle}.</i> {kasia.bio[0]}</p>
+      <h3><Link href={`/autor/${borja.slug}`}>{borja.name}</Link></h3>
+      <p><i>{borja.jobTitle}.</i> {borja.bio[0]}</p>
 
       <h2>Wsparcie i współpraca</h2>
       <p>Nasze wydarzenia wspierali i współtworzyli m.in.: {PARTNERS.join(", ")}.</p>

@@ -544,6 +544,8 @@ html[data-consent] .consent:not(.open){display:none}
 .article-status{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:12px 16px;margin:14px 0 18px;background:var(--card);font-size:15px}
 .article-status ul{margin:6px 0 0;padding-left:18px}
 .org-history{padding-left:20px}.org-history li{margin:0 0 14px}
+.author-gallery figure{margin:0 0 18px}.author-gallery img{width:100%;height:auto;border-radius:14px;display:block}
+.author-gallery figcaption{font-size:12px;color:var(--mut);margin-top:6px}
 .author-head{display:flex;gap:22px;align-items:center;margin:8px 0 10px}
 .author-head figure{margin:0;flex:0 0 160px}.author-head img{width:160px;height:200px;object-fit:cover;border-radius:14px;display:block}
 .author-head figcaption{font-size:11px;color:var(--mut);margin-top:4px}

@@ -58,7 +58,7 @@ export function person(p: Person) {
     url,
     jobTitle: p.jobTitle,
     description: p.short,
-    worksFor: { "@id": id("organizer") },
+    ...(p.member === false ? {} : { worksFor: { "@id": id("organizer") } }),
     knowsAbout: p.knowsAbout,
     ...(p.email ? { email: p.email } : {}),
     ...(p.image ? { image: { "@type": "ImageObject", url: `${site()}${p.image.src}`, width: p.image.w, height: p.image.h, caption: p.image.alt } } : {}),

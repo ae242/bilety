@@ -22,6 +22,9 @@ export type Person = {
   experience?: { title: string; years?: string; text: string }[];
   education?: string[];
   alumniOf?: string[];
+  /** false = artysta współpracujący, nie pracownik Fandango (bez worksFor w schema.org) */ member?: false;
+  noindex?: boolean;
+  gallery?: { src: string; w: number; h: number; alt: string; caption: string }[];
 };
 
 export const PEOPLE: Record<string, Person> = {
@@ -56,7 +59,34 @@ export const PEOPLE: Record<string, Person> = {
     ],
     alumniOf: ["Akademia Muzyczna im. Karola Lipińskiego we Wrocławiu", "Uniwersytet Ekonomiczny we Wrocławiu"],
   },
-
+  "borja-soto": {
+    slug: "borja-soto",
+    name: "Borja Soto",
+    role: "Śpiewak flamenco",
+    jobTitle: "Śpiewak flamenco, lider i wokalista zespołu Los Duendes",
+    short: "Śpiewak flamenco z Sewilli mieszkający w Polsce. Lider i wokalista zespołu Los Duendes, autor muzyki i tekstów, gra również na cajonie.",
+    bio: [
+      "Borja Soto to śpiewak flamenco z Sewilli, który mieszka w Polsce. Jest liderem i wokalistą zespołu Los Duendes, pisze muzykę i teksty, gra również na cajonie. Jest dyrektorem artystycznym cyklu koncertowego Wieczory Flamenco.",
+      "Jego wujem był legendarny śpiewak Juan Peña „El Lebrijano”.",
+      "Występował w różnych formacjach m.in. na Jazz w Pałacach w Zamku Moszna, Duende Festival w Poznaniu, Polskiej Platformie Tańca, Folk Inspirations w Łodzi, Ethno Jazz Festival we Wrocławiu, inauguracji Europejskiej Stolicy Kultury Wrocław 2016, BRAVE Together, Festiwalu Kultur „Okno na świat” w Gdańsku i festiwalu Slunovrat w Opawie, a w latach 2014–2019 na Międzynarodowym Festiwalu „Inspiracje Flamenco”.",
+      "W latach 2013–2019 był dyrektorem artystycznym i śpiewakiem w szkole flamenco Sueños. Jest stypendystą Ministra Kultury i Dziedzictwa Narodowego.",
+    ],
+    knowsAbout: ["flamenco", "śpiew flamenco", "cajón"],
+    image: { src: "/img/borja-soto/portret.jpg", w: 600, h: 750, alt: "Borja Soto przy mikrofonie w czerwonym świetle", credit: "fot. Andrzej Olechnowski" },
+    experience: [
+      { title: "Los Duendes w Narodowym Forum Muzyki", years: "2020", text: "Koncert w Sali Głównej NFM we Wrocławiu." },
+      { title: "„Niedokończony dom / pieśni europejskie”", years: "2016", text: "Międzynarodowe multimedialne widowisko na Dworcu Świebodzkim w ramach Europejskiej Stolicy Kultury Wrocław 2016." },
+      { title: "Koncert z zespołem Flamensky w Wiedniu", years: "2020", text: "Theater am Spittelberg." },
+      { title: "Warsztaty muzyczne", text: "Zajęcia z dziećmi i młodzieżą." },
+    ],
+    member: false,
+    noindex: true,
+    gallery: [
+      { src: "/img/borja-soto/jelcz-laskowice.jpg", w: 1200, h: 800, alt: "Borja Soto śpiewa z uniesioną ręką na scenie w niebieskim świetle", caption: "Koncert w Jelczu-Laskowicach. Fot. Miejsko-Gminne Centrum Kultury w Jelczu-Laskowicach." },
+      { src: "/img/borja-soto/nfm-2020.jpg", w: 1093, h: 1200, alt: "Borja Soto śpiewa z obiema rękami uniesionymi w górę", caption: "Narodowe Forum Muzyki we Wrocławiu, luty 2020. Fot. Krzysztof Wilma." },
+      { src: "/img/borja-soto/sala-witrazowa.jpg", w: 1200, h: 800, alt: "Borja Soto śpiewa z rozłożonymi ramionami, obok gitarzysta", caption: "Na koncercie z gitarzystą. Fot. Jarek Pępkowski." },
+    ],
+  },
 };
 
 export const DEFAULT_AUTHOR = "katarzyna-krzysztyniak";
