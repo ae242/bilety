@@ -28,11 +28,11 @@ export const PEOPLE: Record<string, Person> = {
   "katarzyna-krzysztyniak": {
     slug: "katarzyna-krzysztyniak",
     name: "Katarzyna Krzysztyniak",
-    role: "Prezeska Fandango Polska",
-    jobTitle: "Prezeska Fandango Polska, producentka i dyrektorka wydarzeń muzycznych",
-    short: "Producentka i dyrektorka wydarzeń muzycznych z ponad 20-letnim doświadczeniem: Guitar Masters, Gitarowy Rekord Świata, Festiwal Flamenco Miasto Krasnali. Prezeska Fandango Polska.",
+    role: "Prezes Fandango Polska",
+    jobTitle: "Prezes Fandango Polska, producentka i dyrektorka wydarzeń muzycznych",
+    short: "Producentka i dyrektorka wydarzeń muzycznych z ponad 20-letnim doświadczeniem: Guitar Masters, Gitarowy Rekord Świata, Festiwal Flamenco Miasto Krasnali. Prezes Fandango Polska.",
     bio: [
-      "Katarzyna Krzysztyniak od ponad 20 lat organizuje międzynarodowe festiwale, koncerty i produkcje kulturalne. Jest prezeską Fandango Polska (od 2021 roku), dyrektorką zarządzającą Festiwalu Flamenco Miasto Krasnali (Ciudad de Duendes) we Wrocławiu oraz założycielką agencji KA – International Art Management (od 2009 roku).",
+      "Katarzyna Krzysztyniak od ponad 20 lat organizuje międzynarodowe festiwale, koncerty i produkcje kulturalne. Jest prezesem Fandango Polska (od 2021 roku), dyrektorką zarządzającą Festiwalu Flamenco Miasto Krasnali (Ciudad de Duendes) we Wrocławiu oraz założycielką agencji KA – International Art Management (od 2009 roku).",
       "Przez ponad dekadę (2005–2016) kierowała jako dyrektorka zarządzająca i wykonawcza Guitar Masters – międzynarodowym konkursem i festiwalem gitarowym we Wrocławiu z koncertami, kursami mistrzowskimi, programem edukacyjnym i międzynarodowym jury. Współtworzyła też Gitarowy Rekord Świata – wielkie wydarzenie plenerowe z tysiącami uczestników.",
       "Współpracowała z artystami z Hiszpanii, Austrii, Kanady i innych krajów – m.in. z Jessem Cookiem, Steve’em Vaiem i zespołem Giulia y los Tellarini. Odpowiada za cały cykl wydarzenia: od koncepcji i budżetu, przez umowy z artystami, logistykę tras i współpracę z instytucjami, po konferencje prasowe i kontakt z mediami.",
       "Jest absolwentką Akademii Muzycznej we Wrocławiu (magisterium z teorii muzyki). Na tej stronie pisze o koncertach, które organizuje Fandango Polska.",
@@ -41,7 +41,7 @@ export const PEOPLE: Record<string, Person> = {
     knowsAbout: ["flamenco", "muzyka gitarowa", "organizacja koncertów i festiwali", "produkcja wydarzeń międzynarodowych", "teoria muzyki", "kultura hiszpańska"],
     image: { src: "/img/katarzyna-krzysztyniak.jpg", w: 600, h: 750, alt: "Katarzyna Krzysztyniak na scenie, przy mikrofonie, w świetle reflektora", credit: "fot. Wolna Twórczość" },
     roles: [
-      { title: "Prezeska", org: "Fandango Polska", since: "2021" },
+      { title: "Prezes", org: "Fandango Polska", since: "2021" },
       { title: "Założycielka i szefowa", org: "KA – International Art Management", since: "2009" },
     ],
     experience: [

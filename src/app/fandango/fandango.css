@@ -268,6 +268,8 @@ html[data-theme=pantone] .fd{--bg:#173f43;--bg2:#113437;--card:#1d4a4e;--ink:#f1
 .fd-partners{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .fd-partners li{padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:var(--card);display:grid;gap:2px;transition:transform .2s,border-color .2s}
 .fd-partners li:hover{transform:translateY(-3px);border-color:var(--gold)}
+.fd-partners .logo{display:flex;align-items:center;justify-content:center;height:72px;padding:6px 10px;border-radius:10px;background:#fff}
+.fd-partners .logo img{max-width:100%;max-height:100%;width:auto;height:auto}
 .fd-partners small{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.1em}
 
 /* kontakt */

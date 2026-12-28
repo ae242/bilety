@@ -22,7 +22,7 @@ const SELECT = "id,ref,public_token,status,email,full_name,phone,delivery,ship_n
  */
 export const DISCS: Record<string, { path: string; about: string; genre: string[]; awards?: string[]; cover: string; kicker: string; subtitle: string; blurb: string; badges?: [string, string][]; year?: string; navy?: boolean;
   /** wykonawca pokazywany na stronie (zamiast wpisanego w bazie), wydawca i dłuższy opis pod „O płycie” */
-  artist?: string; publisher?: string; story?: ({ p: string } | { list: string[] })[]; tracks: { title: string; preview?: string }[] }> = {
+  artist?: string; publisher?: string; story?: ({ p: string } | { list: string[] })[]; tracks: { title: string; preview?: string }[]; /** cała płyta w serwisach streamingowych */ listen?: string }> = {
   "mix-flamenco": {
     path: "flamenko-bueno", genre: ["Flamenco"], artist: "Różni wykonawcy", publisher: "Wrocławskie Towarzystwo Gitarowe", year: "2012",
     about: "Flamenko Bueno: 12 nagrań flamenco i fuzji z jazzem na CD. Paco de Lucía, Tomatito, Cañizares, José Mercé i inni w wyborze Krzysztofa Pełecha.",
@@ -74,6 +74,7 @@ export const DISCS: Record<string, { path: string; about: string; genre: string[
       { title: "Soluna" },
       { title: "Esclavo de mi deseo" },
     ],
+    listen: "https://bfan.link/misalliance",
   },
 };
 

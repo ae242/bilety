@@ -641,6 +641,8 @@ input:-webkit-autofill:focus{-webkit-text-fill-color:var(--ink);-webkit-box-shad
 .cd-badges li{flex:1 1 160px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .cd-badges b{display:block;font:700 28px var(--font-barlow),sans-serif;color:var(--acc)}
 .cd-badges span{font-size:14px;color:var(--mut)}
+.cd-listen{display:inline-block;margin:10px 0 0;font-weight:600;font-size:14px;color:var(--acc-ink)}
+.cd.navy .cd-listen{color:var(--gold)}
 .cd-tracks{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .cd-tracks li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .cd-tracks li[hidden]{display:none}

@@ -88,7 +88,7 @@ export async function GET() {
     "## O organizatorze",
     `- ${CONTACT.name} – wrocławska organizacja kulturalna wpisana do KRS w 2021 roku (KRS ${ORG_FACTS.krs}). ${ORG_FACTS.mission}`,
     ...HISTORY.map((h) => `- ${h.year} – ${h.title}: ${h.text}`),
-    `- Prezeska: ${PEOPLE["katarzyna-krzysztyniak"].name} (${s}/autor/katarzyna-krzysztyniak). Więcej: ${s}/o-nas`,
+    `- Prezes: ${PEOPLE["katarzyna-krzysztyniak"].name} (${s}/autor/katarzyna-krzysztyniak). Więcej: ${s}/o-nas`,
     "",
     "## Kontakt",
     `- Organizator i sprzedawca biletów: ${CONTACT.name}, ${contactAddress}${org.details.startsWith("[") ? "" : ` (${org.details})`}.`,

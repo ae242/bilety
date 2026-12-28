@@ -6,7 +6,7 @@ export const FD_SITE = "https://elfandango.pl";
 export const BILETY = MERGED ? FD_SITE : "https://bilety.elfandango.pl";
 /** Prefiksy linków: po połączeniu domen adresy są względne (działają też na podglądzie). */
 export const LINK = { fd: MERGED ? "" : FD_SITE, shop: MERGED ? "" : BILETY, tickets: MERGED ? "/bilety" : BILETY };
-export const FD_EMAIL = "festival@elfandango.pl";
+export const FD_EMAIL = "biuro@elfandango.pl";
 /** Kontener Google Tag Manager strony elfandango.pl (GA4 skonfigurowane w GTM). */
 // po połączeniu domen cała witryna używa jednego kontenera (tego ze sprzedaży, z e-commerce)
 export const FD_GTM = MERGED ? "GTM-PCP98LZS" : "GTM-KRCJ4Q3L";
@@ -127,17 +127,17 @@ export const ADVENTURE = {
   partners: ["Centrum na Przedmieściu", "Restauracja La Habana", "Ośrodek Postaw Twórczych Zamek", "Stowarzyszenie NOMADA", "Dolnośląski Specjalny Ośrodek Szkolno-Wychowawczy nr 12", "Radio RAM", "Radio Wrocław"],
 };
 
-export const FD_PARTNERS: { name: string; kind: string }[] = [
-  { name: "Gmina Wrocław", kind: "wsparcie" },
-  { name: "Urząd Marszałkowski Województwa Dolnośląskiego", kind: "wsparcie" },
+export const FD_PARTNERS: { name: string; kind: string; logo?: string; w?: number; h?: number }[] = [
+  { name: "Gmina Wrocław", kind: "wsparcie", logo: "/img/partnerzy/wroclaw.png", w: 169, h: 74 },
+  { name: "Urząd Marszałkowski Województwa Dolnośląskiego", kind: "wsparcie", logo: "/img/partnerzy/dolny-slask.png", w: 280, h: 130 },
   { name: "Ambasada Królestwa Hiszpanii w Polsce", kind: "wsparcie" },
-  { name: "Radio Wrocław", kind: "patronat medialny" },
-  { name: "Radio RAM", kind: "patronat medialny" },
+  { name: "Radio Wrocław", kind: "patronat medialny", logo: "/img/partnerzy/radio-wroclaw.png", w: 280, h: 130 },
+  { name: "Radio RAM", kind: "patronat medialny", logo: "/img/partnerzy/radio-ram.png", w: 280, h: 130 },
   { name: "DTV24", kind: "patronat medialny" },
   { name: "Artystyczne Spojrzenie", kind: "partner" },
-  { name: "KA – International Art Management", kind: "partner" },
-  { name: "Biletyna", kind: "sprzedaż biletów" },
-  { name: "KupBilecik", kind: "sprzedaż biletów" },
+  { name: "KA – International Art Management", kind: "partner", logo: "/img/partnerzy/ka-art-management.png", w: 280, h: 130 },
+  { name: "Biletyna", kind: "sprzedaż biletów", logo: "/img/partnerzy/biletyna.png", w: 500, h: 125 },
+  { name: "KupBilecik", kind: "sprzedaż biletów", logo: "/img/partnerzy/kupbilecik.png", w: 500, h: 125 },
 ];
 
 /** Dane strukturalne (schema.org) dla elfandango.pl: organizacja, strona, nadchodzące koncerty z biletami. */

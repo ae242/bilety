@@ -264,7 +264,7 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
               {kasia && (
                 <a className="fd-person-card" href={`${LINK.shop}/autor/${kasia.slug}`}>
                   {kasia.image && <Image src={kasia.image.src} alt={kasia.image.alt} width={kasia.image.w} height={kasia.image.h} sizes="96px" />}
-                  <span><b>{kasia.name}</b><small>prezeska Fandango Polska, dyrektorka zarządzająca festiwalu</small></span>
+                  <span><b>{kasia.name}</b><small>prezes Fandango Polska, dyrektorka zarządzająca festiwalu</small></span>
                 </a>
               )}
             </div>
@@ -277,7 +277,10 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
           <div className="fd-wrap">
             <h3 className="fd-h3" data-reveal>Partnerzy i patroni</h3>
             <ul className="fd-partners" data-reveal>
-              {FD_PARTNERS.map((p) => <li key={p.name}><b>{p.name}</b><small>{p.kind}</small></li>)}
+              {FD_PARTNERS.map((p) => <li key={p.name}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {p.logo ? <span className="logo"><img src={p.logo} alt={p.name} width={p.w} height={p.h} loading="lazy" decoding="async" /></span> : <b>{p.name}</b>}
+                <small>{p.kind}</small></li>)}
             </ul>
           </div>
         </section>

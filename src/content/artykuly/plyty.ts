@@ -60,6 +60,6 @@ export const PLYTA_MEZALIANS: Draft = {
     { p: "Album zajął 7. miejsce w folkowym zestawieniu płyt roku Adama Dobrzyńskiego, a „Fantasía” dotarła na pierwsze miejsce listy Radia Wnet." },
     { h: "Gdzie posłuchać i kupić" },
     { p: "Płytę na CD można zamówić online z dostawą do Paczkomatu InPost albo kurierem. Na stronie płyty jest 30-sekundowy fragment „Ederlezi” i pełna lista utworów. Na okładce widnieje tytuł „Misalliance”." },
-    { p: "Od redakcji: płytę sprzedaje Fandango Polska, a autorka, prezeska Fandango Polska, śpiewa gościnnie w „Ederlezi”. Dlatego tego utworu nie oceniamy osobno i nie jest to recenzja niezależna." },
+    { p: "Od redakcji: płytę sprzedaje Fandango Polska, a autorka, prezes Fandango Polska, śpiewa gościnnie w „Ederlezi”. Dlatego tego utworu nie oceniamy osobno i nie jest to recenzja niezależna." },
   ],
 };

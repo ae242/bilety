@@ -8,7 +8,7 @@ import DeliveryFields, { deliveryFromForm, type ShipOption } from "./DeliveryFie
 
 export type ShopDisc = {
   slug: string; title: string; artist: string; description: string | null; price_grosze: number; available: boolean; soldOut: boolean;
-  path: string; about: string; cover: string; kicker: string; subtitle: string; blurb: string; badges?: [string, string][]; year?: string; navy?: boolean; tracks: { title: string; preview?: string }[];
+  path: string; about: string; cover: string; kicker: string; subtitle: string; blurb: string; badges?: [string, string][]; year?: string; navy?: boolean; tracks: { title: string; preview?: string }[]; listen?: string;
 };
 export type ShopSet = { slugs: string[]; price_grosze: number; full_grosze: number };
 
@@ -145,6 +145,7 @@ export default function ShopCart({ discs, shipping, bundle, single = false }: { 
                 ))}
               </ol>
               {rest > 0 && <button type="button" className="cd-more" aria-expanded={!!open[d.slug]} onClick={() => setOpen((o) => ({ ...o, [d.slug]: !o[d.slug] }))}>{open[d.slug] ? "Zwiń listę" : `Pokaż pozostałe utwory (${rest})`}</button>}
+              {d.listen && <a className="cd-listen" href={d.listen} target="_blank" rel="noopener">Posłuchaj całej płyty (Spotify, Apple Music, Deezer…) ↗</a>}
               <p className="cd-blurb">{d.blurb}</p>
               <div className="cd-buy">
                 <span className="price">{d.available ? zl(d.price_grosze) : d.soldOut ? "Wyprzedane" : "Wkrótce w sprzedaży"}</span>
