@@ -49,7 +49,7 @@ export default async function AllocationPage({ params }: { params: Promise<{ id:
         {a.kind === "partner" && <><div className="stat"><b>{a.ext_sold}</b><span>sprzedane przez bileterię</span></div><div className="stat"><b>{seats.length - a.ext_sold}</b><span>niesprzedane</span></div></>}
         <div className="stat"><b>{zl(value)}</b><span>wartość wg cennika</span></div>
         {a.kind === "group" && Number(a.discount_pct) > 0 && <div className="stat"><b>{zl(after)}</b><span>po rabacie {Number(a.discount_pct)}%</span></div>}
-        {due && seats.length > 0 && <div className="stat"><b>{zl(due.total)}</b><span>do zapłaty{due.shipping ? ` (w tym ${due.fee ? `opłata kolekcjonerska ${zl(due.fee)} i ` : ""}dostawa ${zl(due.shipping)})` : ""}</span></div>}
+        {due && seats.length > 0 && <div className="stat"><b>{zl(due.total)}</b><span>do zapłaty{due.shipping ? ` (w tym dostawa ${zl(due.shipping)})` : ""}</span></div>}
         {[...byCat.values()].map((c) => <div className="stat" key={c.name}><b>{c.n}</b><span>{c.name}{a.kind === "partner" ? ` · sprzedane ${c.sold}` : ""}</span></div>)}
       </div>
 

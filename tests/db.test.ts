@@ -828,33 +828,33 @@ describe("bilety kolekcjonerskie: opłata 5 zł i grupy", () => {
     expect((await one<{ n: number }>(`select count(*)::int n from event_seats where allocation_id=$1 and status='blocked'`, [g])).n).toBe(3);
   });
 
-  it("grupa kolekcjonerska trafia do wysyłki z opłatą i dostawą; anulowanie biletu zmniejsza opłatę", async () => {
+  it("grupa kolekcjonerska trafia do wysyłki bez opłaty, z dostawą; anulowanie biletu nie dolicza opłaty", async () => {
     const g = await group(`delivery='paczkomat', ship_locker='wro01m', paid=true`);
     const id = (await one<{ id: string }>(`select admin_confirm_group($1) id`, [g])).id;
     const o = await one<{ delivery: string; ship_locker: string; ship_name: string; collector_fee_grosze: number; shipping_grosze: number; total_grosze: number }>(`select * from orders where id=$1`, [id]);
-    expect(o).toMatchObject({ delivery: "paczkomat", ship_locker: "WRO01M", ship_name: "Jan Nowak", collector_fee_grosze: 1500, shipping_grosze: 1700 });
+    expect(o).toMatchObject({ delivery: "paczkomat", ship_locker: "WRO01M", ship_name: "Jan Nowak", collector_fee_grosze: 0, shipping_grosze: 1700 });
     const items = (await one<{ n: number }>(`select sum(price_grosze)::int n from order_items where order_id=$1`, [id])).n;
-    expect(o.total_grosze).toBe(items + 1500 + 1700);
+    expect(o.total_grosze).toBe(items + 1700);
     const seat = (await one<{ seat_id: number; price_grosze: number }>(`select seat_id, price_grosze from order_items where order_id=$1 limit 1`, [id]));
     await db.query(`select admin_cancel_items($1,$2::bigint[])`, [id, [seat.seat_id]]);
     expect(await one(`select collector_fee_grosze, total_grosze from orders where id=$1`, [id]))
-      .toEqual({ collector_fee_grosze: 1000, total_grosze: o.total_grosze - seat.price_grosze - 500 });
+      .toEqual({ collector_fee_grosze: 0, total_grosze: o.total_grosze - seat.price_grosze });
   });
 
-  it("zaproszenia kolekcjonerskie bez opłaty 5 zł, z kosztem dostawy; zmiana rabatu przywraca opłatę", async () => {
+  it("zaproszenia kolekcjonerskie: tylko dostawa, także po zmianie rabatu bez opłaty 5 zł", async () => {
     const g = await group(`delivery='paczkomat', ship_locker='WRO01M', discount_pct=100, paid=true`);
     const id = (await one<{ id: string }>(`select admin_confirm_group($1) id`, [g])).id;
     expect(await one(`select collector_fee_grosze, total_grosze from orders where id=$1`, [id])).toEqual({ collector_fee_grosze: 0, total_grosze: 1700 });
     await db.query(`select admin_group_set_discount($1, 50)`, [g]);
-    expect((await one<{ n: number }>(`select collector_fee_grosze n from orders where id=$1`, [id])).n).toBe(1500);
+    expect((await one<{ n: number }>(`select collector_fee_grosze n from orders where id=$1`, [id])).n).toBe(0);
   });
 
-  it("odbiór osobisty: opłata 5 zł, bez dostawy i bez wymaganego telefonu", async () => {
+  it("odbiór osobisty w grupie: bez opłaty, bez dostawy i bez wymaganego telefonu", async () => {
     const g = await group(`delivery='odbior', contact_phone=null, paid=true`);
     const id = (await one<{ id: string }>(`select admin_confirm_group($1) id`, [g])).id;
     const items = (await one<{ n: number }>(`select sum(price_grosze)::int n from order_items where order_id=$1`, [id])).n;
     expect(await one(`select delivery, shipping_grosze, collector_fee_grosze, total_grosze from orders where id=$1`, [id]))
-      .toEqual({ delivery: "odbior", shipping_grosze: 0, collector_fee_grosze: 1500, total_grosze: items + 1500 });
+      .toEqual({ delivery: "odbior", shipping_grosze: 0, collector_fee_grosze: 0, total_grosze: items });
   });
 
   it("grupa kolekcjonerska bez adresu nie przejdzie", async () => {

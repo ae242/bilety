@@ -2,7 +2,6 @@ import "server-only";
 import { Resend } from "resend";
 import { db } from "./db";
 import { env } from "./env";
-import { COLLECTOR_FEE_GROSZE, COLLECTOR_FEE_LINE } from "./collector";
 import { formatAccount } from "./bank";
 import { dateLong, seatLabel, time, zl } from "./format";
 import { shippingMethods } from "./shop";
@@ -18,10 +17,9 @@ export async function bankAccount(): Promise<string | null> {
 /** Kwota do zapłaty przez grupę – tak samo liczy ją baza przy wystawianiu biletów. */
 export async function groupAmount(a: Pick<AllocationRow, "discount_pct" | "delivery">, seats: AllocSeat[]) {
   const tickets = seats.reduce((t, s) => t + Math.round((s.cat.price_grosze * (100 - Number(a.discount_pct))) / 100), 0);
-  const collector = a.delivery !== "email";
-  const fee = collector && Number(a.discount_pct) < 100 ? COLLECTOR_FEE_GROSZE * seats.length : 0; // zaproszenia bez opłaty
-  const shipping = collector ? (await shippingMethods()).find((m) => m.code === a.delivery)?.price_grosze ?? 0 : 0;
-  return { tickets, fee, shipping, total: tickets + fee + shipping };
+  // rezerwacje grupowe są bez opłaty 5 zł za bilet kolekcjonerski – dochodzi tylko dostawa
+  const shipping = a.delivery === "email" ? 0 : (await shippingMethods()).find((m) => m.code === a.delivery)?.price_grosze ?? 0;
+  return { tickets, shipping, total: tickets + shipping };
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -63,7 +61,6 @@ export async function sendGroupReservationEmail(a: AllocationRow, ev: Ev, seats:
 <p style="margin:0 0 14px;font-size:13px;color:#55555c">${list}</p>
 <table style="width:100%;border-collapse:collapse;font-size:15px">
 ${row(`Bilety (${seats.length})${Number(a.discount_pct) > 0 ? ` – rabat ${Number(a.discount_pct)}%` : ""}`, zl(sum.tickets))}
-${sum.fee ? row(`${COLLECTOR_FEE_LINE} (${seats.length} × ${zl(COLLECTOR_FEE_GROSZE)})`, zl(sum.fee)) : ""}
 ${sum.shipping ? row("Dostawa", zl(sum.shipping)) : ""}
 ${row("Razem", zl(sum.total), true)}
 </table>${pay}
