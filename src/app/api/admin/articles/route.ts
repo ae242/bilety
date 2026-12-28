@@ -6,6 +6,7 @@ import { body, fail, ok } from "@/lib/admin/api";
 import { db } from "@/lib/db";
 import { getSchedule, nextFreeSlot } from "@/lib/articles";
 import { DRAFTS } from "@/content/artykuly";
+import { ArticleEdit } from "@/lib/article-edit";
 
 export const runtime = "nodejs";
 
@@ -16,9 +17,11 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("pause"), slug: Slug }),
   z.object({ action: z.literal("reject"), slug: Slug }),
   z.object({ action: z.literal("reset"), slug: Slug }),
+  z.object({ action: z.literal("save"), slug: Slug, data: ArticleEdit }),
+  z.object({ action: z.literal("restore"), slug: Slug }),
 ]);
 
-/** Artykuły do publikacji: zatwierdzenie (najbliższy wolny termin albo wskazany), wstrzymanie, odrzucenie, cofnięcie decyzji. */
+/** Artykuły do publikacji: zatwierdzenie (najbliższy wolny termin albo wskazany), wstrzymanie, odrzucenie, cofnięcie decyzji, edycja treści i powrót do oryginału. */
 export async function POST(req: Request) {
   const u = await requireAdminApi(req);
   if (u instanceof NextResponse) return u;
@@ -29,7 +32,13 @@ export async function POST(req: Request) {
   const stamp = { decided_by: u.email, decided_at: new Date().toISOString() };
   let publishAt: string | null = null;
   try {
-    if (action === "approve" || action === "approve_at") {
+    if (action === "save" || action === "restore") {
+      const edits = db().from("article_edits");
+      const { error } = action === "save"
+        ? await edits.upsert({ slug, data: p.data.data, updated_by: u.email, updated_at: stamp.decided_at })
+        : await edits.delete().eq("slug", slug);
+      if (error) throw new Error(error.message);
+    } else if (action === "approve" || action === "approve_at") {
       if (action === "approve") {
         const rows = await getSchedule();
         const taken = rows.filter((r) => r.slug !== slug && r.status === "approved" && r.publish_at).map((r) => new Date(r.publish_at!));

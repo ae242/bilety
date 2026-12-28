@@ -27,7 +27,7 @@ export default async function Artykuly() {
       <p className="note">{MERGED ? "Artykuł ukazuje się w Aktualnościach na elfandango.pl dopiero po zatwierdzeniu." : "Każdy artykuł ukazuje się tylko na jednej stronie – bilety.elfandango.pl albo elfandango.pl (podane przy tytule) – i dopiero po zatwierdzeniu."} „Zatwierdź” wybiera najbliższy wolny termin: codziennie ok. {slots} (z losowym przesunięciem o kilka minut). Przed zatwierdzeniem otwórz podgląd i sprawdź fakty, cytaty i podpisy zdjęć.</p>
       {err && <div className="msg" role="alert">Nie udało się wczytać harmonogramu: {err}</div>}
       <div className="art-queue">
-        {list.map(({ draft: d, row, state }) => {
+        {list.map(({ draft: d, row, state, edit }) => {
           const img = articleImage({ ...d, published: "" });
           return (
             <section key={d.slug} className="card art-item">
@@ -38,6 +38,7 @@ export default async function Artykuly() {
                 <p className="note" style={{ margin: "0 0 10px" }}>{d.lead}</p>
                 <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
                   <Link className="btn sm ghost" href={`/admin/artykuly/${d.slug}`}>Podgląd</Link>
+                  <Link className="btn sm ghost" href={`/admin/artykuly/${d.slug}#edycja`}>Edytuj{edit ? " (poprawiony)" : ""}</Link>
                   <ArticleActions slug={d.slug} state={state} />
                 </div>
                 {row?.decided_by && <p className="note" style={{ marginTop: 6 }}>Decyzja: {row.decided_by}{row.decided_at ? `, ${when(row.decided_at)}` : ""}</p>}

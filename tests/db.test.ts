@@ -872,3 +872,12 @@ describe("numer konta", () => {
     expect(formatAccount("61109010140000071219812874")).toBe("61 1090 1014 0000 0712 1981 2874");
   });
 });
+
+describe("poprawki artykułów", () => {
+  it("przyjmuje tylko poprawkę z tytułem i treścią", async () => {
+    await expect(db.query(`insert into article_edits(slug,data) values ('test-a','{"title":"T"}')`)).rejects.toThrow();
+    await expect(db.query(`insert into article_edits(slug,data) values ('test-a','{"title":"","body":[]}')`)).rejects.toThrow();
+    await db.query(`insert into article_edits(slug,data) values ('test-a','{"title":"T","body":[]}')`);
+    expect((await db.query(`select count(*)::int n from article_edits`)).rows[0]).toEqual({ n: 1 });
+  });
+});
