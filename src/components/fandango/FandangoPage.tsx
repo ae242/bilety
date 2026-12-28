@@ -116,10 +116,10 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
 
         <section className="fd-strip" aria-label="Fandango w liczbach">
           <div className="fd-wrap fd-stats">
-            <div data-reveal><b data-count={new Date().getFullYear() - Number(ORG_FACTS.foundingDate.slice(0, 4))}>0</b><span>lat działalności</span></div>
-            <div data-reveal><b data-count={4}>0</b><span>edycje festiwalu flamenco</span></div>
-            <div data-reveal><b data-count={onSale}>0</b><span>{plKoncert(onSale)} w sprzedaży{soon > 0 ? `, ${soon} ${soon === 1 ? "kolejny" : soon < 5 ? "kolejne" : "kolejnych"} wkrótce` : ""}</span></div>
-            <div data-reveal><b data-count={100}>0</b><span>gości na Wieczorach Flamenco</span></div>
+            <div data-reveal><b data-count={new Date().getFullYear() - Number(ORG_FACTS.foundingDate.slice(0, 4))}>{new Date().getFullYear() - Number(ORG_FACTS.foundingDate.slice(0, 4))}</b><span>lat działalności</span></div>
+            <div data-reveal><b data-count={4}>{4}</b><span>edycje festiwalu flamenco</span></div>
+            <div data-reveal><b data-count={onSale}>{onSale}</b><span>{plKoncert(onSale)} w sprzedaży{soon > 0 ? `, ${soon} ${soon === 1 ? "kolejny" : soon < 5 ? "kolejne" : "kolejnych"} wkrótce` : ""}</span></div>
+            <div data-reveal><b data-count={100}>{100}</b><span>gości na Wieczorach Flamenco</span></div>
           </div>
         </section>
 
@@ -164,9 +164,11 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
             <div className="fd-fest-intro" data-reveal>
               <div>{FESTIVAL.intro.map((p) => <p key={p.slice(0, 20)}>{p}</p>)}<p className="fd-muted">{FESTIVAL.supporters}</p></div>
               <ul className="fd-fest-stats">
-                {FESTIVAL.stats.map((s) => <li key={s.label}><b data-count={s.n}>0</b><span>{s.label}</span></li>)}
+                {FESTIVAL.stats.map((s) => <li key={s.label}><b data-count={s.n}>{s.n}</b><span>{s.label}</span></li>)}
               </ul>
             </div>
+            <h3 className="fd-h3" data-reveal>Zdjęcia z 4. edycji</h3>
+            <Gallery shots={EDITIONS[0].gallery} />
             <h3 className="fd-h3" data-reveal>Program 4. edycji</h3>
             <FestivalProgram />
             <div className="fd-passes one" data-reveal>

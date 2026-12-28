@@ -26,6 +26,7 @@ const NFM = { name: "Narodowe Forum Muzyki", address: "pl. Wolności 1, Wrocław
 const C23 = { jp: "fot. Jarek Pępkowski", kb: "fot. Kamil Bartnik", tr: "fot. Tomasz Rykała" };
 const C24 = "fot. Ewa Golanowska";
 const C25 = { kb: "fot. Kamil Bartnik", kp: "fot. Kuba Pitner" };
+const C26 = { kp: "fot. Kuba Pitner", kz: "fot. Kazimierz Ździebło" };
 
 export const EDITIONS: Edition[] = [
   {
@@ -38,8 +39,20 @@ export const EDITIONS: Edition[] = [
       date: d.label, time: i.time + (i.end ? `–${i.end}` : ""), kind: i.kind === "koncert" && d.date === "2026-11-22" ? "finał" as const : i.kind,
       title: i.title, who: i.subtitle, place: PLACES[i.place]?.name ?? i.place, text: i.text,
     }))),
-    gallery: [],
-    galleryNote: "Fotorelację z 4. edycji dodamy wkrótce.",
+    gallery: [
+      shot("2026-que-passa-gitara.jpg", "Gitarzysta zespołu Que Passa pochylony nad gitarą flamenco", "Que Passa", C26.kp, { wide: true }),
+      shot("2026-que-passa-cajon.jpg", "Perkusista na cajónie i gitarzysta zespołu Que Passa", "Que Passa", C26.kp),
+      shot("2026-warsztaty-teoria.jpg", "Gitarzysta i uczestnicy warsztatów w Księgarni Hiszpańskiej", "Warsztaty teorii flamenco", ""),
+      shot("2026-warsztaty-taniec.jpg", "Grupa tancerek w czarnych strojach podczas zajęć w studiu tańca", "Warsztaty tańca", "", { wide: true }),
+      shot("2026-laura-fortepian.jpg", "Pianistka śpiewa i gra przy klawiaturze na tle ceglanej ściany", "Laura de los Ángeles", C26.kz),
+      shot("2026-laura-wiolonczela.jpg", "Wiolonczelista w trakcie gry, rozmyty ruch smyczka", "Flamenco piano – wiolonczela", C26.kz),
+      shot("2026-laura-manton.jpg", "Tancerka w czerwonej sukni wiruje z jasnym mantonem", "Laura de los Ángeles – Flamenco piano", C26.kz, { wide: true }),
+      shot("2026-puro-gitara.jpg", "Czarno-białe zdjęcie gitarzysty flamenco na scenie", "Flamenco puro – gitara", C26.kp),
+      shot("2026-puro-palmas.jpg", "Tancerka i śpiewak wybijają palmas, obok gra gitarzysta", "Flamenco puro – palmas", C26.kp),
+      shot("2026-puro-sala.jpg", "Sala Witrażowa pełna widzów, na scenie tancerka z mantonem, śpiewak i gitarzysta", "Flamenco puro w Sali Witrażowej", C26.kp, { wide: true }),
+      shot("2026-puro-manton.jpg", "Tancerka w czerwonej sukni i haftowanym mantonie, za nią śpiewak i gitarzysta", "Flamenco puro – taniec", C26.kp),
+      shot("2026-publicznosc.jpg", "Publiczność bije brawo na stojąco w Starym Klasztorze", "Brawa po finale", C26.kp),
+    ],
     support: `${FESTIVAL.supporters} Patronat medialny: Radio Wrocław, Radio RAM, DTV, Artystyczne Spojrzenie.`,
   },
   {
