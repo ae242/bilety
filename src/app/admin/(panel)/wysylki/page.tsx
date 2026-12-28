@@ -29,7 +29,7 @@ export default async function ShippingPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <div className="adm-head">
-        <div><h1>Wysyłki</h1><p>Opłacone zamówienia z dostawą: bilety kolekcjonerskie i płyty. {all ? "Wszystkie, także wysłane." : "Do nadania."}</p></div>
+        <div><h1>Wysyłki</h1><p>Opłacone zamówienia z dostawą: bilety kolekcjonerskie (także do odbioru osobistego) i płyty. {all ? "Wszystkie, także wysłane." : "Do nadania."}</p></div>
         <div className="row"><Link className="btn sm ghost" href={all ? "/admin/wysylki" : "/admin/wysylki?all=1"}>{all ? "Tylko do nadania" : "Pokaż też wysłane"}</Link><Link className="btn sm ghost" href="/admin/sklep">Sklep i koszty dostawy</Link></div>
       </div>
       {!rows.length ? <p className="empty card">Nic nie czeka na wysyłkę.</p> : (
@@ -40,9 +40,9 @@ export default async function ShippingPage({ searchParams }: { searchParams: Pro
               <tr key={r.kind + r.id}>
                 <td><b>{r.kind === "tickets" ? <Link href={`/admin/zamowienia/${r.id}`}>{r.ref}</Link> : r.ref}</b><br /><span className="note">{when(r.paid_at)}<br />{r.full_name} · {r.email}</span></td>
                 <td style={{ maxWidth: 260 }}>{r.what}{r.kind === "tickets" && r.printed_at && <><br /><span className="note">wydrukowano {when(r.printed_at)}</span></>}</td>
-                <td style={{ maxWidth: 260 }}>{r.delivery === "paczkomat" ? <><b>Paczkomat {r.ship_locker}</b><br /></> : <><b>Kurier</b><br />{r.ship_street}, {r.ship_postcode} {r.ship_city}<br /></>}<span className="note">{r.ship_name} · tel. {r.ship_phone}</span></td>
+                <td style={{ maxWidth: 260 }}>{r.delivery === "odbior" ? <><b>Odbiór osobisty</b><br /></> : r.delivery === "paczkomat" ? <><b>Paczkomat {r.ship_locker}</b><br /></> : <><b>Kurier</b><br />{r.ship_street}, {r.ship_postcode} {r.ship_city}<br /></>}<span className="note">{r.ship_name} · tel. {r.ship_phone}</span></td>
                 <td className="r">{zl(r.total_grosze)}</td>
-                <td><ShipActions kind={r.kind} id={r.id} shipped={!!r.shipped_at} tracking={r.tracking_no} /></td>
+                <td><ShipActions kind={r.kind} id={r.id} shipped={!!r.shipped_at} tracking={r.tracking_no} pickup={r.delivery === "odbior"} /></td>
               </tr>
             ))}</tbody>
           </table>

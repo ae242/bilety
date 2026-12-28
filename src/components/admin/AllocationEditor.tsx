@@ -7,7 +7,7 @@ import { api } from "./api";
 type A = {
   id: string; kind: "group" | "partner" | "blocked"; status: "active" | "confirmed" | "released"; name: string; organization: string | null; nip: string | null;
   contact_name: string | null; contact_email: string | null; contact_phone: string | null; option_until: string | null; discount_pct: number;
-  payment_method: string | null; paid: boolean; order_id: string | null; delivery: "email" | "paczkomat" | "kurier"; ship_street: string | null; ship_postcode: string | null; ship_city: string | null; ship_locker: string | null; reported_revenue_grosze: number; notes: string | null;
+  payment_method: string | null; paid: boolean; order_id: string | null; delivery: "email" | "paczkomat" | "kurier" | "odbior"; ship_street: string | null; ship_postcode: string | null; ship_city: string | null; ship_locker: string | null; reported_revenue_grosze: number; notes: string | null;
 };
 
 const local = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "");
@@ -97,8 +97,8 @@ export default function AllocationEditor({ a, seatCount, emailReady, due, accoun
           <div><label htmlFor="discount_pct">Rabat % (100 = zaproszenia)</label><input id="discount_pct" name="discount_pct" type="number" min={0} max={100} step={0.5} defaultValue={a.discount_pct} disabled={!(active || confirmedGroup)} /></div>
           <div><label htmlFor="payment_method">Forma płatności</label><select id="payment_method" name="payment_method" value={method} onChange={(e) => setMethod(e.target.value)}><option value="">—</option>{PAY.map((p) => <option key={p}>{p}</option>)}</select></div>
           <div><label htmlFor="delivery">Rodzaj biletu</label><select id="delivery" name="delivery" value={delivery} onChange={(e) => setDelivery(e.target.value as A["delivery"])} disabled={!active}>
-            <option value="email">Elektroniczny (PDF mailem)</option><option value="paczkomat">Kolekcjonerski – Paczkomat</option><option value="kurier">Kolekcjonerski – kurier</option>
-          </select>{delivery !== "email" && <span className="note">+5 zł za bilet (zaproszenia bez tej opłaty) i koszt dostawy. Odbiorcą jest osoba kontaktowa (telefon wymagany). Po wystawieniu trafi do Wysyłek.</span>}</div>
+            <option value="email">Elektroniczny (PDF mailem)</option><option value="paczkomat">Kolekcjonerski – Paczkomat</option><option value="kurier">Kolekcjonerski – kurier</option><option value="odbior">Kolekcjonerski – odbiór osobisty</option>
+          </select>{delivery !== "email" && <span className="note">{delivery === "odbior" ? "+5 zł za bilet (zaproszenia bez tej opłaty), bez kosztu dostawy. Po wystawieniu wydrukujesz je i wydasz z listy Wysyłki." : "+5 zł za bilet (zaproszenia bez tej opłaty) i koszt dostawy. Odbiorcą jest osoba kontaktowa (telefon wymagany). Po wystawieniu trafi do Wysyłek."}</span>}</div>
           {delivery === "paczkomat" && <div><label htmlFor="ship_locker">Kod Paczkomatu</label><input id="ship_locker" name="ship_locker" type="text" defaultValue={a.ship_locker ?? ""} placeholder="np. WRO01M" maxLength={12} disabled={!active} /><a className="note" href="https://inpost.pl/znajdz-paczkomat" target="_blank" rel="noreferrer">mapa Paczkomatów</a></div>}
           {delivery === "kurier" && <>
             <div><label htmlFor="ship_street">Ulica i numer</label><input id="ship_street" name="ship_street" type="text" defaultValue={a.ship_street ?? ""} disabled={!active} /></div>

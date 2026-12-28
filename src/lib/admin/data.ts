@@ -107,7 +107,7 @@ export type Allocation = {
   id: string; event_id: string; kind: Kind; name: string; organization: string | null; nip: string | null;
   contact_name: string | null; contact_email: string | null; contact_phone: string | null; status: "active" | "confirmed" | "released";
   option_until: string | null; discount_pct: number; payment_method: string | null; paid: boolean; order_id: string | null;
-  delivery: "email" | "paczkomat" | "kurier"; ship_street: string | null; ship_postcode: string | null; ship_city: string | null; ship_locker: string | null;
+  delivery: "email" | "paczkomat" | "kurier" | "odbior"; ship_street: string | null; ship_postcode: string | null; ship_city: string | null; ship_locker: string | null;
   reported_revenue_grosze: number; notes: string | null; created_at: string; updated_at: string;
 };
 export type AllocationRow = Allocation & { event_slug: string; event_city: string; event_starts_at: string; seats: number; ext_sold: number; value_grosze: number };

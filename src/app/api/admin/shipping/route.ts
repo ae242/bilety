@@ -26,9 +26,8 @@ export async function POST(req: Request) {
   let emailed = false, emailError: string | null = null;
   if (shipped && notify) {
     try {
-      if (kind === "tickets") { const o = await getOrderById(id); if (o) await sendTicketsShippedEmail(o); }
-      else { const o = await shopOrderById(id); if (o) await sendShopEmail(o, "shipped"); }
-      emailed = true;
+      if (kind === "tickets") { const o = await getOrderById(id); if (o && o.delivery !== "odbior") { await sendTicketsShippedEmail(o); emailed = true; } } // odbiór osobisty: bez maila o przesyłce
+      else { const o = await shopOrderById(id); if (o) await sendShopEmail(o, "shipped"); emailed = true; }
     } catch (e) { emailError = (e as Error).message; }
   }
   await audit(u, shipped ? "shipment_sent" : "shipment_undo", kind === "tickets" ? "order" : "shop_order", id, { tracking, emailed });

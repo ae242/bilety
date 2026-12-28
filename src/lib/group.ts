@@ -50,6 +50,7 @@ export async function sendGroupReservationEmail(a: AllocationRow, ev: Ev, seats:
     : `<p style="margin:18px 0 0">Kwota do zapłaty: <b>${zl(sum.total)}</b>. Sposób płatności ustalimy z Tobą.</p>`;
   const tickets = a.delivery === "email"
     ? "Po potwierdzeniu płatności wyślemy bilety elektroniczne (PDF) na ten adres e-mail."
+    : a.delivery === "odbior" ? "Po potwierdzeniu płatności wydrukujemy bilety kolekcjonerskie do odbioru osobistego – termin i miejsce ustalimy z Tobą."
     : `Po potwierdzeniu płatności wydrukujemy bilety kolekcjonerskie i wyślemy je ${a.delivery === "paczkomat" ? `do Paczkomatu ${esc(a.ship_locker ?? "")}` : `kurierem na adres: ${esc(`${a.ship_street ?? ""}, ${a.ship_postcode ?? ""} ${a.ship_city ?? ""}`)}`}.`;
   const list = seats.length > 40 ? `${seats.length} miejsc` : seats.map((s) => esc(seatLabel(s.seat))).join("<br>");
   const html = `<!doctype html><html lang="pl"><body style="margin:0;background:#efeee9;font-family:Arial,Helvetica,sans-serif;color:#141416">

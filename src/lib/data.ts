@@ -106,7 +106,7 @@ function sortCats(e: EventFull): EventFull {
 
 export type OrderView = {
   id: string; public_token: string; status: string; source?: string; email: string; full_name: string; total_grosze: number;
-  delivery?: "email" | "paczkomat" | "kurier"; shipping_grosze?: number; collector_fee_grosze?: number; ship_name?: string | null; ship_phone?: string | null; ship_street?: string | null; ship_postcode?: string | null; ship_city?: string | null; ship_locker?: string | null; shipped_at?: string | null; tracking_no?: string | null;
+  delivery?: "email" | "paczkomat" | "kurier" | "odbior"; shipping_grosze?: number; collector_fee_grosze?: number; ship_name?: string | null; ship_phone?: string | null; ship_street?: string | null; ship_postcode?: string | null; ship_city?: string | null; ship_locker?: string | null; shipped_at?: string | null; tracking_no?: string | null;
   provider: string | null; provider_payment_id: string | null; created_at: string; paid_at: string | null; emailed_at: string | null;
   event: { slug: string; title: string; starts_at: string; doors_at: string | null; entry_note?: string | null; reduced_info?: string | null; venue: Pick<Venue, "name" | "hall" | "street" | "postal_code" | "city"> };
   items: { seat_id: number; category_name: string; price_grosze: number; ticket_type?: "normal" | "reduced"; seat: { section: string; row_label: string; number: number } }[];

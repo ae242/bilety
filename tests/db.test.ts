@@ -849,6 +849,14 @@ describe("bilety kolekcjonerskie: opłata 5 zł i grupy", () => {
     expect((await one<{ n: number }>(`select collector_fee_grosze n from orders where id=$1`, [id])).n).toBe(1500);
   });
 
+  it("odbiór osobisty: opłata 5 zł, bez dostawy i bez wymaganego telefonu", async () => {
+    const g = await group(`delivery='odbior', contact_phone=null, paid=true`);
+    const id = (await one<{ id: string }>(`select admin_confirm_group($1) id`, [g])).id;
+    const items = (await one<{ n: number }>(`select sum(price_grosze)::int n from order_items where order_id=$1`, [id])).n;
+    expect(await one(`select delivery, shipping_grosze, collector_fee_grosze, total_grosze from orders where id=$1`, [id]))
+      .toEqual({ delivery: "odbior", shipping_grosze: 0, collector_fee_grosze: 1500, total_grosze: items + 1500 });
+  });
+
   it("grupa kolekcjonerska bez adresu nie przejdzie", async () => {
     const g = await group(`delivery='paczkomat', paid=true`);
     expect(await err(db.query(`select admin_confirm_group($1)`, [g]))).toContain("SHIPPING_INVALID");

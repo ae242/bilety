@@ -39,8 +39,8 @@ export default function OrderStatus({ token, initial, email, orderRef, eventTitl
   return (
     <section className="card" style={{ marginTop: 18 }} aria-live="polite">
       {st === "pending" && <><h2>Czekamy na potwierdzenie płatności…</h2><p className="muted">Zwykle trwa to kilka sekund. Nie zamykaj tej strony. Jeśli przerwałeś płatność, miejsca wrócą do sprzedaży po kilkudziesięciu minutach.</p></>}
-      {st === "paid" && ship.delivery !== "email" && <><h2>Płatność przyjęta. Bilet kolekcjonerski wyślemy pocztą</h2>
-        <p className="muted">{ship.shipped ? <>Paczka jest w drodze{ship.tracking ? <> – numer przesyłki <b>{ship.tracking}</b></> : null}.</> : <>Wydrukujemy bilety i nadamy je {ship.delivery === "paczkomat" ? "do wybranego Paczkomatu InPost" : "kurierem pod podany adres"}. Potwierdzenie wysłaliśmy na <b>{email}</b>.</>} Do wejścia służy kod QR na wydrukowanym bilecie – zabierz go na koncert.</p></>}
+      {st === "paid" && ship.delivery !== "email" && <><h2>Płatność przyjęta. {ship.delivery === "odbior" ? "Bilety kolekcjonerskie przygotujemy do odbioru" : "Bilet kolekcjonerski wyślemy pocztą"}</h2>
+        <p className="muted">{ship.delivery === "odbior" ? <>Odbierzesz je osobiście – termin i miejsce ustalimy z Tobą.</> : ship.shipped ? <>Paczka jest w drodze{ship.tracking ? <> – numer przesyłki <b>{ship.tracking}</b></> : null}.</> : <>Wydrukujemy bilety i nadamy je {ship.delivery === "paczkomat" ? "do wybranego Paczkomatu InPost" : "kurierem pod podany adres"}. Potwierdzenie wysłaliśmy na <b>{email}</b>.</>} Do wejścia służy kod QR na wydrukowanym bilecie – zabierz go na koncert.</p></>}
       {st === "paid" && ship.delivery === "email" && <><h2>Płatność przyjęta. Bilety są gotowe!</h2><p className="muted">Wysłaliśmy je też na adres <b>{email}</b>. Sprawdź folder spam, jeśli nie widzisz wiadomości.</p>
         <div className="row" style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
           <a className="btn" href={`/api/orders/${token}/tickets`}>Pobierz bilety (PDF)</a>
@@ -53,7 +53,7 @@ export default function OrderStatus({ token, initial, email, orderRef, eventTitl
         <table style={{ marginTop: 16 }}><tbody>
           {items.map((i) => <tr key={`${i.section}${i.row_label}${i.number}`}><td>{i.section === "Wejściówka" ? "Bilet nienumerowany – wolny wybór miejsca" : `${i.section}, rząd ${i.row_label}, miejsce ${i.number}`}<br /><span className="note">{i.category}</span></td><td className="r">{zl(i.price)}</td></tr>)}
           {ship.fee > 0 && <tr><td>Opłata za bilet kolekcjonerski</td><td className="r">{zl(ship.fee)}</td></tr>}
-          {ship.delivery !== "email" && <tr><td>Dostawa – {ship.delivery === "paczkomat" ? "Paczkomat InPost" : "kurier"}</td><td className="r">{zl(total - ship.fee - items.reduce((a, i) => a + i.price, 0))}</td></tr>}
+          {ship.delivery !== "email" && ship.delivery !== "odbior" && <tr><td>Dostawa – {ship.delivery === "paczkomat" ? "Paczkomat InPost" : "kurier"}</td><td className="r">{zl(total - ship.fee - items.reduce((a, i) => a + i.price, 0))}</td></tr>}
           <tr><td><b>Razem</b></td><td className="r"><b>{zl(total)}</b></td></tr>
         </tbody></table>
       )}

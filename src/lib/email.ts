@@ -90,16 +90,17 @@ async function sendCollectorEmail(order: OrderView, to?: string, doc?: IssuedDoc
   if (!key) return;
   const ev = order.event;
   const org = env.organizer();
+  const pickup = order.delivery === "odbior";
   const dest = order.delivery === "paczkomat" ? `Paczkomat InPost ${order.ship_locker} (${order.ship_name}, tel. ${order.ship_phone})` : `${order.ship_name}, ${order.ship_street}, ${order.ship_postcode} ${order.ship_city}, tel. ${order.ship_phone}`;
   const rows = order.items.map((i) => `<tr><td style="padding:8px 0;border-bottom:1px solid #ecebe6">${esc(seatLabel(i.seat))}<br><span style="color:#55555c;font-size:13px">${esc(i.category_name)}${i.ticket_type === "reduced" ? " · bilet ulgowy" : ""} · bilet kolekcjonerski</span></td><td style="padding:8px 0;border-bottom:1px solid #ecebe6;text-align:right;white-space:nowrap">${zl(i.price_grosze)}</td></tr>`).join("")
     + (order.collector_fee_grosze ? `<tr><td style="padding:8px 0;border-bottom:1px solid #ecebe6">${COLLECTOR_FEE_LINE}</td><td style="padding:8px 0;border-bottom:1px solid #ecebe6;text-align:right">${zl(order.collector_fee_grosze)}</td></tr>` : "")
-    + `<tr><td style="padding:8px 0;border-bottom:1px solid #ecebe6">Dostawa – ${order.delivery === "paczkomat" ? "Paczkomat InPost" : "kurier"}</td><td style="padding:8px 0;border-bottom:1px solid #ecebe6;text-align:right">${zl(order.shipping_grosze ?? 0)}</td></tr>`;
+    + (pickup ? "" : `<tr><td style="padding:8px 0;border-bottom:1px solid #ecebe6">Dostawa – ${order.delivery === "paczkomat" ? "Paczkomat InPost" : "kurier"}</td><td style="padding:8px 0;border-bottom:1px solid #ecebe6;text-align:right">${zl(order.shipping_grosze ?? 0)}</td></tr>`);
   const html = `<!doctype html><html lang="pl"><body style="margin:0;background:#efeee9;font-family:Arial,Helvetica,sans-serif;color:#141416">
 <div style="max-width:600px;margin:0 auto;padding:24px"><div style="background:#fff;border-radius:14px;overflow:hidden">
 <div style="background:#141416;color:#fff;padding:22px 28px;font-size:13px">${esc(org.name)} · zamówienie ${order.id.slice(0, 8).toUpperCase()}</div>
 <div style="padding:28px">
 <h1 style="margin:0 0 10px;font-size:26px;line-height:1.15">Dziękujemy, ${esc(order.full_name.split(" ")[0])}! Bilety kolekcjonerskie są zamówione.</h1>
-<p style="margin:0 0 18px;color:#3a3a40">${order.source === "group" ? "Twoja rezerwacja grupowa jest potwierdzona." : "Płatność została przyjęta."} Wydrukujemy bilety i wyślemy je na: <b>${esc(dest)}</b>. Gdy paczka wyjdzie, dostaniesz maila z numerem przesyłki. Do wejścia na koncert służy kod QR na wydrukowanym bilecie.${doc ? ` W załączniku ${doc.type === "fas" ? "faktura" : "paragon"}${doc.number ? ` ${esc(doc.number)}` : ""}.` : ""}</p>
+<p style="margin:0 0 18px;color:#3a3a40">${order.source === "group" ? "Twoja rezerwacja grupowa jest potwierdzona." : "Płatność została przyjęta."} ${pickup ? "Wydrukujemy bilety do odbioru osobistego – termin i miejsce ustalimy z Tobą." : `Wydrukujemy bilety i wyślemy je na: <b>${esc(dest)}</b>. Gdy paczka wyjdzie, dostaniesz maila z numerem przesyłki.`} Do wejścia na koncert służy kod QR na wydrukowanym bilecie.${doc ? ` W załączniku ${doc.type === "fas" ? "faktura" : "paragon"}${doc.number ? ` ${esc(doc.number)}` : ""}.` : ""}</p>
 <p style="margin:0 0 18px;font-size:16px"><b>${esc(ev.title)}</b><br>${esc(dateLong(ev.starts_at))}, ${time(ev.starts_at)}<br>${esc(ev.venue.name)}, ${esc(ev.venue.hall)}</p>
 <table style="width:100%;border-collapse:collapse;font-size:15px">${rows}
 <tr><td style="padding:12px 0;font-weight:bold">Razem</td><td style="padding:12px 0;text-align:right;font-weight:bold">${zl(order.total_grosze)}</td></tr></table>
