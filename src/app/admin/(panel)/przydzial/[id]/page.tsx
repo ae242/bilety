@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { adminEvents, ALLOC_STATUS, allocationSeats, getAllocation, KIND } from "@/lib/admin/data";
 import { emailConfigured } from "@/lib/email";
 import { zl } from "@/lib/format";
+import { bankAccount, groupAmount } from "@/lib/group";
+import { formatAccount } from "@/lib/bank";
 import AdminSeatMap from "@/components/admin/AdminSeatMap";
 import GaAllocation from "@/components/admin/GaAllocation";
 import { eventStats } from "@/lib/admin/data";
@@ -26,6 +28,8 @@ export default async function AllocationPage({ params }: { params: Promise<{ id:
   }
   const value = seats.reduce((t, s) => t + s.cat.price_grosze, 0);
   const after = Math.round(value * (100 - Number(a.discount_pct)) / 100);
+  const due = a.kind === "group" ? await groupAmount(a, seats) : null;
+  const account = a.kind === "group" ? await bankAccount() : null;
   return (
     <>
       <div className="adm-head">
@@ -45,6 +49,7 @@ export default async function AllocationPage({ params }: { params: Promise<{ id:
         {a.kind === "partner" && <><div className="stat"><b>{a.ext_sold}</b><span>sprzedane przez bileterię</span></div><div className="stat"><b>{seats.length - a.ext_sold}</b><span>niesprzedane</span></div></>}
         <div className="stat"><b>{zl(value)}</b><span>wartość wg cennika</span></div>
         {a.kind === "group" && Number(a.discount_pct) > 0 && <div className="stat"><b>{zl(after)}</b><span>po rabacie {Number(a.discount_pct)}%</span></div>}
+        {due && seats.length > 0 && <div className="stat"><b>{zl(due.total)}</b><span>do zapłaty{due.shipping ? ` (w tym ${due.fee ? `opłata kolekcjonerska ${zl(due.fee)} i ` : ""}dostawa ${zl(due.shipping)})` : ""}</span></div>}
         {[...byCat.values()].map((c) => <div className="stat" key={c.name}><b>{c.n}</b><span>{c.name}{a.kind === "partner" ? ` · sprzedane ${c.sold}` : ""}</span></div>)}
       </div>
 
@@ -54,7 +59,7 @@ export default async function AllocationPage({ params }: { params: Promise<{ id:
             categories={ev.categories} allocation={{ id: a.id, kind: a.kind, status: a.status }} />}
 
       <section className="card" style={{ marginTop: 20 }}>
-        <AllocationEditor a={{ ...a, discount_pct: Number(a.discount_pct) }} seatCount={seats.length} emailReady={emailConfigured()} />
+        <AllocationEditor a={{ ...a, discount_pct: Number(a.discount_pct) }} seatCount={seats.length} emailReady={emailConfigured()} due={due?.total ?? 0} account={account ? formatAccount(account) : null} />
       </section>
     </>
   );

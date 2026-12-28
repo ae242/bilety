@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db, dbErrorCode } from "@/lib/db";
 import { provider } from "@/lib/payments";
 import { nipValid } from "@/lib/format";
+import { COLLECTOR_FEE_LINE } from "@/lib/collector";
 
 const Body = z.object({
   holdId: z.string().uuid(),
@@ -55,7 +56,7 @@ export async function POST(req: Request) {
     p_reduced_seat_ids: b.reducedSeatIds ?? [],
   });
   if (error) return NextResponse.json({ error: dbErrorCode(error) }, { status: 409 });
-  let o = order as { id: string; public_token: string; email: string; total_grosze: number; expires_at: string; event_id: string; shipping_grosze?: number; delivery?: string };
+  let o = order as { id: string; public_token: string; email: string; total_grosze: number; expires_at: string; event_id: string; shipping_grosze?: number; delivery?: string; collector_fee_grosze?: number; collector_fee_unit_grosze?: number };
   if (b.delivery && b.delivery.method !== "email") {
     const d = b.delivery;
     if (!b.phone || b.phone.replace(/\D/g, "").length < 9) { await db().rpc("mark_order_failed", { p_order_id: o.id, p_status: "cancelled" }); return NextResponse.json({ error: "SHIPPING_INVALID" }, { status: 400 }); }
@@ -90,6 +91,7 @@ export async function POST(req: Request) {
     l.quantity++; lines.set(k, l);
   }
 
+  if (o.collector_fee_grosze && o.collector_fee_unit_grosze) lines.set("fee", { name: COLLECTOR_FEE_LINE, priceGrosze: o.collector_fee_unit_grosze, quantity: o.collector_fee_grosze / o.collector_fee_unit_grosze });
   if (o.shipping_grosze) lines.set("ship", { name: o.delivery === "paczkomat" ? "Dostawa biletów – Paczkomat InPost" : "Dostawa biletów – kurier", priceGrosze: o.shipping_grosze, quantity: 1 });
   const p = provider();
   try {

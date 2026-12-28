@@ -2,6 +2,8 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import { COLLECTOR_FEE_GROSZE } from "../src/lib/collector";
+import { formatAccount, parseAccount } from "../src/lib/bank";
 
 const root = join(__dirname, "..");
 let db: PGlite;
@@ -162,6 +164,8 @@ describe("panel: przydziały, grupy, pule, anulowanie", () => {
     await db.query(`select admin_allocate_seats($1,$2::bigint[])`, [g, ids]);
     expect(await err(db.query(`select admin_confirm_group($1)`, [g]))).toContain("CONTACT_REQUIRED");
     await db.query(`update allocations set contact_name='Szkoła 5', contact_email='Szkola@Example.pl' where id=$1`, [g]);
+    expect(await err(db.query(`select admin_confirm_group($1)`, [g]))).toContain("PAYMENT_REQUIRED");
+    await db.query(`update allocations set paid=true where id=$1`, [g]);
     const orderId = (await db.query<{ id: string }>(`select admin_confirm_group($1) id`, [g])).rows[0].id;
     const o = (await db.query<{ total_grosze: number; status: string; source: string; email: string }>(`select * from orders where id=$1`, [orderId])).rows[0];
     expect(o).toMatchObject({ status: "paid", source: "group", email: "szkola@example.pl", total_grosze: 3 * 21510 });
@@ -263,7 +267,7 @@ describe("panel: edycja pozycji", () => {
   });
 
   it("potwierdzona grupa: dodanie miejsc wystawia bilety, rabat przelicza ceny, usunięcie miejsca", async () => {
-    const g = (await db.query<{ id: string }>(`insert into allocations (event_id,kind,name,contact_name,contact_email,discount_pct) values ($1,'group','edycja','K','k@k.pl',10) returning id`, [await eventId(N)])).rows[0].id;
+    const g = (await db.query<{ id: string }>(`insert into allocations (event_id,kind,name,contact_name,contact_email,discount_pct,paid) values ($1,'group','edycja','K','k@k.pl',10,true) returning id`, [await eventId(N)])).rows[0].id;
     const ids = await seatIds(N, 2, "category='1'");
     await db.query(`select admin_allocate_seats($1,$2::bigint[])`, [g, ids]);
     const o = (await db.query<{ id: string }>(`select admin_confirm_group($1) id`, [g])).rows[0].id;
@@ -287,7 +291,7 @@ describe("panel: edycja pozycji", () => {
 describe("panel: usuwanie", () => {
   const n = async (sql: string, p: unknown[] = []) => (await db.query<{ n: number }>(sql, p)).rows[0].n;
   const eventId = async (slug: string) => (await db.query<{ id: string }>(`select id from events where slug=$1`, [slug])).rows[0].id;
-  const newAlloc = async (kind: string) => (await db.query<{ id: string }>(`insert into allocations (event_id,kind,name,contact_name,contact_email) values ($1,$2,'do usunięcia','X','x@x.pl') returning id`, [await eventId(W), kind])).rows[0].id;
+  const newAlloc = async (kind: string) => (await db.query<{ id: string }>(`insert into allocations (event_id,kind,name,contact_name,contact_email,paid) values ($1,$2,'do usunięcia','X','x@x.pl',true) returning id`, [await eventId(W), kind])).rows[0].id;
 
   it("przydział bez sprzedaży: miejsca wracają, pozycja znika", async () => {
     const a = await newAlloc("blocked");
@@ -743,9 +747,9 @@ describe("bilety kolekcjonerskie i sklep z płytami", () => {
     await db.query(`update events set collector_enabled = true where slug = $1`, [W]);
     expect(await err(db.query(`select set_order_delivery($1, 'paczkomat', 'Jan Kolekcjoner', '600100200', null, null, null, 'zły kod')`, [o.id]))).toContain("SHIPPING_INVALID");
     const r = await db.query<{ total_grosze: number; shipping_grosze: number; ship_locker: string }>(`select total_grosze, shipping_grosze, ship_locker from set_order_delivery($1, 'paczkomat', 'Jan Kolekcjoner', '600 100 200', null, null, null, 'wro01m')`, [o.id]);
-    expect(r.rows[0]).toEqual({ total_grosze: o.total_grosze + 1700, shipping_grosze: 1700, ship_locker: "WRO01M" });
+    expect(r.rows[0]).toEqual({ total_grosze: o.total_grosze + 1700 + 1000, shipping_grosze: 1700, ship_locker: "WRO01M" });
     const k = await db.query<{ total_grosze: number }>(`select total_grosze from set_order_delivery($1, 'kurier', 'Jan Kolekcjoner', '600100200', 'Prosta 1', '50-001', 'Wrocław')`, [o.id]);
-    expect(k.rows[0].total_grosze).toBe(o.total_grosze + 1950);
+    expect(k.rows[0].total_grosze).toBe(o.total_grosze + 1950 + 1000);
     const back = await db.query<{ total_grosze: number }>(`select total_grosze from set_order_delivery($1, 'email')`, [o.id]);
     expect(back.rows[0].total_grosze).toBe(o.total_grosze);
     await db.query(`update events set collector_enabled = false where slug = $1`, [W]);
@@ -754,7 +758,7 @@ describe("bilety kolekcjonerskie i sklep z płytami", () => {
     const o = await pendingOrder();
     await db.query(`select set_order_delivery($1, 'kurier', 'Jan Kolekcjoner', '600100200', 'Prosta 1', '50-001', 'Wrocław', null, true)`, [o.id]);
     const r = await db.query<{ t: number }>(`select admin_order_recalc($1) t`, [o.id]);
-    expect(r.rows[0].t).toBe(o.total_grosze + 1950);
+    expect(r.rows[0].t).toBe(o.total_grosze + 1950 + 1000);
   });
   it("zamówienie płyt: cena i dostawa z bazy, magazyn zmniejszany po opłaceniu", async () => {
     await db.query(`update products set stock = 3, price_grosze = 5000, active = true where slug = 'mix-flamenco'`); await db.query(`update products set active = true where slug = 'los-duendes-mezalians'`);
@@ -790,5 +794,73 @@ describe("podpisy na planie NFM", () => {
        where v.slug = 'nfm-wroclaw' and l->>'id' in ('B2','B3')`);
     expect(r.rows).toHaveLength(2);
     for (const row of r.rows) expect(row.y).toBeLessThan(row.top - 10);
+  });
+});
+
+describe("bilety kolekcjonerskie: opłata 5 zł i grupy", () => {
+  const one = async <T>(sql: string, p: unknown[] = []) => (await db.query<T>(sql, p)).rows[0];
+  const group = async (extra = "") => {
+    const ev = await one<{ id: string }>(`select id from events where slug=$1`, [W]);
+    const g = await one<{ id: string }>(`insert into allocations (event_id,kind,name,contact_name,contact_email,contact_phone) values ($1,'group','Szkoła','Jan Nowak','j@n.pl','600100200') returning id`, [ev.id]);
+    if (extra) await db.query(`update allocations set ${extra} where id=$1`, [g.id]);
+    await db.query(`select admin_allocate_seats($1,$2::bigint[])`, [g.id, await seatIds(W, 3)]);
+    return g.id;
+  };
+
+  it("stawka w bazie zgadza się z tą w aplikacji", async () => {
+    expect((await one<{ n: number }>(`select collector_fee_unit() n`)).n).toBe(COLLECTOR_FEE_GROSZE);
+  });
+
+  it("zamówienie online: 5 zł za każdy bilet, znika przy e-bilecie", async () => {
+    await db.query(`update events set collector_enabled = true where slug = $1`, [W]);
+    const o = await one<{ id: string; total_grosze: number }>(`select * from create_order($1,'k@k.pl','K K')`, [await hold(W, await seatIds(W, 2))]);
+    const c = await one<{ total_grosze: number; collector_fee_grosze: number }>(`select * from set_order_delivery($1,'paczkomat','Jan Nowak','600100200',null,null,null,'WRO01M')`, [o.id]);
+    expect(c).toMatchObject({ collector_fee_grosze: 1000, total_grosze: o.total_grosze + 1000 + 1700 });
+    const back = await one<{ total_grosze: number; collector_fee_grosze: number }>(`select * from set_order_delivery($1,'email')`, [o.id]);
+    expect(back).toMatchObject({ collector_fee_grosze: 0, total_grosze: o.total_grosze });
+    await db.query(`update events set collector_enabled = false where slug = $1`, [W]);
+  });
+
+  it("grupa: bez płatności nie ma biletów i miejsca zostają zarezerwowane", async () => {
+    const g = await group();
+    expect(await err(db.query(`select admin_confirm_group($1)`, [g]))).toContain("PAYMENT_REQUIRED");
+    expect((await one<{ n: number }>(`select count(*)::int n from orders where allocation_id=$1`, [g])).n).toBe(0);
+    expect((await one<{ n: number }>(`select count(*)::int n from event_seats where allocation_id=$1 and status='blocked'`, [g])).n).toBe(3);
+  });
+
+  it("grupa kolekcjonerska trafia do wysyłki z opłatą i dostawą; anulowanie biletu zmniejsza opłatę", async () => {
+    const g = await group(`delivery='paczkomat', ship_locker='wro01m', paid=true`);
+    const id = (await one<{ id: string }>(`select admin_confirm_group($1) id`, [g])).id;
+    const o = await one<{ delivery: string; ship_locker: string; ship_name: string; collector_fee_grosze: number; shipping_grosze: number; total_grosze: number }>(`select * from orders where id=$1`, [id]);
+    expect(o).toMatchObject({ delivery: "paczkomat", ship_locker: "WRO01M", ship_name: "Jan Nowak", collector_fee_grosze: 1500, shipping_grosze: 1700 });
+    const items = (await one<{ n: number }>(`select sum(price_grosze)::int n from order_items where order_id=$1`, [id])).n;
+    expect(o.total_grosze).toBe(items + 1500 + 1700);
+    const seat = (await one<{ seat_id: number; price_grosze: number }>(`select seat_id, price_grosze from order_items where order_id=$1 limit 1`, [id]));
+    await db.query(`select admin_cancel_items($1,$2::bigint[])`, [id, [seat.seat_id]]);
+    expect(await one(`select collector_fee_grosze, total_grosze from orders where id=$1`, [id]))
+      .toEqual({ collector_fee_grosze: 1000, total_grosze: o.total_grosze - seat.price_grosze - 500 });
+  });
+
+  it("zaproszenia kolekcjonerskie bez opłaty 5 zł, z kosztem dostawy; zmiana rabatu przywraca opłatę", async () => {
+    const g = await group(`delivery='paczkomat', ship_locker='WRO01M', discount_pct=100, paid=true`);
+    const id = (await one<{ id: string }>(`select admin_confirm_group($1) id`, [g])).id;
+    expect(await one(`select collector_fee_grosze, total_grosze from orders where id=$1`, [id])).toEqual({ collector_fee_grosze: 0, total_grosze: 1700 });
+    await db.query(`select admin_group_set_discount($1, 50)`, [g]);
+    expect((await one<{ n: number }>(`select collector_fee_grosze n from orders where id=$1`, [id])).n).toBe(1500);
+  });
+
+  it("grupa kolekcjonerska bez adresu nie przejdzie", async () => {
+    const g = await group(`delivery='paczkomat', paid=true`);
+    expect(await err(db.query(`select admin_confirm_group($1)`, [g]))).toContain("SHIPPING_INVALID");
+  });
+});
+
+describe("numer konta", () => {
+  it("przyjmuje tylko numer z poprawną sumą kontrolną", () => {
+    // przykładowy numer z dokumentacji IBAN (nie jest kontem organizatora)
+    expect(parseAccount("PL61 1090 1014 0000 0712 1981 2874")).toBe("61109010140000071219812874");
+    expect(parseAccount("62 1090 1014 0000 0712 1981 2874")).toBeNull();
+    expect(parseAccount("1234")).toBeNull();
+    expect(formatAccount("61109010140000071219812874")).toBe("61 1090 1014 0000 0712 1981 2874");
   });
 });

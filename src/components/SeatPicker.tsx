@@ -1,6 +1,7 @@
 "use client";
 import HallDecor, { hallView, type HallLevel } from "@/components/HallDecor";
 import CheckoutConsents from "./CheckoutConsents";
+import { COLLECTOR_FEE_GROSZE } from "@/lib/collector";
 import DeliveryFields, { deliveryFromForm, type ShipOption } from "./DeliveryFields";
 import InvoiceFields, { invoiceFromForm } from "@/components/InvoiceFields";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -206,6 +207,7 @@ export default function SeatPicker(p: Props) {
   const total = chosen.reduce((t, s) => t + seatPrice(s), 0);
   const [ship, setShip] = useState(0);
   const [shipMethod, setShipMethod] = useState("email");
+  const fee = shipMethod !== "email" ? COLLECTOR_FEE_GROSZE * chosen.length : 0;
   const left = hold ? Math.max(0, Math.round((hold.exp - now) / 1000)) : 0;
   const prices = p.showPrices !== false;
   const desc = (s: Seat) => `${s.section} · rząd ${s.row} · miejsce ${s.num} · ${cats[s.cat]?.name}${prices ? ` · ${zl(cats[s.cat]?.price_grosze ?? 0)}` : ""}`;
@@ -380,10 +382,10 @@ export default function SeatPicker(p: Props) {
             <label htmlFor="email">E-mail na bilety</label><input id="email" name="email" type="email" required autoComplete="email" />
             <label htmlFor="phone">{shipMethod === "email" ? "Telefon (opcjonalnie)" : "Telefon (do kuriera lub SMS z Paczkomatu)"}</label><input id="phone" name="phone" type="tel" autoComplete="tel" required={shipMethod !== "email"} minLength={shipMethod !== "email" ? 9 : undefined} />
             {p.shipping && p.shipping.length > 0 && <DeliveryFields options={p.shipping} allowEmail onMethod={(c, pr) => { setShipMethod(c); setShip(pr); }} />}
-            {ship > 0 && <div className="total"><span>Bilety {zl(total)} + dostawa {zl(ship)}</span><span className="big">{zl(total + ship)}</span></div>}
+            {shipMethod !== "email" && <div className="total"><span>Bilety {zl(total)} + opłata kolekcjonerska {zl(fee)} + dostawa {zl(ship)}</span><span className="big">{zl(total + fee + ship)}</span></div>}
             <InvoiceFields />
             <CheckoutConsents />
-            <button className="btn block" disabled={busy}>{busy ? "Przechodzę do płatności…" : `Kupuję i płacę ${zl(total + ship)}`}</button>
+            <button className="btn block" disabled={busy}>{busy ? "Przechodzę do płatności…" : `Kupuję i płacę ${zl(total + fee + ship)}`}</button>
             <p className="note">BLIK, przelew, karta, Apple Pay lub Google Pay na bezpiecznej stronie operatora płatności.</p>
             <button type="button" className="btn ghost block" style={{ marginTop: 8 }} onClick={() => { setStep("select"); setMsg(""); }} disabled={busy}>Zmień miejsca</button>
           </form>

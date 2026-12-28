@@ -1,4 +1,5 @@
 "use client";
+import { COLLECTOR_FEE_GROSZE } from "@/lib/collector";
 import DeliveryFields, { deliveryFromForm, type ShipOption } from "./DeliveryFields";
 import CheckoutConsents from "./CheckoutConsents";
 import InvoiceFields, { invoiceFromForm } from "@/components/InvoiceFields";
@@ -149,6 +150,7 @@ export default function GaPicker(p: Props) {
   const total = sum(n, nr);
   const [ship, setShip] = useState(0);
   const [shipMethod, setShipMethod] = useState("email");
+  const fee = shipMethod !== "email" ? COLLECTOR_FEE_GROSZE * n : 0;
   const editable = step !== "pay" && !busy;
   // dwa liczniki: normalne i ulgowe (łącznie maks. `max`)
   // przy limicie „+” po jednej stronie zamienia bilet z drugiej (np. normalny → ulgowy)
@@ -211,10 +213,10 @@ export default function GaPicker(p: Props) {
             <label htmlFor="email">E-mail na bilety</label><input id="email" name="email" type="email" required autoComplete="email" />
             <label htmlFor="phone">{shipMethod === "email" ? "Telefon (opcjonalnie)" : "Telefon (do kuriera lub SMS z Paczkomatu)"}</label><input id="phone" name="phone" type="tel" autoComplete="tel" required={shipMethod !== "email"} minLength={shipMethod !== "email" ? 9 : undefined} />
             {p.shipping && p.shipping.length > 0 && <DeliveryFields options={p.shipping} allowEmail onMethod={(c, pr) => { setShipMethod(c); setShip(pr); }} />}
-            {ship > 0 && <div className="total"><span>Bilety {zl(total)} + dostawa {zl(ship)}</span><span className="big">{zl(total + ship)}</span></div>}
+            {shipMethod !== "email" && <div className="total"><span>Bilety {zl(total)} + opłata kolekcjonerska {zl(fee)} + dostawa {zl(ship)}</span><span className="big">{zl(total + fee + ship)}</span></div>}
             <InvoiceFields />
             <CheckoutConsents />
-            <button className="btn block" disabled={busy || rehold}>{busy ? "Przechodzę do płatności…" : rehold ? "Aktualizuję rezerwację…" : `Kupuję i płacę ${zl(total + ship)}`}</button>
+            <button className="btn block" disabled={busy || rehold}>{busy ? "Przechodzę do płatności…" : rehold ? "Aktualizuję rezerwację…" : `Kupuję i płacę ${zl(total + fee + ship)}`}</button>
             <p className="note">BLIK, przelew, karta, Apple Pay lub Google Pay na bezpiecznej stronie operatora płatności.</p>
             <button type="button" className="btn ghost block" style={{ marginTop: 8 }} onClick={() => { setStep("select"); setMsg(""); }} disabled={busy}>Zmień bilety</button>
           </form>

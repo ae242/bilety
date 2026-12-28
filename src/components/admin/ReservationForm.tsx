@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import AdminSeatMap, { type PickedSeat } from "./AdminSeatMap";
 import { api } from "./api";
+import { COLLECTOR_FEE_GROSZE } from "@/lib/collector";
 import DeliveryFields, { deliveryFromForm, type ShipOption } from "../DeliveryFields";
 
 type Ev = {
@@ -80,7 +81,7 @@ export default function ReservationForm({ events, hours, shipping = [] }: { even
       {shipOptions.length > 0 && <DeliveryFields key={evId} options={shipOptions} allowEmail onMethod={(code, price) => setShip({ code, price })} />}
       <label className="row" style={{ gap: 8, alignItems: "center" }}><input type="checkbox" checked={send} onChange={(e) => setSend(e.target.checked)} style={{ width: "auto" }} /> Wyślij klientowi maila z linkiem do płatności</label>
       <div className="row" style={{ alignItems: "center", gap: 14 }}>
-        <button className="btn" disabled={busy || !count}>{busy ? "Zakładam…" : `Zarezerwuj ${count} ${count === 1 ? "bilet" : count < 5 && count > 1 ? "bilety" : "biletów"}${ship.code !== "email" ? " kolekcjonerskie" : ""} · ${zl(total + ship.price)}`}</button>
+        <button className="btn" disabled={busy || !count}>{busy ? "Zakładam…" : `Zarezerwuj ${count} ${count === 1 ? "bilet" : count < 5 && count > 1 ? "bilety" : "biletów"}${ship.code !== "email" ? " kolekcjonerskie" : ""} · ${zl(total + ship.price + (ship.code !== "email" ? COLLECTOR_FEE_GROSZE * count : 0))}`}</button>
       </div>
       {msg && (
         <div className={msg.ok ? "msg ok" : "msg"} role="status">

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import LockerPicker from "./LockerPicker";
+import { COLLECTOR_FEE_GROSZE } from "@/lib/collector";
 
 export type ShipOption = { code: "paczkomat" | "kurier"; name: string; price_grosze: number };
 export type DeliveryValue =
@@ -28,7 +29,7 @@ export default function DeliveryFields({ options, allowEmail, emailLabel, onMeth
       )}
       {options.map((o) => (
         <label key={o.code} className="ship-opt"><input type="radio" name="ship_method" value={o.code} checked={m === o.code} onChange={() => pick(o.code, o.price_grosze)} />
-          <span><b>{allowEmail ? `Bilet kolekcjonerski – ${o.code === "paczkomat" ? "Paczkomat InPost" : "kurier"}` : o.name}</b><small>{allowEmail ? "drukowany bilet wysyłamy pocztą · " : ""}dostawa {zl(o.price_grosze)}</small></span></label>
+          <span><b>{allowEmail ? `Bilet kolekcjonerski – ${o.code === "paczkomat" ? "Paczkomat InPost" : "kurier"}` : o.name}</b><small>{allowEmail ? `drukowany bilet wysyłamy pocztą · opłata ${zl(COLLECTOR_FEE_GROSZE)} za bilet · ` : ""}dostawa {zl(o.price_grosze)}</small></span></label>
       ))}
       {m === "paczkomat" && <LockerPicker />}
       {m === "kurier" && <>

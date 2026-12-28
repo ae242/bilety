@@ -106,7 +106,7 @@ function sortCats(e: EventFull): EventFull {
 
 export type OrderView = {
   id: string; public_token: string; status: string; source?: string; email: string; full_name: string; total_grosze: number;
-  delivery?: "email" | "paczkomat" | "kurier"; shipping_grosze?: number; ship_name?: string | null; ship_phone?: string | null; ship_street?: string | null; ship_postcode?: string | null; ship_city?: string | null; ship_locker?: string | null; shipped_at?: string | null; tracking_no?: string | null;
+  delivery?: "email" | "paczkomat" | "kurier"; shipping_grosze?: number; collector_fee_grosze?: number; ship_name?: string | null; ship_phone?: string | null; ship_street?: string | null; ship_postcode?: string | null; ship_city?: string | null; ship_locker?: string | null; shipped_at?: string | null; tracking_no?: string | null;
   provider: string | null; provider_payment_id: string | null; created_at: string; paid_at: string | null; emailed_at: string | null;
   event: { slug: string; title: string; starts_at: string; doors_at: string | null; entry_note?: string | null; reduced_info?: string | null; venue: Pick<Venue, "name" | "hall" | "street" | "postal_code" | "city"> };
   items: { seat_id: number; category_name: string; price_grosze: number; ticket_type?: "normal" | "reduced"; seat: { section: string; row_label: string; number: number } }[];
@@ -117,7 +117,7 @@ export async function getOrderByToken(token: string): Promise<OrderView | null> 
   if (!/^[0-9a-f]{64}$/.test(token)) return null;
   const { data, error } = await db()
     .from("orders")
-    .select("id,public_token,status,source,email,full_name,total_grosze,delivery,shipping_grosze,ship_name,ship_phone,ship_street,ship_postcode,ship_city,ship_locker,shipped_at,tracking_no,provider,provider_payment_id,created_at,paid_at,emailed_at,event:events(slug,title,starts_at,doors_at,entry_note,reduced_info,venue:venues(name,hall,street,postal_code,city)),items:order_items(seat_id,category_name,price_grosze,ticket_type,seat:seats(section,row_label,number)),tickets(id,code,seat_id,status)")
+    .select("id,public_token,status,source,email,full_name,total_grosze,delivery,shipping_grosze,collector_fee_grosze,ship_name,ship_phone,ship_street,ship_postcode,ship_city,ship_locker,shipped_at,tracking_no,provider,provider_payment_id,created_at,paid_at,emailed_at,event:events(slug,title,starts_at,doors_at,entry_note,reduced_info,venue:venues(name,hall,street,postal_code,city)),items:order_items(seat_id,category_name,price_grosze,ticket_type,seat:seats(section,row_label,number)),tickets(id,code,seat_id,status)")
     .eq("public_token", token)
     .maybeSingle();
   if (error) throw error;

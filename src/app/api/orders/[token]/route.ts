@@ -19,6 +19,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ token: str
     items: order.items.map((i) => ({ ...i.seat, category: i.ticket_type === "reduced" ? `${i.category_name} · bilet ulgowy` : i.category_name, price: i.price_grosze })),
     tickets: order.tickets.filter((t) => t.status !== "void").length,
     delivery: order.delivery ?? "email",
+    collectorFee: order.collector_fee_grosze ?? 0,
     shipped: !!order.shipped_at, tracking: order.tracking_no ?? null,
   }, { headers: { "Cache-Control": "no-store" } });
 }

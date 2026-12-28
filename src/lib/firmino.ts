@@ -1,4 +1,5 @@
 import "server-only";
+import { COLLECTOR_FEE_LINE } from "./collector";
 import { db } from "./db";
 import { env } from "./env";
 import { isGa } from "./format";
@@ -105,7 +106,7 @@ export async function issueOrderDoc(orderId: string): Promise<IssuedDoc | null> 
   if (ce) throw ce;
 
   const { data: o, error } = await db().from("orders")
-    .select("id,email,full_name,paid_at,delivery,shipping_grosze,invoice_requested,buyer_nip,buyer_name,buyer_street,buyer_postcode,buyer_city,doc_type,doc_firmino_id,doc_number,event:events(title,starts_at,venue:venues(name,city)),items:order_items(category_name,price_grosze,ticket_type,seat:seats(section))")
+    .select("id,email,full_name,paid_at,delivery,shipping_grosze,collector_fee_grosze,collector_fee_unit_grosze,invoice_requested,buyer_nip,buyer_name,buyer_street,buyer_postcode,buyer_city,doc_type,doc_firmino_id,doc_number,event:events(title,starts_at,venue:venues(name,city)),items:order_items(category_name,price_grosze,ticket_type,seat:seats(section))")
     .eq("id", orderId).single();
   if (error || !o) throw error ?? new Error("ORDER_NOT_FOUND");
 
@@ -138,6 +139,7 @@ export async function issueOrderDoc(orderId: string): Promise<IssuedDoc | null> 
         customer: { id: customerId },
         items: [
           ...[...lines.values()].map((l) => ({ name: l.name, unit: "szt", vatRate: cfg.vatRate, price: (l.price / 100).toFixed(2), quantity: String(l.quantity) })),
+          ...(o.collector_fee_grosze > 0 ? [{ name: COLLECTOR_FEE_LINE, unit: "szt", vatRate: cfg.vatRate, price: (o.collector_fee_unit_grosze / 100).toFixed(2), quantity: String(o.collector_fee_grosze / o.collector_fee_unit_grosze) }] : []),
           // bilet kolekcjonerski: dostawa jako osobna pozycja ze stawką VAT biletu (świadczenie pomocnicze)
           ...(o.shipping_grosze > 0 ? [{ name: o.delivery === "paczkomat" ? "Dostawa biletów – Paczkomat InPost" : "Dostawa biletów – kurier", unit: "usł", vatRate: cfg.vatRate, price: (o.shipping_grosze / 100).toFixed(2), quantity: "1" }] : []),
         ],

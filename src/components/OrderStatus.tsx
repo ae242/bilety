@@ -12,13 +12,13 @@ export default function OrderStatus({ token, initial, email, orderRef, eventTitl
   const [items, setItems] = useState<Item[]>([]);
   const [total, setTotal] = useState(0);
   const [paidAt, setPaidAt] = useState<string | null>(null);
-  const [ship, setShip] = useState<{ delivery: string; shipped: boolean; tracking: string | null }>({ delivery: "email", shipped: false, tracking: null });
+  const [ship, setShip] = useState<{ delivery: string; shipped: boolean; tracking: string | null; fee: number }>({ delivery: "email", shipped: false, tracking: null, fee: 0 });
 
   useEffect(() => {
     let stop = false, n = 0;
     async function tick() {
       const r = await fetch(`/api/orders/${token}`, { cache: "no-store" });
-      if (r.ok) { const j = await r.json(); setSt(j.status); setItems(j.items); setTotal(j.total); setPaidAt(j.paidAt); setShip({ delivery: j.delivery ?? "email", shipped: !!j.shipped, tracking: j.tracking ?? null }); if (j.status !== "pending") return; }
+      if (r.ok) { const j = await r.json(); setSt(j.status); setItems(j.items); setTotal(j.total); setPaidAt(j.paidAt); setShip({ delivery: j.delivery ?? "email", shipped: !!j.shipped, tracking: j.tracking ?? null, fee: j.collectorFee ?? 0 }); if (j.status !== "pending") return; }
       if (!stop && ++n < 120) setTimeout(tick, n < 10 ? 2000 : 5000);
     }
     tick();
@@ -52,7 +52,8 @@ export default function OrderStatus({ token, initial, email, orderRef, eventTitl
       {items.length > 0 && (
         <table style={{ marginTop: 16 }}><tbody>
           {items.map((i) => <tr key={`${i.section}${i.row_label}${i.number}`}><td>{i.section === "Wejściówka" ? "Bilet nienumerowany – wolny wybór miejsca" : `${i.section}, rząd ${i.row_label}, miejsce ${i.number}`}<br /><span className="note">{i.category}</span></td><td className="r">{zl(i.price)}</td></tr>)}
-          {ship.delivery !== "email" && <tr><td>Dostawa – {ship.delivery === "paczkomat" ? "Paczkomat InPost" : "kurier"}</td><td className="r">{zl(total - items.reduce((a, i) => a + i.price, 0))}</td></tr>}
+          {ship.fee > 0 && <tr><td>Opłata za bilet kolekcjonerski</td><td className="r">{zl(ship.fee)}</td></tr>}
+          {ship.delivery !== "email" && <tr><td>Dostawa – {ship.delivery === "paczkomat" ? "Paczkomat InPost" : "kurier"}</td><td className="r">{zl(total - ship.fee - items.reduce((a, i) => a + i.price, 0))}</td></tr>}
           <tr><td><b>Razem</b></td><td className="r"><b>{zl(total)}</b></td></tr>
         </tbody></table>
       )}

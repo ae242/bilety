@@ -1,5 +1,7 @@
 /** Regulamin i polityka po połączeniu domen: serwis sprzedaży to elfandango.pl. Adresy e-mail zostają bez zmian. */
 export const MERGED_SINCE = "25.12.2026";
+/** Data ostatniej zmiany regulaminu sprzedaży (opłata za bilet kolekcjonerski). */
+export const REGULAMIN_MERGED_SINCE = "28.12.2026";
 
 const DELIVERY = `<h3 id="dostawa">Dostawa płyt i biletów kolekcjonerskich</h3>
 <p>Przy zamówieniu z wysyłką podajesz imię i nazwisko, numer telefonu, adres e-mail oraz numer wybranego Paczkomatu albo adres dostawy. Dane w zakresie potrzebnym do doręczenia przekazujemy firmie InPost (Paczkomat®) albo firmie kurierskiej. Podstawą jest wykonanie umowy (art. 6 ust. 1 lit. b RODO).</p>
@@ -10,7 +12,7 @@ export const mergedRegulamin = (html: string) =>
     // w podpisie pod regulaminem www.elfandango.pl już jest – bez powtórki
     .replace(/<br \/>\s*bilety\.elfandango\.pl(?=<br \/>)/, "")
     .replaceAll("bilety.elfandango.pl", "elfandango.pl")
-    .replaceAll("10.12.2026", MERGED_SINCE);
+    .replaceAll("10.12.2026", REGULAMIN_MERGED_SINCE);
 
 export const mergedPolityka = (html: string) =>
   html

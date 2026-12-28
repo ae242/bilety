@@ -2,6 +2,9 @@ import Link from "next/link";
 import { adminEvents, ALLOC_STATUS, KIND, listAllocations, type Kind } from "@/lib/admin/data";
 import { zl } from "@/lib/format";
 import NewAllocation from "./NewAllocation";
+import BankAccount from "./BankAccount";
+import { bankAccount } from "@/lib/group";
+import { formatAccount } from "@/lib/bank";
 import DeleteButton from "./DeleteButton";
 import { currentAdmin } from "@/lib/admin/auth";
 
@@ -15,10 +18,12 @@ const INTRO: Record<Kind, string> = {
 export default async function AllocationList({ kind }: { kind: Kind }) {
   const [rows, events, me] = await Promise.all([listAllocations(kind), adminEvents(), currentAdmin()]);
   const isAdmin = me?.role === "admin";
+  const account = kind === "group" ? await bankAccount() : null;
   const evs = events.map((e) => ({ id: e.id, label: `${e.title} – ${new Date(e.starts_at).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw" })}` }));
   return (
     <>
       <div className="adm-head"><div><h1>{KIND[kind].list}</h1><p style={{ maxWidth: 760 }}>{INTRO[kind]}</p></div><NewAllocation kind={kind} events={evs} /></div>
+      {kind === "group" && <BankAccount value={account ? formatAccount(account) : ""} canEdit={isAdmin} />}
       <div className="tbl-wrap">
         <table className="tbl">
           <thead><tr>
@@ -30,7 +35,7 @@ export default async function AllocationList({ kind }: { kind: Kind }) {
           <tbody>
             {rows.map((a) => (
               <tr key={a.id}>
-                <td><Link href={`/admin/przydzial/${a.id}`}>{a.name}</Link>{(a.organization || a.contact_name) && <span className="sub">{[a.organization, a.contact_name].filter(Boolean).join(" · ")}</span>}</td>
+                <td><Link href={`/admin/przydzial/${a.id}`}>{a.name}</Link>{kind === "group" && a.delivery !== "email" && <span className="badge" style={{ marginLeft: 6 }}>kolekcjonerskie</span>}{(a.organization || a.contact_name) && <span className="sub">{[a.organization, a.contact_name].filter(Boolean).join(" · ")}</span>}</td>
                 <td>{events.find((e) => e.slug === a.event_slug)?.title ?? a.event_city}</td>
                 <td className="r">{a.seats}</td>
                 {kind === "partner" && <><td className="r">{a.ext_sold}</td><td className="r">{a.seats - a.ext_sold}</td><td className="r">{zl(a.reported_revenue_grosze)}</td></>}

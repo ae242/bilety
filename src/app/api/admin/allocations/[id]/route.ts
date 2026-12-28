@@ -19,6 +19,8 @@ export async function PATCH(req: Request, { params }: P) {
   const { discount_pct, ...rest } = sent;
   const { data: before } = await db().from("allocations").select("kind,status,discount_pct,order_id").eq("id", id).maybeSingle();
   if (!before) return fail("ALLOCATION_NOT_FOUND", 404);
+  // po wystawieniu biletów rodzaju biletu i adresu nie zmienia się w przydziale
+  if (before.status === "confirmed") for (const k of ["delivery", "ship_street", "ship_postcode", "ship_city", "ship_locker"] as const) delete rest[k];
   const { error } = await db().from("allocations").update({ ...rest, updated_at: new Date().toISOString() }).eq("id", id);
   if (error) return fail("DB_ERROR", 500);
   // Rabat grupy przez bazę: po potwierdzeniu przelicza ceny biletów w zamówieniu (tylko administrator).
