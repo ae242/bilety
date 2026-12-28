@@ -129,13 +129,13 @@ export const ADVENTURE = {
 
 export const FD_PARTNERS: { name: string; kind: string; logo?: string; w?: number; h?: number }[] = [
   { name: "Gmina Wrocław", kind: "wsparcie", logo: "/img/partnerzy/wroclaw.png", w: 169, h: 74 },
-  { name: "Urząd Marszałkowski Województwa Dolnośląskiego", kind: "wsparcie", logo: "/img/partnerzy/dolny-slask.png", w: 280, h: 130 },
+  { name: "Urząd Marszałkowski Województwa Dolnośląskiego", kind: "wsparcie", logo: "/img/partnerzy/dolny-slask.png", w: 199, h: 64 },
   { name: "Ambasada Królestwa Hiszpanii w Polsce", kind: "wsparcie" },
-  { name: "Radio Wrocław", kind: "patronat medialny", logo: "/img/partnerzy/radio-wroclaw.png", w: 280, h: 130 },
-  { name: "Radio RAM", kind: "patronat medialny", logo: "/img/partnerzy/radio-ram.png", w: 280, h: 130 },
+  { name: "Radio Wrocław", kind: "patronat medialny", logo: "/img/partnerzy/radio-wroclaw.png", w: 280, h: 62 },
+  { name: "Radio RAM", kind: "patronat medialny", logo: "/img/partnerzy/radio-ram.png", w: 139, h: 81 },
   { name: "DTV24", kind: "patronat medialny" },
   { name: "Artystyczne Spojrzenie", kind: "partner" },
-  { name: "KA – International Art Management", kind: "partner", logo: "/img/partnerzy/ka-art-management.png", w: 280, h: 130 },
+  { name: "KA – International Art Management", kind: "partner", logo: "/img/partnerzy/ka-art-management.png", w: 169, h: 54 },
   { name: "Biletyna", kind: "sprzedaż biletów", logo: "/img/partnerzy/biletyna.png", w: 500, h: 125 },
   { name: "KupBilecik", kind: "sprzedaż biletów", logo: "/img/partnerzy/kupbilecik.png", w: 500, h: 125 },
 ];
