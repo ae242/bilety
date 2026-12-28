@@ -1,4 +1,4 @@
-/** Rentowność koncertu: budżet (kwoty netto) kontra sprzedaż (brutto). Czyste obliczenia, daty "YYYY-MM-DD". */
+/** Rentowność koncertu: budżet (koszty brutto) kontra sprzedaż (brutto). Czyste obliczenia, daty "YYYY-MM-DD". */
 import { daysBetween, planAt, type Daily, type PlanRow } from "./plan";
 
 export type BudgetItem = { name: string; grosze: number };
@@ -6,7 +6,7 @@ export type Budget = { items: BudgetItem[]; royaltyPct: number; vatPct: number }
 
 const addDays = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
 
-/** Linie „Nazwa; kwota netto” wklejone z arkusza. Zwraca null, gdy którejś linii nie da się odczytać. */
+/** Linie „Nazwa; kwota brutto” wklejone z arkusza. Zwraca null, gdy którejś linii nie da się odczytać. */
 export function parseBudgetLines(text: string): BudgetItem[] | null {
   const out: BudgetItem[] = [];
   for (const line of text.split("\n").map((l) => l.trim()).filter(Boolean)) {

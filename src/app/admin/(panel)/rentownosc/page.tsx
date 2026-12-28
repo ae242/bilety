@@ -40,7 +40,7 @@ export default async function ProfitPage() {
       <div className="adm-head">
         <div>
           <h1>Rentowność</h1>
-          <p style={{ maxWidth: 760 }}>Kiedy koncert zwróci koszty. Sprzedaż ze wszystkich kanałów jak w Planie sprzedaży, przeliczona na netto, minus ZAiKS i koszty z budżetu. Bez prowizji operatora płatności i bileterii.</p>
+          <p style={{ maxWidth: 760 }}>Kiedy koncert zwróci koszty. Sprzedaż ze wszystkich kanałów jak w Planie sprzedaży, przeliczona na netto, minus ZAiKS i koszty brutto z budżetu. Bez prowizji operatora płatności i bileterii.</p>
         </div>
       </div>
 
@@ -52,10 +52,10 @@ export default async function ProfitPage() {
           {!budget.items.length ? <div className="msg" style={{ marginTop: 12 }}>Wpisz budżet poniżej, żeby policzyć rentowność.</div> : (
             <>
               <div className="stats">
-                <div className="stat"><b className={r.profit >= 0 ? "ahead" : "behind"}>{zlr(r.profit)}</b><span>wynik dziś (netto)</span></div>
+                <div className="stat"><b className={r.profit >= 0 ? "ahead" : "behind"}>{zlr(r.profit)}</b><span>wynik dziś</span></div>
                 <div className="stat"><b>{zlr(r.breakEven)}</b><span>próg rentowności (przychód brutto)</span></div>
                 <div className="stat"><b>{r.breakEvenTickets == null ? "—" : `${num(r.sold)} / ${num(r.breakEvenTickets)}`}</b><span>bilety do progu{r.selloutShare != null && ` (${pct(r.selloutShare)} sali)`}</span></div>
-                <div className="stat"><b>{zlr(r.fixed)}</b><span>koszty netto bez ZAiKS</span></div>
+                <div className="stat"><b>{zlr(r.fixed)}</b><span>koszty brutto bez ZAiKS</span></div>
                 <div className="stat"><b>{zlr(r.selloutProfit)}</b><span>wynik przy komplecie</span></div>
               </div>
 

@@ -26,7 +26,7 @@ export default function BudgetEditor({ eventId, budget, open }: { eventId: strin
 
   return (
     <details open={open} style={{ marginTop: 14 }}>
-      <summary><b>Budżet (kwoty netto)</b></summary>
+      <summary><b>Budżet (kwoty brutto)</b></summary>
       <p className="note">Jedna pozycja w linii: nazwa; kwota. Można wkleić dwie kolumny z arkusza. ZAiKS wpisz niżej jako procent, nie jako pozycję.</p>
       <textarea aria-label="Pozycje budżetu" value={text} onChange={(e) => setText(e.target.value)} rows={14} style={{ width: "100%", maxWidth: 560 }} />
       <div className="row" style={{ alignItems: "center", marginTop: 8 }}>
