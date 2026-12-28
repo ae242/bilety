@@ -1,0 +1,2 @@
+# Warianty zdjęć .wNNN.webp strona pobiera z jsDelivr (src/lib/imageLoader.ts) – nie wysyłamy ich do Vercela.
+public/img/**/*.w*.webp
