@@ -98,7 +98,7 @@ export default async function Wesprzyj() {
               <div className="fd-sup-card">
                 <h3>Online</h3>
                 <p>10, 20, 30, 40, 50, 100 zł albo dowolna kwota.</p>
-                <DonationDialog label="Zapłać online" />
+                <DonationDialog label="Wpłać darowiznę online" />
               </div>
               {number && (
                 <div className="fd-sup-card">
