@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { FD_ARTICLES, MERGED, NAV } from "@/lib/domain";
 import Image from "next/image";
 import { fdCalendar, fdConcerts } from "@/lib/fandango-view";
 import { ADVENTURE, FD_EMAIL, FD_GTM, fdJsonLd, FD_PARTNERS, FESTIVAL, PLACES, LINK } from "@/lib/fandango";
+import { CONTACT, mailingAddress } from "@/lib/contact";
 import { HISTORY, ORG_FACTS, ORG_SAME_AS, PEOPLE } from "@/lib/org";
 import { CONCERTS } from "@/lib/concerts";
 import { ARTIST } from "@/lib/content";
@@ -10,6 +12,7 @@ import Motion from "./Motion";
 import ThemeToggle from "@/components/ThemeToggle";
 import MobileMenu from "./MobileMenu";
 import NewsletterForm from "./NewsletterForm";
+import DonationDialog from "./DonationDialog";
 import HeroCarousel from "./HeroCarousel";
 import TicketRail from "./TicketRail";
 import Calendar from "./Calendar";
@@ -285,6 +288,21 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
           </div>
         </section>
 
+        <section id="wesprzyj" className="fd-sec" aria-labelledby="fd-sup-h">
+          <div className="fd-wrap">
+            <div className="fd-support" data-reveal>
+              <div>
+                <h2 id="fd-sup-h">Wesprzyj <em>nas</em></h2>
+                <p>Przekaż darowiznę na koncerty, festiwal i warsztaty flamenco. Możesz też oddać nam 1,5% podatku.</p>
+              </div>
+              <div className="fd-row">
+                <DonationDialog />
+                <Link className="fd-btn ghost" href="/wesprzyj">Inne sposoby</Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section id="newsletter" className="fd-sec fd-news" aria-labelledby="fd-news-h">
           <div className="fd-wrap fd-news-in" data-reveal>
             <div>
@@ -306,7 +324,8 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
               <p className="fd-muted small">Bilety i zamówienia: <a href="mailto:bilety@elfandango.pl">bilety@elfandango.pl</a></p>
             </div>
             <div>
-              <p><b>Fandango Polska</b><br />ul. Białoskórnicza 26/27 lok. U1A<br />50-134 Wrocław</p>
+              <p><b>Fandango Polska</b><br />{CONTACT.street}<br />{CONTACT.postalCode} {CONTACT.city}</p>
+              <p className="fd-muted small">Do korespondencji: {mailingAddress}</p>
               <p className="fd-muted small">KRS {ORG_FACTS.krs} · NIP 8992899337 · REGON 389005579</p>
               <div className="fd-social">
                 <a href={ORG_SAME_AS[0]} target="_blank" rel="noreferrer me" aria-label="Facebook – Fandango Polska">{ico.fb}</a>
@@ -329,6 +348,8 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
         <div className="fd-wrap fd-foot-in">
           <span>© {new Date().getFullYear()} Fandango Polska</span>
           <nav aria-label="Dokumenty">
+            <Link href="/wesprzyj">Wesprzyj nas</Link>
+            <a href="/statut-fandango-polska.pdf">Statut (PDF)</a>
             <a href={`${LINK.shop}/regulamin`}>Regulamin sprzedaży</a>
             <a href={`${LINK.shop}/polityka-prywatnosci`}>Polityka prywatności</a>
             <ConsentLink />

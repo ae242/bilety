@@ -32,7 +32,7 @@ function merged(req: NextRequest, host: string) {
   const rewrite = (path: string) => { const u = req.nextUrl.clone(); u.pathname = path; return NextResponse.rewrite(u); };
   if (pathname === "/bilety") return rewrite("/");
   if (pathname === "/") return rewrite("/fandango");
-  if (/^\/(festiwal|newsletter|aktualnosci)(\/|$)/.test(pathname)) return rewrite(`/fandango${pathname}`);
+  if (/^\/(festiwal|newsletter|aktualnosci|wesprzyj)(\/|$)/.test(pathname)) return rewrite(`/fandango${pathname}`);
   return NextResponse.next();
 }
 
@@ -81,5 +81,5 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   // pliki statyczne, obrazy i API zostają wspólne dla obu domen
-  matcher: ["/((?!_next/|api/|img/|fonts/|favicon\\.ico|icon[-0-9]*\\.png|apple-icon\\.png|audio/|manifest\\.webmanifest|regulamin\\.pdf).*)"],
+  matcher: ["/((?!_next/|api/|img/|fonts/|favicon\\.ico|icon[-0-9]*\\.png|apple-icon\\.png|audio/|manifest\\.webmanifest|regulamin\\.pdf|statut-fandango-polska\\.pdf).*)"],
 };

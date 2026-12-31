@@ -17,5 +17,5 @@ export const FD_ARTICLES = MERGED ? undefined : ("fandango" as const);
 
 /** Wspólne menu po połączeniu domen. */
 export const NAV: [href: string, label: string][] = [
-  ["/bilety", "Bilety"], ["/#kalendarz", "Kalendarz"], ["/festiwal", "Festiwal"], ["/plyty", "Płyty"], ["/aktualnosci", "Aktualności"], ["/kontakt", "Kontakt"],
+  ["/bilety", "Bilety"], ["/#kalendarz", "Kalendarz"], ["/festiwal", "Festiwal"], ["/plyty", "Płyty"], ["/aktualnosci", "Aktualności"], ["/wesprzyj", "Wesprzyj nas"], ["/kontakt", "Kontakt"],
 ];

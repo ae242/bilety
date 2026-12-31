@@ -2,7 +2,7 @@ import { SHOP_DOMAIN } from "@/lib/domain";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { env } from "@/lib/env";
-import { CONTACT, contactAddress, mapsUrl } from "@/lib/contact";
+import { CONTACT, MAILING, contactAddress, mapsUrl } from "@/lib/contact";
 import { breadcrumbs, jsonLdScript, organization, site } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -24,6 +24,7 @@ export default function Kontakt() {
         <a href={mapsUrl} target="_blank" rel="noreferrer">{CONTACT.street}<br />{CONTACT.postalCode} {CONTACT.city}</a><br />
         e-mail: <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
       </p>
+      <p><b>Adres do korespondencji</b><br />{CONTACT.name}<br />{MAILING.street}<br />{MAILING.postalCode} {MAILING.city}</p>
       {!org.details.startsWith("[") && <p className="muted">{org.details}</p>}
       <h2>W czym pomożemy</h2>
       <ul>

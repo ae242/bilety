@@ -34,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${site}/dla-mediow`, lastModified: now, changeFrequency: "weekly", priority: 0.5 },
     { url: `${site}/o-nas`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${site}/autor/katarzyna-krzysztyniak`, lastModified: news[0] ? new Date(news[0].published) : now, changeFrequency: "weekly", priority: 0.4 },
+    { url: `${site}/wesprzyj`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${site}/kontakt`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${site}/zwroty-plyt`, changeFrequency: "monthly", priority: 0.2 },
     { url: `${site}/regulamin`, changeFrequency: "monthly", priority: 0.2 },

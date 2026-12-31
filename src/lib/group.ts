@@ -8,9 +8,10 @@ import { shippingMethods } from "./shop";
 import type { AllocationRow, AllocSeat } from "./admin/data";
 
 export const BANK_KEY = "bank_account";
+export const DONATION_KEY = "donation_account";
 
-export async function bankAccount(): Promise<string | null> {
-  const { data } = await db().from("app_settings").select("value").eq("key", BANK_KEY).maybeSingle();
+export async function bankAccount(key: string = BANK_KEY): Promise<string | null> {
+  const { data } = await db().from("app_settings").select("value").eq("key", key).maybeSingle();
   return (data?.value as string | undefined) ?? null;
 }
 

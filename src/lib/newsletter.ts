@@ -72,7 +72,7 @@ export async function sendNlConfirm(email: string, name: string | null, link: st
 <p style="margin:0 0 6px;font-size:13px;color:#5f574c;line-height:1.5">Link działa 7 dni. Jeśli przycisk nie działa, skopiuj ten adres do przeglądarki:<br><span style="word-break:break-all;color:#9a5a12">${link}</span></p>
 <p style="margin:18px 0 0;font-size:13px;color:#5f574c;line-height:1.5">Nie zapisywałeś(-aś) się? Zignoruj tę wiadomość – bez kliknięcia nie dodamy Twojego adresu do listy.</p>
 </div>
-<p style="font-size:12px;color:#5f574c;padding:16px 6px;line-height:1.5">Fandango Polska · ul. Białoskórnicza 26/27 lok. U1A, 50-134 Wrocław · <a href="${SITE}" style="color:#5f574c">elfandango.pl</a><br>Zgodę możesz wycofać w każdej chwili – link do wypisania jest w każdym newsletterze. <a href="${ASSETS}/polityka-prywatnosci" style="color:#5f574c">Polityka prywatności</a></p>
+<p style="font-size:12px;color:#5f574c;padding:16px 6px;line-height:1.5">Fandango Polska · ul. Legnicka 65B, 54-205 Wrocław · <a href="${SITE}" style="color:#5f574c">elfandango.pl</a><br>Zgodę możesz wycofać w każdej chwili – link do wypisania jest w każdym newsletterze. <a href="${ASSETS}/polityka-prywatnosci" style="color:#5f574c">Polityka prywatności</a></p>
 </div></body></html>`;
   const text = `${name ? `Cześć ${name.split(" ")[0]}!` : "Cześć!"}\n\nDziękujemy za zapis na newsletter Fandango Polska. Potwierdź, że to Twój adres (link ważny 7 dni):\n${link}\n\nNie zapisywałeś(-aś) się? Zignoruj tę wiadomość.\n\nFandango Polska · elfandango.pl`;
   const { error } = await new Resend(key).emails.send({ from: from(), to: email, subject: "Potwierdź zapis do newslettera Fandango Polska", html, text });

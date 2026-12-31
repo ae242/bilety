@@ -48,6 +48,7 @@ export async function applyOutcome(orderId: string, outcome: PaymentOutcome): Pr
 export async function syncPayment(providerName: string, paymentId: string, rawPayload?: unknown): Promise<string> {
   const p = provider(providerName);
   const { orderId, outcome, kind } = await p.getOutcome(paymentId);
+  if (kind === "donation") return "donation"; // darowizny nie mają zamówienia w bazie
   if (kind === "shop") {
     if (!orderId) return "no_order";
     const { applyShopOutcome } = await import("./shop");

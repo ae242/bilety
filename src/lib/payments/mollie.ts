@@ -41,9 +41,39 @@ export const mollie: PaymentProvider = {
   async getOutcome(paymentId) {
     const p = await client().payments.get(paymentId);
     const meta = p.metadata as { orderId?: string; kind?: string } | null;
-    return { orderId: meta?.orderId ?? null, outcome: toOutcome(p.status), kind: meta?.kind === "shop" ? "shop" : "tickets" };
+    return { orderId: meta?.orderId ?? null, outcome: toOutcome(p.status), kind: meta?.kind === "shop" || meta?.kind === "donation" ? meta.kind : "tickets" };
   },
   async cancel(paymentId) {
     try { await client().payments.cancel(paymentId); } catch { /* płatność nie do anulowania (np. już opłacona) */ }
   },
 };
+
+/** Darowizna: sama płatność w Mollie, bez zamówienia w naszej bazie (nie zapisujemy danych darczyńcy). */
+export async function createDonation(grosze: number): Promise<string> {
+  const site = env.siteUrl();
+  const c = client();
+  const p = await c.payments.create({
+    amount: { currency: "PLN", value: (grosze / 100).toFixed(2) },
+    description: "Darowizna na cele statutowe – Fandango Polska",
+    redirectUrl: `${site}/wesprzyj/dziekujemy`,
+    cancelUrl: `${site}/wesprzyj`,
+    webhookUrl: site.startsWith("https://") ? `${site}/api/webhooks/mollie` : undefined,
+    locale: Locale.pl_PL,
+    metadata: { kind: "donation" },
+  });
+  const url = p.getCheckoutUrl();
+  if (!url) throw new Error("Mollie nie zwróciło adresu płatności");
+  // po powrocie strona podziękowania sprawdza stan tej płatności
+  await c.payments.update(p.id, { redirectUrl: `${site}/wesprzyj/dziekujemy?p=${p.id}` });
+  return url;
+}
+
+/** Stan darowizny na stronę podziękowania; null, gdy to nie jest płatność darowizny. */
+export async function donationStatus(paymentId: string): Promise<PaymentOutcome | null> {
+  try {
+    const p = await client().payments.get(paymentId);
+    return (p.metadata as { kind?: string } | null)?.kind === "donation" ? toOutcome(p.status) : null;
+  } catch {
+    return null;
+  }
+}

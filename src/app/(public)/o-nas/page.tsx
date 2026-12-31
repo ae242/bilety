@@ -2,7 +2,7 @@ import { SHOP_DOMAIN } from "@/lib/domain";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { CONTACT, contactAddress } from "@/lib/contact";
+import { CONTACT, contactAddress, mailingAddress } from "@/lib/contact";
 import { HISTORY, ORG_FACTS, ORG_SAME_AS, PARTNERS, PEOPLE } from "@/lib/org";
 import { breadcrumbs, jsonLdScript, organization, person, site } from "@/lib/seo";
 
@@ -48,9 +48,12 @@ export default function ONas() {
       <h2>Wsparcie i współpraca</h2>
       <p>Nasze wydarzenia wspierali i współtworzyli m.in.: {PARTNERS.join(", ")}.</p>
 
+      <p><Link href="/wesprzyj">Wesprzyj nas</Link> · <a href="/statut-fandango-polska.pdf">Statut Fandango Polska (PDF)</a></p>
+
       <h2>Dane organizatora</h2>
       <p>
         {CONTACT.name}<br />{contactAddress}<br />
+        Do korespondencji: {mailingAddress}<br />
         KRS {ORG_FACTS.krs}<br />
         <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
       </p>

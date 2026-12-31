@@ -3,7 +3,7 @@ import { SHOP_ARTICLES } from "@/lib/domain";
 import { getEvents, getOtherEvents, salesStatus, type EventFull } from "@/lib/data";
 import { HISTORY, ORG_FACTS, PEOPLE } from "@/lib/org";
 import { env } from "@/lib/env";
-import { CONTACT, contactAddress } from "@/lib/contact";
+import { CONTACT, contactAddress, mailingAddress } from "@/lib/contact";
 import { CONCERTS } from "@/lib/concerts";
 import { ALBUMS, ARTIST, BIO, EN_SUMMARY, MUSIC, POLAND, VENUES } from "@/lib/content";
 import { faq, presale, priceRange, site } from "@/lib/seo";
@@ -88,6 +88,8 @@ export async function GET() {
     "## O organizatorze",
     `- ${CONTACT.name} – wrocławska organizacja kulturalna wpisana do KRS w 2021 roku (KRS ${ORG_FACTS.krs}). ${ORG_FACTS.mission}`,
     ...HISTORY.map((h) => `- ${h.year} – ${h.title}: ${h.text}`),
+    `- Adres do korespondencji: ${mailingAddress}.`,
+    `- Wsparcie (1,5% podatku, FaniMani, darowizny) i statut: ${s}/wesprzyj`,
     `- Prezes: ${PEOPLE["katarzyna-krzysztyniak"].name} (${s}/autor/katarzyna-krzysztyniak). Więcej: ${s}/o-nas`,
     "",
     "## Kontakt",

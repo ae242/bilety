@@ -3,7 +3,7 @@ import { adminEvents, ALLOC_STATUS, KIND, listAllocations, type Kind } from "@/l
 import { zl } from "@/lib/format";
 import NewAllocation from "./NewAllocation";
 import BankAccount from "./BankAccount";
-import { bankAccount } from "@/lib/group";
+import { bankAccount, DONATION_KEY } from "@/lib/group";
 import { formatAccount } from "@/lib/bank";
 import DeleteButton from "./DeleteButton";
 import { currentAdmin } from "@/lib/admin/auth";
@@ -19,11 +19,13 @@ export default async function AllocationList({ kind }: { kind: Kind }) {
   const [rows, events, me] = await Promise.all([listAllocations(kind), adminEvents(), currentAdmin()]);
   const isAdmin = me?.role === "admin";
   const account = kind === "group" ? await bankAccount() : null;
+  const donation = kind === "group" ? await bankAccount(DONATION_KEY) : null;
   const evs = events.map((e) => ({ id: e.id, label: `${e.title} – ${new Date(e.starts_at).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw" })}` }));
   return (
     <>
       <div className="adm-head"><div><h1>{KIND[kind].list}</h1><p style={{ maxWidth: 760 }}>{INTRO[kind]}</p></div><NewAllocation kind={kind} events={evs} /></div>
       {kind === "group" && <BankAccount value={account ? formatAccount(account) : ""} canEdit={isAdmin} />}
+      {kind === "group" && <BankAccount target="donation" value={donation ? formatAccount(donation) : ""} canEdit={isAdmin} />}
       <div className="tbl-wrap">
         <table className="tbl">
           <thead><tr>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { MERGED, NAV } from "@/lib/domain";
 import Image from "next/image";
 import { FD_GTM, LINK } from "@/lib/fandango";
@@ -35,6 +36,8 @@ export default function FdShell({ children }: { children: React.ReactNode }) {
         <div className="fd-wrap fd-foot-in">
           <span>© {new Date().getFullYear()} Fandango Polska</span>
           <nav aria-label="Dokumenty">
+            <Link href="/wesprzyj">Wesprzyj nas</Link>
+            <a href="/statut-fandango-polska.pdf">Statut (PDF)</a>
             <a href={`${LINK.shop}/regulamin`}>Regulamin sprzedaży</a>
             <a href={`${LINK.shop}/polityka-prywatnosci`}>Polityka prywatności</a>
             <ConsentLink />

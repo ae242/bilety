@@ -1,3 +1,4 @@
+import { CONTACT } from "./contact";
 /** Treści strony elfandango.pl (wizytówka Fandango Polska, festiwal, edukacja). Koncerty z biletami pochodzą z bazy. */
 
 import { MERGED } from "./domain";
@@ -145,7 +146,7 @@ export function fdJsonLd(concerts: { slug: string; artist: string; title: string
   const org = {
     "@type": "Organization", "@id": `${FD_SITE}/#org`, name: "Fandango Polska", url: `${FD_SITE}/`,
     logo: `${BILETY}/img/fandango-logo-1024.png`, email: FD_EMAIL,
-    address: { "@type": "PostalAddress", streetAddress: "ul. Białoskórnicza 26/27 lok. U1A", postalCode: "50-134", addressLocality: "Wrocław", addressCountry: "PL" },
+    address: { "@type": "PostalAddress", streetAddress: CONTACT.street, postalCode: CONTACT.postalCode, addressLocality: CONTACT.city, addressCountry: "PL" },
     sameAs: ["https://www.facebook.com/FandangoPolska", "https://www.instagram.com/fandango_polska", ...(MERGED ? [] : [BILETY])],
     identifier: [{ "@type": "PropertyValue", propertyID: "KRS", value: "0000901393" }, { "@type": "PropertyValue", propertyID: "NIP", value: "8992899337" }],
   };

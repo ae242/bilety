@@ -5,7 +5,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import AbTracker from "@/components/AbTracker";
 import Analytics, { ConsentLink } from "@/components/Analytics";
 import { env } from "@/lib/env";
-import { CONTACT } from "@/lib/contact";
+import { CONTACT, mailingAddress } from "@/lib/contact";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   const org = env.organizer();
@@ -50,11 +50,13 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             <span className="org-logo" role="img" aria-label="Fandango – logo organizatora">
               <Image src="/img/fandango-logo-kolor.png" alt="" width={400} height={400} sizes="96px" />
             </span>
-            <p>{org.name}<br />{CONTACT.street}, {CONTACT.postalCode} {CONTACT.city}<br /><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a><br /><span className="small">{org.details}</span></p>
+            <p>{org.name}<br />{CONTACT.street}, {CONTACT.postalCode} {CONTACT.city}<br />Do korespondencji: {mailingAddress}<br /><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a><br /><span className="small">{org.details}</span></p>
           </div>
           <div>
             <b>Informacje</b>
             <ul className="foot-links">
+              <li><Link href="/wesprzyj">Wesprzyj nas</Link></li>
+              <li><a href="/statut-fandango-polska.pdf">Statut (PDF)</a></li>
               <li><Link href="/regulamin">Regulamin sprzedaży</Link></li>
               <li><Link href="/polityka-prywatnosci">Polityka prywatności</Link></li>
               <li><Link href="/zwroty-plyt">Zwroty płyt CD</Link></li>
