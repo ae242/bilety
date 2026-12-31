@@ -436,7 +436,7 @@ html.fd-lock .fd-top{backdrop-filter:none;background:transparent}
 .fd-data div{display:grid;grid-template-columns:150px 1fr;gap:12px}
 .fd-data dt{color:var(--mut)}.fd-data dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 @media (max-width:600px){.fd-data div{grid-template-columns:1fr;gap:2px}.fd-support{padding:22px}}
-#fd-don-h{margin-top:0}
+.fd-don-h{margin-top:0}
 @media (max-width:700px){.fd-dlg-img:has(+form){max-height:180px}}
 .fd-nav a{white-space:nowrap}
 @media (min-width:981px) and (max-width:1180px){.fd-nav{gap:12px}.fd-nav a{font-size:13px}}

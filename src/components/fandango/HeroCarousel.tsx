@@ -2,9 +2,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FdConcert } from "@/lib/fandango-view";
 import ConcertDialog from "./ConcertDialog";
+import { DonationModal } from "./DonationDialog";
+import Link from "next/link";
 
 /** Slajd z zestawem dwóch płyt – pokazywany po koncertach. Kwoty przychodzą gotowe z serwera. */
 export type HeroOffer = { price: string; full: string; priceShort: string; titles: string[]; covers: string[]; url: string };
+
+const DONATE_IMG = "/img/festiwal/2025-los-duendes-manton.jpg";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -13,32 +17,36 @@ export default function HeroCarousel({ concerts, offer }: { concerts: FdConcert[
   const [i, setI] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
   const [open, setOpen] = useState<FdConcert | null>(null);
+  const [donate, setDonate] = useState(false);
   const touch = useRef<number | null>(null);
   const slides = [
     ...concerts.map((c) => ({ key: c.slug, c, image: c.image, name: c.artist, label: `${c.artist}, ${c.dateLong}` })),
     ...(offer ? [{ key: "plyty", c: null, image: offer.covers[0], name: "zestaw dwóch płyt", label: "Zestaw dwóch płyt" }] : []),
+    { key: "darowizna", c: null, image: DONATE_IMG, name: "wesprzyj nas", label: "Wesprzyj nas – darowizna" },
   ];
   const n = slides.length;
   const go = useCallback((d: 1 | -1) => { setDir(d); setI((x) => (x + d + n) % n); }, [n]);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (open || !(e.target instanceof HTMLElement) || !e.target.closest(".fd-hero")) return;
+      if (open || donate || !(e.target instanceof HTMLElement) || !e.target.closest(".fd-hero")) return;
       if (e.key === "ArrowRight") go(1);
       if (e.key === "ArrowLeft") go(-1);
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
-  }, [go, open]);
+  }, [go, open, donate]);
 
   if (!n) return null;
   const slide = slides[i % n];
   const c = slide.c;
+  const isDonate = slide.key === "darowizna";
   const next = slides[(i + 1) % n];
   const prev = slides[(i - 1 + n) % n];
 
   return (
-    <section className="fd-hero" aria-roledescription="karuzela" aria-label="Najbliższe koncerty i oferta płyt"
+    <>
+    <section className="fd-hero" aria-roledescription="karuzela" aria-label="Najbliższe koncerty, płyty i wsparcie"
       onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => { if (touch.current == null) return; const dx = e.changedTouches[0].clientX - touch.current; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); touch.current = null; }}>
       <div className="fd-hero-bg" key={`bg-${slide.key}`} style={{ backgroundImage: `url(${slide.image})` }} aria-hidden="true" />
@@ -53,6 +61,17 @@ export default function HeroCarousel({ concerts, offer }: { concerts: FdConcert[
               <div className="fd-row">
                 <a className="fd-btn" href={c.url}>{c.cta} <span aria-hidden="true">→</span></a>
                 <button type="button" className="fd-btn ghost" onClick={() => setOpen(c)}>Szczegóły</button>
+              </div>
+            </>
+          ) : isDonate ? (
+            <>
+              <p className="fd-kicker"><span className="fd-dot" />Wesprzyj Fandango</p>
+              <h2 className="fd-hero-h">Wesprzyj<em>flamenco</em></h2>
+              <p className="fd-hero-meta">Twoja darowizna pomaga nam organizować<br />koncerty, festiwal i warsztaty.</p>
+              <div className="fd-chips"><span>Darowizna od 5 zł</span><span className="gold">1,5% podatku</span></div>
+              <div className="fd-row">
+                <button type="button" className="fd-btn" onClick={() => setDonate(true)}>Przekaż darowiznę <span aria-hidden="true">→</span></button>
+                <Link className="fd-btn ghost" href="/wesprzyj">Inne sposoby</Link>
               </div>
             </>
           ) : offer && (
@@ -79,6 +98,11 @@ export default function HeroCarousel({ concerts, offer }: { concerts: FdConcert[
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={c.image} alt="" />
             </button>
+          ) : isDonate ? (
+            <button type="button" className={`fd-disc spin-${dir > 0 ? "r" : "l"}`} key={`d-${slide.key}`} onClick={() => setDonate(true)} aria-label="Przekaż darowiznę">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={DONATE_IMG} alt="" />
+            </button>
           ) : offer && (
             <a className={`fd-disc fd-disc-cd spin-${dir > 0 ? "r" : "l"}`} key={`d-${slide.key}`} href={offer.url} aria-label="Zestaw dwóch płyt – zobacz">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -86,7 +110,7 @@ export default function HeroCarousel({ concerts, offer }: { concerts: FdConcert[
             </a>
           )}
           <div className="fd-ticket" key={`k-${slide.key}`}>
-            <b>{c ? c.day : offer?.priceShort}</b><span>{c ? c.month : "zł"}</span>
+            <b>{c ? c.day : isDonate ? "1,5%" : offer?.priceShort}</b><span>{c ? c.month : isDonate ? "PIT" : "zł"}</span>
           </div>
           {n > 1 && (
             <button type="button" className="fd-peek" onClick={() => go(1)} aria-label={`Następny slajd: ${next.name}`}>
@@ -115,5 +139,7 @@ export default function HeroCarousel({ concerts, offer }: { concerts: FdConcert[
       )}
       <ConcertDialog c={open} onClose={() => setOpen(null)} />
     </section>
+    <DonationModal open={donate} onClose={() => setDonate(false)} />
+    </>
   );
 }

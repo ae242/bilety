@@ -12,7 +12,7 @@ import Motion from "./Motion";
 import ThemeToggle from "@/components/ThemeToggle";
 import MobileMenu from "./MobileMenu";
 import NewsletterForm from "./NewsletterForm";
-import DonationDialog from "./DonationDialog";
+import DonationDialog, { DonationPopup } from "./DonationDialog";
 import HeroCarousel from "./HeroCarousel";
 import TicketRail from "./TicketRail";
 import Calendar from "./Calendar";
@@ -88,6 +88,7 @@ export default async function FandangoPage({ variant }: { variant: "a" | "b" }) 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: fdJsonLd(concerts) }} />
       <Motion />
       <a className="skip" href="#fd-main">Przejdź do treści</a>
+      <DonationPopup />
       <header className="fd-top">
         <div className="fd-top-in">
           <a href="#fd-main" className="fd-brand" aria-label="Fandango Polska – początek strony">

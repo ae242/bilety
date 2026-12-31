@@ -3,14 +3,16 @@ import { MERGED, NAV } from "@/lib/domain";
 import Image from "next/image";
 import { FD_GTM, LINK } from "@/lib/fandango";
 import Analytics, { ConsentLink } from "@/components/Analytics";
+import { DonationPopup } from "./DonationDialog";
 import ThemeToggle from "@/components/ThemeToggle";
 
 /** Nagłówek i stopka podstron elfandango.pl (aktualności). */
-export default function FdShell({ children }: { children: React.ReactNode }) {
+export default function FdShell({ children, popup = true }: { children: React.ReactNode; popup?: boolean }) {
   return (
     <div className="fd fd-a fd-shell">
       <Analytics policyHref={`${LINK.shop}/polityka-prywatnosci`} gtmId={FD_GTM} />
       <a className="skip" href="#fd-main">Przejdź do treści</a>
+      {popup && <DonationPopup />}
       <header className="fd-top">
         <div className="fd-top-in">
           <a href={`${LINK.fd}/`} className="fd-brand" aria-label="Fandango Polska – strona główna">

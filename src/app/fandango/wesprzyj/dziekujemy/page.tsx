@@ -14,7 +14,7 @@ export default async function Dziekujemy({ searchParams }: { searchParams: Promi
     : status === "failed" || status === "expired" ? ["Płatność nieudana", "Wpłata nie została zrealizowana i nic nie pobraliśmy. Możesz spróbować jeszcze raz."]
     : ["Sprawdzamy płatność", "Nie mamy jeszcze potwierdzenia wpłaty. Jeśli pieniądze zeszły z konta, odśwież stronę za kilka minut."];
   return (
-    <FdShell>
+    <FdShell popup={false}>
       <section className="fd-sec">
         <div className="fd-wrap fd-doc">
           <h1 className="fd-h1">{title}</h1>
