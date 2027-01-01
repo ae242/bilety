@@ -26,8 +26,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: a.lead.slice(0, 160),
     keywords: a.keywords,
     alternates: { canonical: articleUrl(a, site()), ...{ types: { "application/rss+xml": [{ url: "/rss.xml", title: "Fandango Polska – aktualności" }] } } },
-    authors: [{ name: PEOPLE[articleAuthor(a)].name, url: `/autor/${articleAuthor(a)}` }],
-    openGraph: { type: "article", locale: "pl_PL", title: a.title, description: a.lead, url: `/aktualnosci/${a.slug}`, publishedTime: a.published, modifiedTime: (await articleStatus(a)).modified ?? a.published, authors: [`/autor/${articleAuthor(a)}`], section: a.section, tags: a.keywords, images: [{ url: articleImage(a).src, width: articleImage(a).w, height: articleImage(a).h, alt: articleImage(a).alt }] },
+    authors: PEOPLE[articleAuthor(a)] ? [{ name: PEOPLE[articleAuthor(a)].name, url: `/autor/${articleAuthor(a)}` }] : undefined,
+    openGraph: { type: "article", locale: "pl_PL", title: a.title, description: a.lead, url: `/aktualnosci/${a.slug}`, publishedTime: a.published, modifiedTime: (await articleStatus(a)).modified ?? a.published, authors: PEOPLE[articleAuthor(a)] ? [`/autor/${articleAuthor(a)}`] : undefined, section: a.section, tags: a.keywords, images: [{ url: articleImage(a).src, width: articleImage(a).w, height: articleImage(a).h, alt: articleImage(a).alt }] },
     twitter: { card: "summary_large_image", title: a.title, description: a.lead, images: [articleImage(a).src] },
     robots: { "max-image-preview": "large", "max-snippet": -1 },
   };

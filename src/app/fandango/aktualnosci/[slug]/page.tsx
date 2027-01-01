@@ -4,7 +4,7 @@ import TicketStatus from "@/components/news/TicketStatus";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { liveArticle, liveArticles } from "@/lib/articles";
-import { articleImage, articleUrl } from "@/lib/news";
+import { articleImage, articleUrl, TEAM } from "@/lib/news";
 import { BILETY, FD_SITE, LINK } from "@/lib/fandango";
 import { PEOPLE } from "@/lib/org";
 import { TZ } from "@/lib/format";
@@ -46,7 +46,7 @@ export default async function FdArticle({ params }: { params: Promise<{ slug: st
       <article className="fd-wrap fd-article article">
         <p className="fd-kicker"><a href={`${LINK.fd}/aktualnosci`}>Aktualności</a> · {a.section}{a.city ? ` · ${a.city}` : ""}</p>
         <h1>{a.title}</h1>
-        <p className="fd-muted small">{author ? <>Autor: {author.name} · </> : null}<time dateTime={a.published}>{fmt(a.published)}</time></p>
+        <p className="fd-muted small">{author ? <>Autor: {author.name} · </> : a.author === TEAM ? <>Zespół Fandango Polska · </> : null}<time dateTime={a.published}>{fmt(a.published)}</time></p>
         <TicketStatus events={events} />
         <p className="fd-lead">{a.lead}</p>
         <ArticleBody a={a} />

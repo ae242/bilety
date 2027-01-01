@@ -234,7 +234,7 @@ export function newsArticle(a: import("./news").Article, modified?: string) {
       ...heroCrops(a.image.src).map((c) => ({ "@type": "ImageObject", url: `${site()}${c.src}`, width: c.w, height: c.h, caption: a.image!.alt })),
       ...[a.image, ...a.body.flatMap((b) => ("img" in b ? [b.img] : []))].map((im) => ({ "@type": "ImageObject", url: `${site()}${im.src}`, width: im.w, height: im.h, caption: im.alt })),
     ] : IMAGES.map((i) => `${site()}${i}`),
-    author: (() => { const p = PEOPLE[a.author ?? DEFAULT_AUTHOR]; return { "@type": "Person", "@id": `${site()}/autor/${p.slug}#person`, name: p.name, url: `${site()}/autor/${p.slug}`, jobTitle: p.jobTitle }; })(),
+    author: (() => { const p = PEOPLE[a.author ?? DEFAULT_AUTHOR]; if (!p) return { "@id": id("organizer") }; return { "@type": "Person", "@id": `${site()}/autor/${p.slug}#person`, name: p.name, url: `${site()}/autor/${p.slug}`, jobTitle: p.jobTitle }; })(),
     publisher: { "@type": "Organization", "@id": id("organizer"), name: env.organizer().name, logo: { "@type": "ImageObject", url: `${site()}${LOGO}`, width: 512, height: 512 } },
     about: [...(a.artist === "restecki" ? [{ "@id": `${site()}/${a.event}#performer` }] : a.keywords.includes("Jesse Cook") ? [{ "@id": id("jesse-cook") }] : []), ...(a.event ? [{ "@id": `${site()}/${a.event}#event` }] : [])],
     ...(a.city ? { contentLocation: { "@type": "Place", name: a.city, address: { "@type": "PostalAddress", addressLocality: a.city, addressCountry: "PL" } } } : {}),

@@ -10,17 +10,87 @@ export type Article = {
   /** artysta (dane schema.org „about”); domyślnie Jesse Cook */ artist?: "jesse-cook" | "restecki";
   /** zdjęcie artykułu 16:9 (domyślnie Jesse Cook) */ image?: ArticleImage; /** tekst przycisku do biletów */ cta?: string;
   section: "Zapowiedzi" | "Poradnik widza" | "Muzyka"; keywords: string[]; body: Block[];
-  /** slug autora z PEOPLE (lib/org); domyślnie Katarzyna Krzysztyniak */ author?: string;
+  /** slug autora z PEOPLE (lib/org); domyślnie Katarzyna Krzysztyniak; TEAM = tekst zespołowy */ author?: string;
   /** gdzie jest wersja kanoniczna: bilety.elfandango.pl (domyślnie) albo elfandango.pl */ home?: "bilety" | "fandango";
   /** bez ramki „Bilety – stan na dziś” (np. recenzja płyty) */ noTickets?: boolean;
   /** własne przyciski pod artykułem (zamiast domyślnych) */ ctaLinks?: { href: string; label: string }[];
   /** źródła (wywiady, artykuły), z których pochodzą cytaty i fakty */ sources?: { title: string; url: string }[];
 };
 export type ArticleImage = { src: string; w: number; h: number; alt: string; caption: string };
+/** Autor tekstów podpisanych przez cały zespół (bez strony autora). */
+export const TEAM = "zespol";
 export const DEFAULT_ARTICLE_IMAGE: ArticleImage = { src: "/img/jesse-cook-16x9.jpg", w: 1920, h: 1080, alt: "Jesse Cook z gitarą flamenco", caption: "Jesse Cook. Fot. materiały prasowe artysty." };
 export const articleImage = (a: Article) => a.image ?? DEFAULT_ARTICLE_IMAGE;
 
 export const ARTICLES: Article[] = [
+  {
+    slug: "sylwester-z-fandango-playlista",
+    title: "Sylwester z Fandango: playlista na najdłuższą noc roku",
+    seoTitle: "Sylwester z Fandango: playlista rumby, flamenco i salsy",
+    lead: "Rumba, flamenco, salsa i kubańskie rytmy. Borja Soto ułożył dla Was playlistę na sylwestrową noc i na cały karnawał. Po polsku i po hiszpańsku.",
+    published: "2027-01-01T13:20:00+01:00",
+    home: "fandango", author: TEAM, noTickets: true,
+    image: { src: "/img/artykuly/sylwester-2026-playlista.jpg", w: 1920, h: 1080, alt: "Płyta winylowa jak zegar za pięć dwunasta, z dwunastoma winogronami i napisem Sylwester z Fandango", caption: "Dwanaście winogron na dwanaście uderzeń zegara. Grafika: Fandango Polska." },
+    section: "Muzyka",
+    keywords: ["sylwester", "playlista", "rumba", "flamenco", "salsa", "Nochevieja", "Spotify"],
+    ctaLinks: [{ href: "/bilety", label: "Nasze koncerty" }],
+    body: [
+      { p: "O północy w Hiszpanii nikt nic nie mówi, bo wszyscy mają pełne usta. Zegar na madryckiej Puerta del Sol bije dwanaście razy i na każde uderzenie trzeba zjeść jedno winogrono. Kto zdąży, ma zapewnione szczęście na cały rok. Kto nie zdąży, przynajmniej się pośmieje." },
+      { p: "A potem przychodzi to, co najlepsze: muzyka." },
+      { p: "Playlistę na tę noc ułożył dla Was Borja Soto, śpiewak flamenco z Sewilli i dyrektor artystyczny naszego festiwalu. Nie ma tu hitów z sylwestra w telewizji. To raczej muzyka z domówki u przyjaciół, na której ktoś w końcu odsuwa stół." },
+      { promo: { text: "Włączcie playlistę i czytajcie dalej.", href: "https://open.spotify.com/playlist/0OqwzSMP7mAUxYF8bTAGFj", label: "Posłuchaj na Spotify" } },
+      { h: "Na rozgrzewkę: rumba" },
+      { p: "Jeśli z całego flamenco macie dziś zapamiętać tylko jedno słowo, niech to będzie rumba. Jest lekka, sama prosi do tańca i nie trzeba znać żadnych kroków." },
+      { p: "Zacznijcie od Ketamy i „No estamos locos”. Refren mówi mniej więcej tyle: nie jesteśmy wariatami, po prostu dobrze wiemy, czego chcemy. W połowie lat 90. śpiewała to cała Hiszpania. Ta sama grupa ma też „Vengo de borrachera”, czyli w wolnym tłumaczeniu „wracam z imprezy na rauszu”. Tytuł w sam raz na pierwszy dzień stycznia." },
+      { p: "Jest też „Achilipú”, wielki przebój Dolores Vargas „La Terremoto” i klasyk rumby katalońskiej, tutaj w wykonaniu Yumiband. Głębi w tekście nie szukajcie. Wystarczy śpiewać „achilipú” i klaskać." },
+      { h: "Flamenco, które wyszło na parkiet" },
+      { p: "María Terremoto pochodzi z jednej z wielkich rodzin flamenco z Jerez: jej dziadkiem był Terremoto de Jerez, a ojcem Fernando Terremoto. W utworze „Miraíta” słychać, że tradycja wcale nie musi stać w gablocie. Podtytuł mówi wszystko: „Rumba, Libertad”, czyli „Rumba, Wolność”." },
+      { p: "Niña Pastori śpiewa z kolei „Burbujas de amor” Juana Luisa Guerry z Dominikany. Oryginał to bachata, ale Niña robi z niej coś zupełnie swojego. Dobry moment, żeby poprosić kogoś do tańca." },
+      { p: "Swoje dorzuca La Barbería del Sur, zespół, który od lat 90. miesza flamenco z jazzem, popem i funkiem. U nas gra „Túmbala si puedes”." },
+      { h: "Za ocean: salsa i Kuba" },
+      { p: "W pewnym momencie wieczoru ta playlista wsiada na statek i płynie na Karaiby." },
+      { p: "Za przewodnika mamy Diega El Cigalę. Na płycie „Indestructible” z 2016 roku ten śpiewak flamenco złożył hołd salsie. Nagrywał ją między innymi w Cali, San Juan, Hawanie i Nowym Jorku, a gitary, palmas i cajón dograł już w Jerez. Opowiadał, że salsa towarzyszy mu od dziecka, bo ojciec przywoził płyty z Ameryki Łacińskiej, a w domu grało El Gran Combo de Puerto Rico. Ich też tu usłyszycie, w utworze „La Muerte”. Tytułem („Śmierć”) się nie przejmujcie, przy tej orkiestrze nogi same ruszają." },
+      { img: { src: "/img/artykuly/cigala-portret-scena.jpg", w: 1600, h: 1067, alt: "Diego El Cigala śpiewa na siedząco przy mikrofonie, za nim pianista przy fortepianie", caption: "Diego El Cigala na scenie. Fot. Sławek Przerwa." } },
+      { p: "Dalej Hawana. Buena Vista Social Club śpiewa „El cuarto de Tula”: Tula zasnęła, nie zgasiła świecy i pali się jej pokój. Dorosłym nie trzeba tłumaczyć, że nie chodzi tylko o świecę. Zaraz obok Orishas i „C.U.B.A.”, hip-hop z hawańskim sercem, w którym wraca melodia „Chan Chan” Compaya Segundo. Dwa pokolenia, jedna wyspa." },
+      { p: "„Vivir mi vida” Marca Anthony’ego zna chyba każdy. Nie wszyscy wiedzą, że to salsowa wersja „C’est la vie” Khaleda, piosenkarza z Algierii. Piosenka o tym, żeby się śmiać i żyć po swojemu, przeszła przez trzy języki i nic na tym nie straciła." },
+      { img: { src: "/img/artykuly/cigala-nfm-scena.jpg", w: 1600, h: 1067, alt: "Diego El Cigala i pianista w kręgach światła na ciemnej scenie, przed nimi publiczność", caption: "Głos, fortepian i dwa kręgi światła. Fot. Sławek Przerwa." } },
+      { h: "Po północy: głośniej" },
+      { p: "Winogrona zjedzone? To wchodzą Los Yakis, Big Lois, Nyno Vargas, Omar Montes i Canelita. Dzisiejsza rumba, chwilami mocno klubowa. „Saca la botella” znaczy „wyciągnij butelkę” i chyba nie wymaga komentarza." },
+      { h: "Jak słuchać" },
+      { list: [
+        "Do kolacji: ciszej, po kolei, od rumby.",
+        "O północy: pauza. Dwanaście winogron, dwanaście uderzeń i żadnego oszukiwania.",
+        "Po północy: głośniej i losowo.",
+        "Do tańca: kroków znać nie musicie. W rumbie i tak liczą się dłonie, biodra i dobry humor.",
+      ] },
+      { p: "A jeśli czytacie to już po sylwestrze, nic straconego. Zaczął się karnawał i ta playlista zagra równie dobrze." },
+      { p: "Szczęśliwego Nowego Roku! ¡Feliz Año Nuevo! Zespół Fandango Polska" },
+      { h: "Nochevieja con Fandango: una playlist para la noche más larga del año" },
+      { p: "A medianoche, en España no habla nadie: todos tienen la boca llena. El reloj de la Puerta del Sol da doce campanadas y con cada una hay que comerse una uva. Quien lo consigue tendrá suerte todo el año. Quien no, al menos se echa unas risas." },
+      { p: "Y después llega lo mejor: la música." },
+      { p: "Borja Soto, cantaor sevillano y director artístico de nuestro festival, os ha preparado una playlist para esta noche. No es la lista de éxitos de la tele, sino la música de una fiesta en casa de unos amigos, de esas en las que alguien acaba apartando la mesa." },
+      { h: "Para entrar en calor: rumba" },
+      { p: "Si hoy os quedáis con una sola palabra del flamenco, que sea rumba. Es ligera, se baila sola y no hace falta saberse los pasos." },
+      { p: "Empezad por Ketama y «No estamos locos»: a mediados de los noventa la cantaba toda España. Del mismo grupo es «Vengo de borrachera», un título perfecto para el uno de enero. Y no falta «Achilipú», el gran éxito de Dolores Vargas «La Terremoto» y un clásico de la rumba catalana, aquí en versión de Yumiband. No busquéis profundidad en la letra: basta con cantar y dar palmas." },
+      { h: "El flamenco que salió a la pista" },
+      { p: "María Terremoto viene de una de las grandes sagas flamencas de Jerez: es nieta de Terremoto de Jerez e hija de Fernando Terremoto. En «Miraíta» se nota que la tradición no tiene por qué vivir en una vitrina. El subtítulo lo dice todo: «Rumba, Libertad»." },
+      { p: "Niña Pastori canta «Burbujas de amor», del dominicano Juan Luis Guerra. El original es una bachata y ella se la lleva a su terreno. Buen momento para sacar a alguien a bailar. Y La Barbería del Sur, que desde los noventa mezcla el flamenco con el jazz, el pop y el funk, pone «Túmbala si puedes»." },
+      { h: "Al otro lado del océano: salsa y Cuba" },
+      { p: "En algún momento de la noche, la playlist se sube a un barco rumbo al Caribe. El guía es Diego El Cigala, que en «Indestructible» (2016) rinde homenaje a la salsa. Grabó en Cali, San Juan, La Habana y Nueva York, entre otras ciudades, y lo remató en Jerez con guitarras, palmas y cajón. Ha contado que la salsa le acompaña desde niño, porque su padre traía discos de Latinoamérica y en casa sonaba El Gran Combo de Puerto Rico. A ellos también los escucharéis, con «La Muerte». Que no os asuste el título: con esa orquesta los pies van solos." },
+      { p: "Luego llega La Habana. Buena Vista Social Club canta «El cuarto de Tula»: Tula se quedó dormida, no apagó la vela y se le quema el cuarto. A los adultos no hace falta explicarles que no va solo de una vela. Al lado están Orishas y «C.U.B.A.», hip hop con corazón habanero en el que vuelve la melodía del «Chan Chan» de Compay Segundo. Dos generaciones, una isla." },
+      { p: "«Vivir mi vida», de Marc Anthony, la conoce casi todo el mundo. No tantos saben que es la versión salsera de «C’est la vie», del argelino Khaled." },
+      { h: "Después de las doce: más volumen" },
+      { p: "Con las uvas ya comidas, entran Los Yakis, Big Lois, Nyno Vargas, Omar Montes y Canelita. Rumba de hoy, a ratos muy de club. «Saca la botella» no necesita explicación." },
+      { h: "Cómo escucharla" },
+      { list: [
+        "En la cena: bajito y en orden, empezando por la rumba.",
+        "A medianoche: pausa. Doce uvas, doce campanadas y sin trampas.",
+        "Después: más volumen y en modo aleatorio.",
+        "Para bailar: no hace falta saberse los pasos. Bastan las manos, las caderas y el buen humor.",
+      ] },
+      { p: "Y si leéis esto ya en enero, no pasa nada: empieza el carnaval y la playlist suena igual de bien. ¡Feliz Año Nuevo! Szczęśliwego Nowego Roku! El equipo de Fandango Polska" },
+    ],
+  },
   {
     slug: "piotr-restecki-ritual-koncert-mleczarnia-wroclaw",
     title: "Piotr „Restek” Restecki zagra „Ritual” w Mleczarni. Gitara harfowa i handpan 21 lutego we Wrocławiu",
