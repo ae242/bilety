@@ -432,7 +432,25 @@ html.fd-lock .fd-top{backdrop-filter:none;background:transparent}
 .fd-doc a:not(.fd-btn){text-decoration:underline}
 @media (max-width:600px){.fd-support{padding:22px}}
 .fd-don-h{margin-top:0}
-@media (max-width:700px){.fd-dlg-img:has(+form){max-height:180px}}
+/* telefon: okno darowizny wysuwa się od dołu, przycisk płatności jest zawsze widoczny */
+@media (max-width:700px){
+.fd-dialog:has(.fd-don){margin:auto 0 0;width:100%;max-width:100%;max-height:94dvh;border-radius:22px 22px 0 0}
+.fd-don .fd-dlg-img{height:128px;max-height:128px}
+.fd-don .fd-dlg-body{padding:16px 18px 0}
+.fd-don .fd-kicker{display:none}
+.fd-don .fd-don-h{font-size:28px;margin-bottom:6px}
+.fd-don .fd-don-h em{font-size:.9em}
+.fd-don .fd-don-h+p{font-size:15px;line-height:1.45;margin:0 0 12px}
+.fd-don .fd-amounts{margin-bottom:10px}
+.fd-don .fd-amounts button,.fd-don .fd-own input{min-height:44px}
+.fd-don .fd-own{margin-bottom:0}
+.fd-don-cta{position:sticky;bottom:0;background:var(--card);padding:12px 0 calc(12px + env(safe-area-inset-bottom));box-shadow:0 -10px 16px -12px rgb(0 0 0/.35)}
+.fd-don-cta .fd-btn{width:100%;justify-content:center}
+.fd-don-cta p{margin:8px 0 0;text-align:center}
+}
+@media (max-width:700px) and (max-height:620px){.fd-don .fd-dlg-img{display:none}.fd-don .fd-dlg-body{padding-top:52px}.fd-dlg-in.fd-don>.fd-x{top:6px}}
+/* okruszki nad tytułem: łamią się jak zwykły tekst zamiast nachodzić na siebie */
+.fd-article .fd-kicker,.fd-ed-hero .fd-kicker{display:block;line-height:1.7}
 .fd-nav a{white-space:nowrap}
 @media (min-width:981px) and (max-width:1180px){.fd-nav{gap:12px}.fd-nav a{font-size:13px}}
 

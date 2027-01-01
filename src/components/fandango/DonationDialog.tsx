@@ -53,7 +53,7 @@ export function DonationModal({ open, onClose }: { open: boolean; onClose: () =>
 
   return (
       <dialog ref={ref} className="fd-dialog" onClose={onClose} onClick={(e) => { if (e.target === ref.current) ref.current?.close(); }} aria-labelledby={titleId}>
-        <div className="fd-dlg-in">
+        <div className="fd-dlg-in fd-don">
           <button type="button" className="fd-x" onClick={() => ref.current?.close()} aria-label="Zamknij">
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
           </button>
@@ -74,9 +74,11 @@ export function DonationModal({ open, onClose }: { open: boolean; onClose: () =>
               <input type="text" inputMode="decimal" value={own} placeholder="np. 75" maxLength={9} autoComplete="off"
                 onFocus={() => setPreset(null)} onChange={(e) => { setOwn(e.target.value); setPreset(null); setError(""); }} />
             </label>
+            <div className="fd-don-cta">
             <button type="submit" className="fd-btn" disabled={busy}>{busy ? "Otwieramy płatność…" : grosze === null ? "Przekaż darowiznę" : `Przekaż ${pln(grosze)}`}</button>
             {error && <p className="fd-don-err" role="alert">{error}</p>}
             <p className="fd-muted small">Płatność obsługuje Mollie. <Link href="/polityka-prywatnosci#darowizny">Polityka prywatności</Link></p>
+            </div>
           </form>
         </div>
       </dialog>
